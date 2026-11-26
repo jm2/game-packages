@@ -82,16 +82,19 @@ them to prove the pipeline.
 | `quake2` | yquake2 8.70 (MacSourcePorts `.app`) | `quake2-data-gog` | rogue/xatrix/ctf game libraries: check the MSP app, else build from source on the Mac. |
 | `doom3` | dhewm3 1.5.5 (MSP `.app`) | `doom3-data-gog` (includes RoE) | Resurrection of Evil as a stub app. |
 | `doom3bfg` | RBDOOM-3-BFG 1.6.0 (MSP) | `doom3bfg-data-gog`, `rbdoom-3-bfg-gi-data` | |
-| `quake4` | openQ4 v0.14.1 `macos-arm64-{metal,opengl}-unsigned.tar.gz` | `quake4-data-gog` plus the 1.4.2 point-release paks (as openq4-bin's goo adds them) | Pick the Metal or GL build in Phase 0. |
+| `quake4` | openQ4 `macos-arm64-{metal,opengl}-unsigned.tar.gz`, at the version openq4-bin pins (0.15.0 is in flight) | `quake4-data-gog` plus the 1.4.2 point-release paks (as openq4-bin's goo adds them) | Pick the Metal or GL build in Phase 0. |
 | `etqw` | openETQW v0.1.0 `macos-arm64-unsigned.tar.gz` | `etqw-data-steam` plus the 1.5 patch paks | The release is still a draft. |
 | `enemy-territory` | ET: Legacy macOS build (etlegacy.com) | `enemy-territory-data-etlegacy` | Match the version the Linux and Windows packages pin (2.86.2). |
-| `ut99` | OldUnreal 469e `macOS.dmg` | `unreal-tournament-data-gog` | Spike: how the macOS build finds data inside its bundle. |
+| `ut99` | OldUnreal `macOS.dmg`, at the version unreal-tournament-bin pins (469f-rc6 is in flight) | `unreal-tournament-data-gog` | Spike: how the macOS build finds data inside its bundle. |
 | `ut2004` | OldUnreal 3374-rc3 `macOS.dmg` | `ut2004-data-gog` | Windows needed `[writable]` subdirectories, so expect an overlay. |
 | `cod4` | kisakcod v0.1.0 `macos-arm64-client.dmg` | `cod4-data-steam` | Replaces `cod4-wine-steam` on the Mac. The release is still a draft. |
 | `prey` | Prey2006 1.5.4 (MSP) | `prey-data-steam` | Linux and Windows build a pinned commit; the MSP tag differs. |
 | `revolt` | RVGL macOS build (check that one exists) | `revolt-data-revoltio`, `rvgl-dcpack`, `rvgl-soundtrack` | |
 | `eliteforce` | lilium-voyager has no Mac release, so build from source on the Mac | `eliteforce-data-gog` | Later. |
 | none | quake2rtx | | No macOS build: skip. |
+
+Engine versions follow what each Linux package pins, so a bump there
+(through the same `tree_ids` stamps) rebuilds the Mac bundle too.
 
 ### C. Wine: the Windows payload from goo
 
@@ -648,8 +651,20 @@ games-repo stand alone and touch nothing from core or full.
 
 ## crossdock
 
-- enthoo: enable the `format: munki` repo `game-packages`, sourced from
-  `incoming/munki`. The packaged config has it commented out.
+- enthoo (Arch, `crossdock-bin` 0.3.0 since game-packages #6) doesn't use
+  the packaged paths: sources are `/media/r6/crossdock/incoming/<format>`
+  and output is `/media/r6/crossdock/repo`. A drop-in written by
+  `crossdock systemd-config` replaces the path unit's `PathChanged` lines.
+  Enabling Munki there means:
+  - a `format: munki` repo `game-packages` with
+    `source: /media/r6/crossdock/incoming/munki`, `catalog: production` and
+    `site_default: true`;
+  - then `crossdock systemd-config -root /`,
+    `systemd-tmpfiles --create /etc/tmpfiles.d/crossdock-paths.conf`, a
+    daemon-reload, restarting `crossdock-serve` and `crossdock-publish.path`,
+    and a publish.
+
+  build-all's `--munki-dest` there is `/media/r6/crossdock/incoming/munki`.
 - If signed catalogs are chosen ([Decisions](#decisions)): sign `catalogs/`
   and `manifests/` too, either listed in `SHA256SUMS` or in a signed list of
   their own.
