@@ -61,22 +61,51 @@ same app doesn't reinstall it.
 
 ## Publishing to enthoo
 
-enthoo's crossdock reads Munki items from `/media/r6/crossdock/incoming/munki`.
-Builds run on a Mac, so either:
+enthoo's crossdock reads Munki items from `/media/r6/crossdock/incoming/munki`
+(crossdock:crossdock, mode 2775). Builds run on a Mac, which promotes into a
+local staging directory and then copies that across with a key that can do
+nothing else:
 
-- point `--munki-dest` at that directory mounted from enthoo; or
-- promote into a local staging directory and copy it across with only the
-  Munki files:
+```sh
+S=~/crossdock-staging/munki
+tools/build-all --formats munki --munki-dest $S
+[ "$(ls $S/*.dmg.pkginfo | wc -l)" -ge "$(ls */macos/munki.toml | wc -l)" ] &&
+rsync -a --no-g --chmod=D2775,F664 --omit-dir-times --delay-updates --delete-after \
+  --include='*.dmg' --include='*.dmg.pkginfo' --include='*.dmg.png' --exclude='*' \
+  $S/ crossdock-incoming:
+```
 
-  ```sh
-  rsync -av --no-g --chmod=F664 --delete-after \
-    --include='*.dmg' --include='*.dmg.pkginfo' --include='*.dmg.png' --exclude='*' \
-    staging/ enthoo:/media/r6/crossdock/incoming/munki/
-  ```
+The staging directory has to hold every item, because the rsync mirrors it.
+`build-all` skips by its stamps, not by what's in the destination, so a
+fresh staging directory would stay partly empty. The `[ ... ]` test refuses
+to sync one that holds fewer items than there are manifests. After switching
+to a new staging directory, run `build-all` with `--force` once.
 
-  rsync may land an image before its sidecar. crossdock only catalogs a
-  sidecar whose `installer_item_hash` matches the image beside it, so the
-  image is download-only until then.
+`crossdock-incoming` is an `~/.ssh/config` entry for enthoo with its own
+key (`IdentitiesOnly yes`). On enthoo, that key's line in
+`~/.ssh/authorized_keys` pins it to rsync uploads into that one directory:
+
+```
+from="<Mac's address>",restrict,command="/usr/bin/rrsync -wo /media/r6/crossdock/incoming/munki" ssh-ed25519 AAAA... crossdock incoming from <Mac>
+```
+
+- `restrict` turns off forwarding and terminals, and the forced command
+  runs rsync's `rrsync` instead of anything the client asks for.
+- `rrsync` keeps rsync inside the directory, and `-wo` makes it
+  upload-only. The rsync destination is just `crossdock-incoming:`.
+- The root is `incoming/munki`, not `incoming`, so a `--delete` can't reach
+  the Arch, RPM or GooGet items that enthoo's own builds promote.
+- The directory belongs to `crossdock`, so rsync mustn't try to change it.
+  Without `--omit-dir-times` and `D2775` (its mode on enthoo), rsync tries
+  to set the directory's mtime and mode, can't, and exits 23.
+- `--delay-updates` lands all the files together at the end. The filters
+  keep `--delete-after` away from anything that isn't a Munki file.
+  crossdock only catalogs a sidecar whose `installer_item_hash` matches
+  the image beside it, so a half-copied item would only be download-only,
+  never broken.
+
+Each upload triggers `crossdock-publish`, which also publishes whatever
+enthoo's builds last promoted into the other formats.
 
 ## Clients
 
@@ -101,4 +130,7 @@ notarized upstream.
 - `crossdock inspect` and a local `crossdock publish` accept every sidecar.
   The catalogs, the generated manifests (`game-packages`, `site_default`),
   the icons and `SHA256SUMS` are all published.
+- Uploaded to enthoo over `crossdock-incoming`. Its catalog lists all
+  eight with icons, the `game-packages` manifest offers them, and
+  `pkgs/nanosaur/nanosaur-1.4.4.1.dmg` downloads with the pinned hash.
 - Not yet tested: a real Munki client, which needs munkitools installed.
