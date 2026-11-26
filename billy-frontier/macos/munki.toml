@@ -1,0 +1,20 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "billy-frontier"
+display_name = "Billy Frontier"
+version = "1.1.1"
+release = 1
+description = "An arcade action game with a \"cowboys in space\" theme, Pangea Software's classic updated for modern systems by Iliyas Jorio."
+developer = "Pangea Software, Iliyas Jorio"
+license = "CC-BY-NC-SA-4.0 AND MIT"
+url = "https://github.com/jorio/BillyFrontier"
+
+# SHA-256 from lan-ipxe's macOS manifest (computed from the asset).
+[[source]]
+name = "BillyFrontier-1.1.1-mac.dmg"
+url = "https://github.com/jorio/BillyFrontier/releases/download/v1.1.1/BillyFrontier-1.1.1-mac.dmg"
+sha256 = "d8200ed658786406d0f8ef3ad56ed9eb3a0c4223a689685888e1454d1bb2de1e"
+
+# Upstream's own disk image, published unchanged.
+[repack]
+source = "BillyFrontier-1.1.1-mac.dmg"
+app = "Billy Frontier.app"

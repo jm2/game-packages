@@ -1,0 +1,20 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "nanosaur"
+display_name = "Nanosaur"
+version = "1.4.4"
+release = 1
+description = "Play as a cybernetic dinosaur in this third-person shooter, Pangea Software's classic updated for modern systems by Iliyas Jorio."
+developer = "Pangea Software, Iliyas Jorio"
+license = "CC-BY-NC-SA-4.0 AND MIT AND LicenseRef-Pangea"
+url = "https://github.com/jorio/Nanosaur"
+
+# SHA-256 from lan-ipxe's macOS manifest (computed from the asset).
+[[source]]
+name = "Nanosaur-1.4.4-mac.dmg"
+url = "https://github.com/jorio/Nanosaur/releases/download/v1.4.4/Nanosaur-1.4.4-mac.dmg"
+sha256 = "fac89eae8f51d3b4462e6aae1c858f017ed7b2738b4d8a99852933b1d5d7dc12"
+
+# Upstream's own disk image, published unchanged.
+[repack]
+source = "Nanosaur-1.4.4-mac.dmg"
+app = "Nanosaur.app"
