@@ -120,7 +120,7 @@ Rally's unsigned build, then need System Settings' Open Anyway the first
 time. A `curl` download isn't quarantined. jorio's images are signed and
 notarized upstream.
 
-## Tested (2026-11-26, macOS 27.2, crossdock 0.3.0)
+## Tested (macOS 27.2, crossdock 0.3.0)
 
 - All eight items built through `tools/build-all --formats munki`. Each is
   arm64 and x86_64, and each image is the upstream file unchanged.
@@ -133,4 +133,16 @@ notarized upstream.
 - Uploaded to enthoo over `crossdock-incoming`. Its catalog lists all
   eight with icons, the `game-packages` manifest offers them, and
   `pkgs/nanosaur/nanosaur-1.4.4.1.dmg` downloads with the pinned hash.
-- Not yet tested: a real Munki client, which needs munkitools installed.
+- A real client (2026-11-29, munkitools 7.4.2, macOS 27.2) with
+  `SoftwareRepoURL` set to enthoo's repo and `ClientIdentifier` set to
+  `game-packages`. Managed Software Center listed all eight with icons.
+  Choosing Nanosaur downloaded its image, checked `installer_item_hash`,
+  and copied `Nanosaur.app` into `/Applications/Games`: root:admin, nothing
+  writable by group or other, and every file identical to the image's. So
+  the app still passes `codesign --verify --deep --strict` and Gatekeeper
+  accepts it as notarized. The next check found it installed through its
+  `installs` entry. Munki created `/Applications/Games` as root:admin
+  `rwxrwxr-x`, the same as `/Applications`.
+- `hdiutil attach` still works on macOS 27, but it warns that it's
+  deprecated in favour of `diskutil image attach`. `mac-build` will need to
+  move over at some point.
