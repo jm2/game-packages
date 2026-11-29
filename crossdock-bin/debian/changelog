@@ -1,3 +1,11 @@
+crossdock-bin (0.3.1-1) unstable; urgency=medium
+
+  * Update to upstream 0.3.1 (the landing page's GooGet and Munki snippets
+    install their client where it's missing; the GooGet snippet sets
+    allowunsafeurl over plain HTTP and works in Constrained Language Mode).
+
+ -- John-Michael Mulesa <jmulesa@gmail.com>  Sun, 29 Nov 2026 12:00:00 -0500
+
 crossdock-bin (0.3.0-1) unstable; urgency=medium
 
   * Update to upstream 0.3.0 (Munki repositories for macOS, browseable
