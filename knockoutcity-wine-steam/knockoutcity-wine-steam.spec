@@ -17,7 +17,7 @@
 Name:           knockoutcity-wine-steam
 # Version of the cached Steam download (tools/fetch-steam): <game version>.b<Steam build ID>.
 Version:        %(PT_SRCDIR=%{_sourcedir} PT_WORK=/nonexistent bash %{_sourcedir}/build.sh version 2>/dev/null || echo 0)
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Knockout City Private Server Edition using Wine with data via Steam
 License:        LicenseRef-Proprietary
 URL:            https://store.steampowered.com/app/2915930/Knockout_City__Private_Server_Edition/
@@ -64,4 +64,5 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/knockoutcity.desktop
 
 %changelog
 * Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com>
+- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
 - Initial package

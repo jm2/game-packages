@@ -17,7 +17,7 @@
 Name:           serioussam2-steam
 # Version of the cached Steam download (tools/fetch-steam): <game version>.b<Steam build ID>.
 Version:        %(PT_SRCDIR=%{_sourcedir} PT_WORK=/nonexistent bash %{_sourcedir}/build.sh version 2>/dev/null || echo 0)
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Serious Sam 2 (flibit's Linux port) with data via Steam
 License:        LicenseRef-Proprietary
 URL:            https://store.steampowered.com/app/204340/Serious_Sam_2/
@@ -60,5 +60,6 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/serioussam2.desktop
 
 %changelog
 * Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com>
+- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
 - Generated package: non-interactive install (no steamcmd inside package(), no piped install.sh)
 - sha256 instead of md5

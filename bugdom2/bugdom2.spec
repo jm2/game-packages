@@ -4,7 +4,7 @@
 
 Name:           bugdom2
 Version:        4.0.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Sequel to Bugdom, from Pangea Software
 License:        CC-BY-NC-SA-4.0 AND MIT
 URL:            https://github.com/jorio/Bugdom2
@@ -64,5 +64,8 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/bugdom2.desktop
 
 
 %changelog
+* Sun Nov 29 2026 John-Michael Mulesa <jmulesa@gmail.com> - 4.0.0-2
+- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
+
 * Sat Nov 07 2026 John-Michael Mulesa <jmulesa@gmail.com> - 4.0.0-1
 - Initial RPM package, following the AUR package

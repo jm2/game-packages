@@ -11,7 +11,7 @@
 
 Name:           gbe-fork-bin
 Version:        2026.09.27
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Goldberg Steam Emulator (gbe_fork) prebuilt steam_api for game packages
 License:        LGPL-3.0-or-later
 URL:            https://github.com/Detanup01/gbe_fork
@@ -62,6 +62,9 @@ sh %{SOURCE3} win lin %{buildroot} x64
 %{_docdir}/gbe-fork/
 
 %changelog
+* Sun Nov 29 2026 John-Michael Mulesa <jmulesa@gmail.com> - 2026.09.27-3
+- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
+
 * Sat Nov 07 2026 John-Michael Mulesa <jmulesa@gmail.com> - 2026.09.27-2
 - Move the Windows builds to /opt/gbe-fork so umu/Proton's container can see them
 

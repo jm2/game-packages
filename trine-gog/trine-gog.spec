@@ -16,7 +16,7 @@
 
 Name:           trine-gog
 Version:        2.0.0.2
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Trine Enchanted Edition (native Linux) with data via GOG
 License:        LicenseRef-Proprietary
 URL:            https://www.gog.com/game/trine_enchanted_edition
@@ -66,5 +66,6 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/trine.desktop
 %files -f work/files.list
 
 %changelog
-* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 2.0.0.2-2
+* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 2.0.0.2-3
+- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
 - Switch to gamelaunch

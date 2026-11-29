@@ -9,7 +9,7 @@
 
 Name:           cro-mag-rally-net-bin
 Version:        3.2.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Prehistoric kart racer from Pangea Software (LAN build, prebuilt binary)
 # Game (CC-BY-NC-SA-4.0) and the bundled SDL3, Pomme and support code; see
 # THIRD-PARTY-LICENSES.md.
@@ -93,6 +93,9 @@ appstream-util validate-relax --nonet %{buildroot}%{_metainfodir}/io.jor.cromagr
 
 
 %changelog
+* Sun Nov 29 2026 John-Michael Mulesa <jmulesa@gmail.com> - 3.2.0-2
+- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
+
 * Wed Nov 11 2026 John-Michael Mulesa <jmulesa@gmail.com> - 3.2.0-1
 - Repackage upstream's 3.2.0 release RPMs as cro-mag-rally-net-bin, replacing
   the source-built cro-mag-rally-net package

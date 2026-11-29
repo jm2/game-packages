@@ -14,7 +14,7 @@
 Name:           cod4-data-steam
 # Version of the cached Steam download (tools/fetch-steam): <game version>.b<Steam build ID>.
 Version:        %(PT_SRCDIR=%{_sourcedir} PT_WORK=/nonexistent bash %{_sourcedir}/build.sh version 2>/dev/null || echo 0)
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Call of Duty 4: Modern Warfare game data via Steam
 License:        LicenseRef-Proprietary
 URL:            https://store.steampowered.com/app/7940/Call_of_Duty_4_Modern_Warfare/
@@ -44,4 +44,5 @@ PT_SRCDIR=%{_sourcedir} PT_WORK=$PWD/work bash %{SOURCE0} install %{buildroot}
 
 %changelog
 * Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com>
+- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
 - Generated from package.toml; non-interactive Steam download via STEAM_USER or tools/fetch-steam

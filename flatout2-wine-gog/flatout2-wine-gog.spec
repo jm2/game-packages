@@ -16,7 +16,7 @@
 
 Name:           flatout2-wine-gog
 Version:        1.2
-Release:        5%{?dist}
+Release:        6%{?dist}
 Summary:        FlatOut 2 using Wine with data via GOG
 License:        LicenseRef-Proprietary
 URL:            https://www.gog.com/game/flatout_2
@@ -60,7 +60,8 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/flatout2.desktop
 %files -f work/files.list
 
 %changelog
-* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.2-5
+* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.2-6
+- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
 - Switch to gamelaunch (umu/Proton default, system wine fallback)
 - Update to GOG's current installer (build 26697, game at its root)
 - Conflict with flatout2-wine-steam

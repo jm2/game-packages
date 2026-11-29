@@ -8,7 +8,7 @@
 
 Name:           etlegacy-bin
 Version:        2.86.2
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Open-source Wolfenstein: Enemy Territory compatible engine (binary release)
 License:        GPL-3.0-or-later AND LicenseRef-Omni-bot
 URL:            https://www.etlegacy.com/
@@ -113,5 +113,8 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/etlegacy.desktop
 
 
 %changelog
+* Sun Nov 29 2026 John-Michael Mulesa <jmulesa@gmail.com> - 2.86.2-2
+- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
+
 * Thu Nov 05 2026 John-Michael Mulesa <jmulesa@gmail.com> - 2.86.2-1
 - Initial package of the ET: Legacy 2.86.2 binary release

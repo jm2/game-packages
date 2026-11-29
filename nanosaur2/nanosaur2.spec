@@ -4,7 +4,7 @@
 
 Name:           nanosaur2
 Version:        2.1.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Sequel to Nanosaur, from Pangea Software
 License:        CC-BY-NC-SA-4.0 AND MIT
 URL:            https://github.com/jorio/Nanosaur2
@@ -67,5 +67,8 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/nanosaur2.desktop
 
 
 %changelog
+* Sun Nov 29 2026 John-Michael Mulesa <jmulesa@gmail.com> - 2.1.0-2
+- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
+
 * Sat Nov 07 2026 John-Michael Mulesa <jmulesa@gmail.com> - 2.1.0-1
 - Initial RPM package, following the AUR package

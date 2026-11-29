@@ -16,7 +16,7 @@
 
 Name:           cod4-wine-steam
 Version:        1.8
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Call of Duty 4: Modern Warfare using Wine (game data from cod4-data-steam)
 License:        LicenseRef-Proprietary
 URL:            https://store.steampowered.com/app/7940/Call_of_Duty_4_Modern_Warfare/
@@ -59,7 +59,8 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/cod4.desktop
 %files -f work/files.list
 
 %changelog
-* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.8-3
+* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.8-4
+- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
 - Switch to gamelaunch (umu/Proton default, system wine fallback)
 - Game data moved to cod4-data-steam, shared with the native KisakCOD engine
 - Player profiles go to a per-user overlay instead of a world-writable /opt/cod4

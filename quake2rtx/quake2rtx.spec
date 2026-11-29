@@ -14,7 +14,7 @@
 
 Name:           quake2rtx
 Version:        1.8.1
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Ray-traced version of Quake II (built from source)
 # glslang and Vulkan-Headers are only used at build time (shader compiler,
 # headers); stb and tinyobjloader are header-only (public domain / MIT).
@@ -101,5 +101,8 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/q2rtx.desktop
 
 
 %changelog
+* Sun Nov 29 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.8.1-2
+- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
+
 * Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.8.1-1
 - Initial RPM package, built from the v1.8.1 tag

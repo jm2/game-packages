@@ -17,7 +17,7 @@
 Name:           minimetro-steam
 # Version of the cached Steam download (tools/fetch-steam): <game version>.b<Steam build ID>.
 Version:        %(PT_SRCDIR=%{_sourcedir} PT_WORK=/nonexistent bash %{_sourcedir}/build.sh version 2>/dev/null || echo 0)
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Mini Metro (native Linux) with data via Steam
 License:        LicenseRef-Proprietary
 URL:            https://store.steampowered.com/app/287980/Mini_Metro/
@@ -68,4 +68,5 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/minimetro.desktop
 
 %changelog
 * Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com>
+- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
 - Initial package (Steam Linux depot 287983)

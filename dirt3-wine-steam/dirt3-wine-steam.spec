@@ -17,7 +17,7 @@
 Name:           dirt3-wine-steam
 # Version of the cached Steam download (tools/fetch-steam): <game version>.b<Steam build ID>.
 Version:        %(PT_SRCDIR=%{_sourcedir} PT_WORK=/nonexistent bash %{_sourcedir}/build.sh version 2>/dev/null || echo 0)
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        DiRT 3 Complete Edition using Wine with data via Steam
 License:        LicenseRef-Proprietary
 URL:            https://steamdb.info/app/321040/
@@ -63,4 +63,5 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/dirt3.desktop
 
 %changelog
 * Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com>
+- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
 - Link Goldberg from /opt/gbe-fork so the game starts under umu/Proton

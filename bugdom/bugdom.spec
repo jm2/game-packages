@@ -4,7 +4,7 @@
 
 Name:           bugdom
 Version:        1.3.4
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        3D action-adventure about a pill bug, from Pangea Software
 License:        CC-BY-NC-SA-4.0 AND MIT
 URL:            https://github.com/jorio/Bugdom
@@ -64,5 +64,8 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/bugdom.desktop
 
 
 %changelog
+* Sun Nov 29 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.3.4-2
+- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
+
 * Sat Nov 07 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.3.4-1
 - Initial RPM package, following the AUR package

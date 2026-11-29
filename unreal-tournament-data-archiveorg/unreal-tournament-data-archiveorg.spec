@@ -13,7 +13,7 @@
 
 Name:           unreal-tournament-data-archiveorg
 Version:        436
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        Unreal Tournament 99 (GOTY) data from the archive.org CD image
 License:        LicenseRef-Proprietary
 URL:            https://archive.org/details/ut-goty
@@ -47,7 +47,8 @@ PT_SRCDIR=%{_sourcedir} PT_WORK=$PWD/work bash %{SOURCE0} install %{buildroot}
 %files -f work/files.list
 
 %changelog
-* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 436-4
+* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 436-5
+- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
 - Generated package (tools/gen.py); builds for Arch, Fedora and Debian
 - Decompress the CD's .unr.uz maps at build time with OldUnreal's ucc-bin (the game cannot load them from /opt)
 - Drop the files unreal-tournament-bin ships in any letter case, the old Windows ini and localisation files

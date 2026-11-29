@@ -13,7 +13,7 @@
 
 Name:           quake2-data-gog
 Version:        1
-Release:        5%{?dist}
+Release:        6%{?dist}
 Summary:        Quake II data via GOG
 License:        LicenseRef-Proprietary
 URL:            https://www.gog.com/game/quake_ii_quad_damage
@@ -44,7 +44,8 @@ PT_SRCDIR=%{_sourcedir} PT_WORK=$PWD/work bash %{SOURCE0} install %{buildroot}
 %files -f work/files.list
 
 %changelog
-* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1-5
+* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1-6
+- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
 - Generated from package.toml
 - Drop conflicts with Steam packages that never existed (the mission packs ship with quake2-data-steam); provide quake2-full-data for Debian's quake2 launcher
 - Conflict with the virtual quake2-data/quake2-full-data instead of naming the other source packages, like every Quake II data package (Windows lists the providers by name)

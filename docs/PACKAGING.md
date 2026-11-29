@@ -158,11 +158,30 @@ spec doesn't rebuild the Arch package, the PKGBUILD doesn't rebuild the Fedora
 one, neither (nor `debian/`) rebuilds the goo package, and `windows/` only
 rebuilds the goo package.
 
-`--repack` rebuilds a game whose spec became noarch from its x86_64 RPM in
-`--rpm-dest` (`tools/rpm-repack`) instead of downloading it again: the files
-are the old RPM's, checked file by file, and the header is the new spec's. It
-only does so when the Fedora build was current just before the switch and
-nothing else has changed since; anything else builds from the download.
+`--repack` rebuilds a Fedora package from its RPM in `--rpm-dest`
+(`tools/rpm-repack`) instead of downloading it again: the files are the old
+RPM's, checked file by file, and the header is the new spec's. It does so for
+a game whose spec became noarch, when the Fedora build was current just before
+the switch and nothing else has changed since, and for a package whose spec
+changed only in its release and changelog since its last build; anything else
+builds from the download. Like `tools/container-build`, a repack clears
+set-ID bits from directories (older builds have drwxr-sr-x ones, which make
+RPM refuse to install two packages that share the directory).
+
+For an RPM-only release of a generated package, add an `[rpm]` table as the
+last table of `package.toml`, after a blank line:
+
+```toml
+[rpm]
+release_offset = 1
+changelog = ["Rebuilt without set-group-ID bits on its directories"]
+```
+
+The spec's release becomes `release` + `release_offset`, with those changelog
+lines; the Arch and goo packages and their source ids stay as they were, so
+only the Fedora package rebuilds (or repacks). The next time `release` goes
+up, take it past the RPM's release (`release` + `release_offset`) and remove
+the table, or the RPM would go backwards.
 Fedora builds target one release (`FEDORA_RELEASE`, default 45), and a single
 repo serves them all: only native packages depend on the release at all.
 

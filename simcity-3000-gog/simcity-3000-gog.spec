@@ -16,7 +16,7 @@
 
 Name:           simcity-3000-gog
 Version:        2.0
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        SimCity 3000 Unlimited (Loki Linux port) with data via GOG
 License:        LicenseRef-Proprietary
 URL:            https://www.gog.com/game/simcity_3000
@@ -62,7 +62,8 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/simcity3000.desktop
 %files -f work/files.list
 
 %changelog
-* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 2.0-4
+* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 2.0-5
+- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
 - Generated package; launcher via gamelaunch
 - Pin the liflg 2.0a patch archive to a commit instead of a branch
 - Update to GOG's 2.0.949(A) ddrawfix installer (build 77026)

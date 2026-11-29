@@ -32,3 +32,7 @@ categories = "Game;ActionGame;"
 arch = ["xorg-xwininfo", "glu", "libxxf86vm", "openal", "libdrm", "libpng12", "libogg", "libvorbis", "freetype2", "libx11"]
 fedora = ["xwininfo", "mesa-libGLU", "libXxf86vm", "openal-soft", "libdrm", "libogg", "libvorbis", "freetype", "libX11"]
 debian = ["x11-utils", "libglu1-mesa", "libxxf86vm1", "libopenal1", "libdrm2", "libogg0", "libvorbisfile3", "libfreetype6", "libx11-6"]
+
+[rpm]
+release_offset = 1
+changelog = ["Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it"]

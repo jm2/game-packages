@@ -34,3 +34,7 @@ name = "DiRT 3"
 comment = "DiRT 3 Complete Edition (Wine)"
 categories = "Game;SportsGame;"
 keywords = "racing;rally;codemasters"
+
+[rpm]
+release_offset = 1
+changelog = ["Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it"]

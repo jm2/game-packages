@@ -40,3 +40,7 @@ args = ["-CustomResolution:enabled", "-r1920x1080x32"]
 name = "SimCity 4"
 comment = "SimCity 4 Deluxe Edition (Wine)"
 categories = "Game;Simulation;"
+
+[rpm]
+release_offset = 1
+changelog = ["Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it"]

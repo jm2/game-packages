@@ -49,3 +49,7 @@ target = "quake2/yquake2.exe"
 args = "+set game ctf"
 description = "Threewave Capture the Flag for Quake II"
 requires = "quake2/ctf/game.dll"
+
+[rpm]
+release_offset = 1
+changelog = ["Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it"]

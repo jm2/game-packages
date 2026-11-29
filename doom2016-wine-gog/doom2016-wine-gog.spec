@@ -16,7 +16,7 @@
 
 Name:           doom2016-wine-gog
 Version:        20240321.110145
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        DOOM (2016) using Wine with data via GOG
 License:        LicenseRef-Proprietary
 URL:            https://www.gog.com/en/game/doom_2016
@@ -76,5 +76,6 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/doom2016.desktop
 %files -f work/files.list
 
 %changelog
-* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 20240321.110145-1
+* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 20240321.110145-2
+- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
 - Initial GOG package (replaces doom2016-wine-steam, which needed DRM-free executables)

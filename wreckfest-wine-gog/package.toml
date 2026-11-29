@@ -125,3 +125,7 @@ keywords = "racing;derby"
 
 [deps]
 recommends_fedora = ["wine"]
+
+[rpm]
+release_offset = 1
+changelog = ["Repacked without set-group-ID bits on its directories: dnf refused to install wreckfest-gog-dlc1/2 beside it (file /opt/wreckfest-gog conflicts)"]

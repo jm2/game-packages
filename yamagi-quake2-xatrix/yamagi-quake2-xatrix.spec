@@ -2,7 +2,7 @@
 
 Name:           yamagi-quake2-%{mod}
 Version:        2.17
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Quake II Mission Pack 1 (The Reckoning) for Yamagi Quake II
 License:        GPL-2.0-or-later
 URL:            https://www.yamagi.org/quake2/
@@ -55,5 +55,8 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/yamagi-quake2-%{mod}.
 
 
 %changelog
+* Sun Nov 29 2026 John-Michael Mulesa <jmulesa@gmail.com> - 2.17-2
+- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
+
 * Fri Nov 06 2026 John-Michael Mulesa <jmulesa@gmail.com> - 2.17-1
 - Initial RPM package

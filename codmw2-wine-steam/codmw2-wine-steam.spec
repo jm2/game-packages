@@ -17,7 +17,7 @@
 Name:           codmw2-wine-steam
 # Version of the cached Steam download (tools/fetch-steam): <game version>.b<Steam build ID>.
 Version:        %(PT_SRCDIR=%{_sourcedir} PT_WORK=/nonexistent bash %{_sourcedir}/build.sh version 2>/dev/null || echo 0)
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Call of Duty: Modern Warfare 2 multiplayer (IW4x) using Wine with data via Steam
 License:        LicenseRef-Proprietary
 URL:            https://iw4x.dev/
@@ -66,4 +66,5 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/codmw2.desktop
 
 %changelog
 * Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com>
+- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
 - Link Goldberg from /opt/gbe-fork so the game starts under umu/Proton

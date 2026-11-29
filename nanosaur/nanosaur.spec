@@ -4,7 +4,7 @@
 
 Name:           nanosaur
 Version:        1.4.4
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Cybernetic dinosaur third-person shooter from Pangea Software
 License:        CC-BY-NC-SA-4.0 AND MIT AND LicenseRef-Pangea
 URL:            https://github.com/jorio/Nanosaur
@@ -68,5 +68,8 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/nanosaur.desktop
 
 
 %changelog
+* Sun Nov 29 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.4.4-2
+- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
+
 * Sat Nov 07 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.4.4-1
 - Initial RPM package, following the AUR package

@@ -13,7 +13,7 @@
 
 Name:           quake4-data-gog
 Version:        1
-Release:        5%{?dist}
+Release:        6%{?dist}
 Summary:        Quake 4 data via GOG
 License:        LicenseRef-Proprietary
 URL:            https://www.gog.com/game/quake_4
@@ -43,6 +43,7 @@ PT_SRCDIR=%{_sourcedir} PT_WORK=$PWD/work bash %{SOURCE0} install %{buildroot}
 %files -f work/files.list
 
 %changelog
-* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1-5
+* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1-6
+- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
 - Generated from package.toml
 - Conflict with the virtual quake4-data instead of naming the other source packages, like every Quake 4 data package (Windows lists the providers by name)

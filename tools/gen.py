@@ -157,6 +157,19 @@ class Pkg:
         self.install = t.get("install", {})
         self.deb = t.get("deb", {})
         self.rpm = t.get("rpm", {})
+        # [rpm] release_offset: RPM-only releases since `release` (a rebuild
+        # that fixes only the RPM, e.g. by tools/rpm-repack), with their
+        # [rpm] changelog lines. It must be the last table, after a blank
+        # line: tools/build-all cuts it off to tell that the Arch and goo
+        # packages are unchanged.
+        self.rpm_release = self.release + int(self.rpm.get("release_offset", 0))
+        text = (d / "package.toml").read_text()
+        headers = re.findall(r"(?m)^\s*\[\[?\s*([A-Za-z0-9_.-]+)", text)
+        has_table = re.search(r"(?m)^\[rpm\][ \t]*(#.*)?$", text)
+        if has_table and headers[-1] != "rpm":
+            die(f"{self.name}: [rpm] must be the last table in package.toml")
+        if not has_table and ({"release_offset", "changelog"} & self.rpm.keys()):
+            die(f"{self.name}: put release_offset and changelog in an [rpm] table, the last one")
         self.notes = t.get("notes", "").strip()
         self.extra_files = t.get("extra_files", [])   # hand-kept files shipped as sources
         self.provides = t.get("provides", [])
@@ -599,7 +612,7 @@ def gen_spec(p: Pkg) -> str:
          *([f"# Version of the cached Steam download (tools/fetch-steam): <game version>.b<Steam build ID>.",
             "Version:        %(PT_SRCDIR=%{_sourcedir} PT_WORK=/nonexistent bash %{_sourcedir}/build.sh version 2>/dev/null || echo 0)"]
            if p.steam_versioned else [f"Version:        {p.version}"]),
-         f"Release:        {p.release}%{{?dist}}",
+         f"Release:        {p.rpm_release}%{{?dist}}",
          f"Summary:        {p.summary}", f"License:        {p.license}", f"URL:            {p.url}"]
     for i, s in enumerate(p.sources()):
         if s.get("local") and p.is_dir_source(s["name"]):
@@ -658,8 +671,8 @@ def gen_spec(p: Pkg) -> str:
         L += ["%check", f"desktop-file-validate %{{buildroot}}%{{_datadir}}/applications/{p.id}.desktop", ""]
     L += ["%files -f work/files.list", ""]
     L += ["%changelog", f"* {CHANGELOG_DATE.strftime('%a %b %d %Y')} {MAINTAINER}"
-          + ("" if p.steam_versioned else f" - {p.version}-{p.release}")]
-    L += [f"- {c}" for c in p.changelog]
+          + ("" if p.steam_versioned else f" - {p.version}-{p.rpm_release}")]
+    L += [f"- {c}" for c in p.rpm.get("changelog", []) + p.changelog]
     return "\n".join(L) + "\n"
 
 

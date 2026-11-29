@@ -8,8 +8,9 @@
     --keep-cache      keep each package's download after building it
     --force           rebuild packages already marked as done
     --skip LIST       comma-separated packages to leave out
-    --repack          rebuild a game that became noarch from its x86_64 RPM in
-                      --rpm-dest (tools/rpm-repack) instead of downloading it
+    --repack          rebuild a Fedora package from its RPM in --rpm-dest
+                      (tools/rpm-repack) instead of downloading it, where the
+                      spec only became noarch or got a new release
     --target-arch A   x86_64 (default) or aarch64: build the architecture-
                       specific Fedora packages whose specs list aarch64,
                       into the repo given as --rpm-dest
@@ -134,37 +135,63 @@ def tree_ids(name: str, rev: str = "HEAD"):
     if r.returncode:
         return None
     ls = subprocess.run(GIT + ["ls-tree", f"{rev}:{name}"], capture_output=True, text=True).stdout
+    def hash_object(text):
+        return subprocess.run(GIT + ["hash-object", "--stdin"], input=text, capture_output=True, text=True).stdout.strip()
+    toml = (subprocess.run(GIT + ["show", f"{rev}:{name}/package.toml"], capture_output=True, text=True).stdout
+            if any(l.endswith("\tpackage.toml") for l in ls.splitlines()) else "")
+    # package.toml's [goo] / [[goo.*]] tables only feed windows/goo.toml, and
+    # its [rpm] table only the spec.
+    def toml_line(drop):
+        return "package.toml " + hashlib.sha1(strip_tables(toml, drop).encode()).hexdigest()
     linux_only = [g for globs in ONLY.values() for g in globs] + ["debian"]
-    goo = [l for l in ls.splitlines() if not any(fnmatch.fnmatch(l.split("\t", 1)[-1], g) for g in linux_only)]
+    goo = []
+    for l in ls.splitlines():
+        if any(fnmatch.fnmatch(l.split("\t", 1)[-1], g) for g in linux_only):
+            continue
+        if l.endswith("\tpackage.toml") and (before := without_rpm(toml)) is not None:
+            # The id of package.toml as it was before its [rpm] table.
+            l = re.sub(r" [0-9a-f]{40,}\t", f" {hash_object(before)}\t", l)
+        goo.append(l)
     lines = []
     for l in ls.splitlines():
         if l.endswith("\twindows"):
             continue
         if l.endswith("\tpackage.toml"):
-            # package.toml's [goo] / [[goo.*]] tables only feed windows/goo.toml.
-            toml = subprocess.run(GIT + ["show", f"{rev}:{name}/package.toml"], capture_output=True, text=True).stdout
-            l = "package.toml " + hashlib.sha1(strip_goo(toml).encode()).hexdigest()
+            l = toml_line(("goo",))
         lines.append(l)
     def hashed(ls):
-        text = "".join(l + "\n" for l in ls)
-        return subprocess.run(GIT + ["hash-object", "--stdin"], input=text, capture_output=True, text=True).stdout.strip()
+        return hash_object("".join(l + "\n" for l in ls))
     ids = {"whole": r.stdout.strip(), "linux": "linux:" + hashed(lines), "goo": "goo:" + hashed(goo)}
     for fmt in ONLY:
         skip = [g for f, globs in ONLY.items() if f != fmt for g in globs] + ["debian"]
         mine = [l for l in lines if not any(fnmatch.fnmatch(l.split("\t", 1)[-1], g) for g in skip)]
+        if fmt == "arch":
+            mine = [toml_line(("goo", "rpm")) if l.startswith("package.toml ") else l for l in mine]
         ids[fmt] = f"{fmt}:" + hashed(mine)
     return ids
 
-def strip_goo(toml: str) -> str:
-    """package.toml without its [goo] and [[goo.*]] tables."""
+def strip_tables(toml: str, drop) -> str:
+    """package.toml without the tables named in drop, or under them ([goo],
+    [[goo.shortcut]])."""
     out, skip = [], False
     for line in toml.splitlines():
         m = re.match(r"^\s*\[\[?\s*([A-Za-z0-9_.-]+)", line)
         if m:
-            skip = m.group(1) == "goo" or m.group(1).startswith("goo.")
+            skip = any(m.group(1) == t or m.group(1).startswith(t + ".") for t in drop)
         if not skip:
             out.append(line)
     return "\n".join(out).rstrip() + "\n"
+
+def without_rpm(toml: str):
+    """package.toml as it was before its [rpm] table was added, or None if it
+    has none. tools/gen.py checks that [rpm] is the last table; this assumes
+    it was added after one blank line. If not, the goo package rebuilds once
+    for nothing."""
+    m = re.search(r"(?m)^\[rpm\][ \t]*(#.*)?$", toml)
+    if not m:
+        return None
+    before = toml[:m.start()]
+    return before[:-1] if before.endswith("\n\n") else before
 
 def source_id(name: str, fmt: str):
     """Identify the package's committed source for a format, or None if it has
@@ -232,6 +259,47 @@ def repack_source(name: str, stamp: Path, rpm_dest: Path):
         return old[0]
     return None
 
+def spec_core(spec: str) -> str:
+    """A spec without its Release and %changelog, which a repack takes from
+    the new spec."""
+    spec = spec.split("\n%changelog", 1)[0]
+    return re.sub(r"(?m)^Release:.*\n", "", spec)
+
+def release_source(name: str, stamp: Path, rpm_dest: Path):
+    """The RPM in rpm_dest to repack under a newer release, or None.
+
+    Only if the Fedora build is from a commit whose source differs from the
+    current one in nothing but the spec's Release and %changelog (and
+    package.toml's [rpm] table, which only feeds those): the Arch source id
+    leaves out the spec and [rpm], and the spec must be the same otherwise.
+    The RPM must be that build's (its release is the spec's then), and the
+    spec's release must have gone up since. Not with local changes, which
+    only a build from source would pick up."""
+    spec = next((REPO / name).glob("*.spec"), None)
+    if not (spec and stamp.exists()) or source_id(name, "fedora") is None:
+        return None
+    old_stamp = stamp.read_text()
+    log = subprocess.run(GIT + ["log", "--format=%H", "--", name], capture_output=True, text=True).stdout.split()
+    for c in log:
+        then = tree_ids(name, c)
+        if then and old_stamp in (then["fedora"], then["whole"], then["linux"]):
+            break
+    else:
+        return None
+    now = tree_ids(name)
+    spec_then = subprocess.run(GIT + ["show", f"{c}:{name}/{spec.name}"], capture_output=True, text=True).stdout
+    if not now or then["arch"] != now["arch"] or spec_core(spec_then) != spec_core(spec.read_text()):
+        return None
+    arch = "noarch" if re.search(r"(?m)^BuildArch: *noarch", spec_then) else TARGET
+    old = [r for r in rpm_dest.glob(f"{name}-*.{arch}.rpm")
+           if r.name[:-len(f".{arch}.rpm")].rsplit("-", 2)[0] == name]
+    rel = re.search(r"(?m)^Release: *(\d+)%", spec_then)
+    rel_now = re.search(r"(?m)^Release: *(\d+)%", spec.read_text())
+    if (len(old) != 1 or not (rel and rel_now) or int(rel_now.group(1)) <= int(rel.group(1))
+            or old[0].name.rsplit("-", 1)[1].split(".")[0] != rel.group(1)):
+        return None
+    return old[0]
+
 def build(name, group, manual, gog, fmts, args, cache: Path, out: Path, state: Path) -> str:
     missing = [m for m in manual if not (cache / name / m).exists()]
     if missing:
@@ -254,8 +322,10 @@ def build(name, group, manual, gog, fmts, args, cache: Path, out: Path, state: P
     if not todo:
         return "ok"
     repack = {}
-    if args.repack and "fedora" in todo and TARGET == "x86_64":
-        if old := repack_source(name, state / f"{name}.fedora", args.rpm_dest):
+    if args.repack and "fedora" in todo:
+        stamp = state / f"{name}.{fmt_dir('fedora')}"
+        if old := (TARGET == "x86_64" and repack_source(name, stamp, args.rpm_dest)
+                   or release_source(name, stamp, args.rpm_dest)):
             repack["fedora"] = old
     # The marker is only written once a download has finished: a directory
     # alone may hold a partial download, or just the user's files.

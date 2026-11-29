@@ -125,3 +125,7 @@ default_variant = "v"
 name = "DOOM (2016)"
 comment = "DOOM (2016) (Wine)"
 categories = "Game;ActionGame;Shooter;"
+
+[rpm]
+release_offset = 1
+changelog = ["Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it"]

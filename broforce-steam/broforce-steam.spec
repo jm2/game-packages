@@ -17,7 +17,7 @@
 Name:           broforce-steam
 # Version of the cached Steam download (tools/fetch-steam): <game version>.b<Steam build ID>.
 Version:        %(PT_SRCDIR=%{_sourcedir} PT_WORK=/nonexistent bash %{_sourcedir}/build.sh version 2>/dev/null || echo 0)
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Broforce (native Linux) with data via Steam
 License:        LicenseRef-Proprietary
 URL:            https://store.steampowered.com/app/274190/Broforce/
@@ -64,5 +64,6 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/broforce.desktop
 
 %changelog
 * Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com>
+- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
 - Switch to gamelaunch; saves go to a per-user overlay instead of a world-writable /opt/broforce
 - Declare glib2, which the Unity player links

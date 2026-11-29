@@ -16,7 +16,7 @@
 
 Name:           doom-eternal-wine-gog
 Version:        20260414.233123
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        DOOM Eternal using Wine with data via GOG
 License:        LicenseRef-Proprietary
 URL:            https://www.gog.com/en/game/doom_eternal
@@ -94,5 +94,6 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/doom-eternal.desktop
 %files -f work/files.list
 
 %changelog
-* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 20260414.233123-1
+* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 20260414.233123-2
+- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
 - Initial package

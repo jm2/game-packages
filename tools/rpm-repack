@@ -1,18 +1,31 @@
 #!/bin/bash
-# Rebuild a game's RPM from its previous build instead of its download.
+# Rebuild a package's RPM from its previous build instead of its download.
 #
 #   tools/rpm-repack <pkgdir> <old.rpm> <outdir>
 #
-# For a spec change that leaves the files alone (the switch of emulated game
-# packages from x86_64 to noarch): the files come from <old.rpm>, and the
-# header (architecture, dependencies) from <pkgdir>'s current spec. The old
-# RPM must have the spec's release; its version is kept, so a Steam package
-# keeps the build it was made from. The new RPM must hold exactly the old
-# one's files (path, size, digest, mode, owner and group, file flags, link
-# target; not mtimes), or nothing is written to <outdir>.
+# For a spec change that leaves the files alone: the switch of emulated game
+# packages from x86_64 to noarch, or a release bump that only fixes the
+# RPM's own metadata. The files come from <old.rpm>, and the header
+# (release, architecture, dependencies, scriptlets, changelog) from
+# <pkgdir>'s current spec, whose release must be the old RPM's or newer. The
+# old RPM's version is kept, so a Steam package keeps the build it was made
+# from.
 #
-# Runs in the same Fedora container as tools/container-build, and needs room
-# for the game twice under ${TMPDIR:-/var/tmp}.
+# Like tools/container-build, it clears set-user-ID and set-group-ID bits
+# from directories: older builds picked them up from a setgid build
+# directory, and RPM refuses to install two packages that own one directory
+# with different modes. Otherwise the new RPM must hold exactly the old one's
+# files (path, size, digest, mode, owner and group, file flags, link target;
+# not mtimes), or nothing is written to <outdir>.
+#
+# Works for generated specs (whose file list build.sh writes) and for
+# hand-written ones (their own %files). Their %prep, %build, %install and
+# %check sections don't run, and neither does the post-install processing
+# (stripping, debuginfo, byte-compiling): the old RPM's files had all that
+# done already.
+#
+# Runs in the same Fedora container as tools/container-build (arm64 for an
+# aarch64 RPM), and needs room for the package twice under ${TMPDIR:-/var/tmp}.
 set -euo pipefail
 usage="usage: rpm-repack <pkgdir> <old.rpm> <outdir>"
 pkgdir=$(realpath "${1:?$usage}")
@@ -20,21 +33,32 @@ old=$(realpath "${2:?$usage}")
 outdir=${3:?$usage}
 pkg=$(basename "$pkgdir")
 spec=$(cd "$pkgdir" && ls -- *.spec)
-grep -q '^BuildArch: *noarch' "$pkgdir/$spec" || { echo "rpm-repack: $spec isn't noarch" >&2; exit 1; }
+arch=${old%.rpm}; arch=${arch##*.}
+case $arch in
+    noarch|x86_64) platform=amd64 ;;
+    aarch64) platform=arm64 ;;
+    *) echo "rpm-repack: can't repack a $arch RPM" >&2; exit 1 ;;
+esac
+if ! grep -q '^BuildArch: *noarch' "$pkgdir/$spec" && [ "$arch" = noarch ]; then
+    echo "rpm-repack: ${old##*/} is noarch, but $spec isn't" >&2; exit 1
+fi
 mkdir -p "$outdir"
 work=$(mktemp -d -p "${TMPDIR:-/var/tmp}" "rr-$pkg.XXXXXX")
 wipe() { rm -rf "$1" 2>/dev/null || podman unshare rm -rf "$1" || echo "rpm-repack: couldn't remove $1" >&2; }
 trap 'wipe "$work"' EXIT
 mkdir "$work/out" "$work/build" "$work/bin"
+# A setgid $TMPDIR would hand its bit to every directory made under $work.
+find "$work" -type d -perm /6000 -exec chmod u-s,g-s {} +
 
-# The scratch spec: the current spec without sources or build dependencies,
-# with the old RPM's version, its files, and the file list that the package's
-# own build.sh writes (its functions, without the command dispatch).
+# The scratch spec: the current spec without sources, with the old RPM's
+# version, and with one %install in place of %prep, %build, %install and
+# %check, which unpacks the old RPM. Scriptlets, %files and %changelog stay.
 cat > "$work/bin/spec.awk" <<'EOF'
-/^Source[0-9]+:/ || /^BuildRequires:/ { next }
+/^(Source|Patch)[0-9]*:/ || /^BuildRequires:/ { next }
 /^Version:/ { print "Version:        " ver; next }
-/^%prep/ {
+/^%(prep|build|install|check|conf|generate_buildrequires)([ \t]|$)/ {
     skip = 1
+    if (done++) next
     print "%prep"
     print "%setup -q -c -T"
     print ""
@@ -45,11 +69,25 @@ cat > "$work/bin/spec.awk" <<'EOF'
     # rpm2archive's pax tar keeps files over 4 GiB, which rpm2cpio's cpio
     # (newc) format skips.
     print "(cd %{buildroot} && rpm2archive -n /old.rpm | tar -xpf -)"
-    print "PT_SRCDIR=/src PT_WORK=$PWD/work bash /bin-repack/files-list.sh %{buildroot}"
+    print "find %{buildroot} -type d -perm /6000 -exec chmod u-s,g-s {} +"
+    # %license and %doc with relative paths copy from the build directory.
+    print "for d in %{buildroot}%{_defaultlicensedir}/%{name} %{buildroot}%{_docdir}/%{name}; do"
+    print "    if [ -d \"$d\" ]; then cp -pr \"$d\"/. .; fi"
+    print "done"
+    print "if [ -f /src/build.sh ]; then"
+    print "    PT_SRCDIR=/src PT_WORK=$PWD/work bash /bin-repack/files-list.sh %{buildroot}"
+    print "fi"
     print ""
     next
 }
-skip && /^%(check|files)/ { skip = 0 }
+# The old RPM's build-id links come along, listed one by one (rpmbuild
+# doesn't collect them from a directory) and marked as rpmbuild marks them.
+/^%files([ \t]+-f[ \t]+[^ \t]+)?[ \t]*$/ && buildid != "" && !listed++ {
+    print
+    while ((getline l < buildid) > 0) print l
+    skip = 0; next
+}
+/^%(package|description|files|changelog|pre|post|preun|postun|pretrans|posttrans|preuntrans|postuntrans|verifyscript|trigger[a-z]*|filetrigger[a-z]*|transfiletrigger[a-z]*)([ \t]|$)/ { skip = 0 }
 !skip { print }
 EOF
 cat > "$work/bin/files-list.sh" <<'EOF'
@@ -60,34 +98,61 @@ EOF
 cat > "$work/bin/repack.sh" <<'EOF'
 set -euo pipefail
 mkdir -m 1777 /build/tmp; export TMPDIR=/build/tmp
-dnf -yq install rpm-build tar desktop-file-utils >/dev/null
+# The spec's build dependencies bring the macros its %files and scriptlets
+# use (%{_unitdir}, %systemd_post, %{python3_sitelib}). Those from this repo
+# (gbe-fork-bin) aren't in Fedora, and no repack needs them.
+{ dnf -yq install rpm-build tar gawk dnf5-plugins && dnf -yq builddep --skip-unavailable "/src/$SPEC"; } > /build/dnf.log 2>&1 ||
+    { cat /build/dnf.log >&2; exit 1; }
 name=$(rpm -qp --qf '%{name}' /old.rpm)
 [ "$name" = "$PKG" ] || { echo "rpm-repack: the old RPM is $name, not $PKG" >&2; exit 1; }
 ver=$(rpm -qp --qf '%{version}' /old.rpm); rel=$(rpm -qp --qf '%{release}' /old.rpm)
+rel=${rel%.fc*}
 want=$(sed -n 's/^Release: *\([^%]*\)%{?dist}.*/\1/p' "/src/$SPEC")
-if [ "${rel%.fc*}" != "$want" ]; then
-    echo "rpm-repack: the old RPM has release ${rel%.fc*}; the spec is at $want" >&2; exit 1
+if ! [[ $rel =~ ^[0-9]+$ && $want =~ ^[0-9]+$ ]] || [ "$want" -lt "$rel" ]; then
+    echo "rpm-repack: the old RPM has release $rel; the spec is at $want" >&2; exit 1
 fi
-awk -v ver="$ver" -f /bin-repack/spec.awk "/src/$SPEC" > /build/repack.spec
-sed -i '/^%global _binary_payload /d; 1i %global _binary_payload w3T0.zstdio' /build/repack.spec
-rpmbuild -bb --quiet --define "_topdir /build" --define "_tmppath /build/tmp" /build/repack.spec
-new=$(ls /build/RPMS/noarch/*.rpm)
-# Everything but mtime, tab-separated (paths can contain spaces). Directory
-# mtimes may differ: rpmbuild clamps those newer than the changelog date.
+rpm -qp --qf '[%{FILEMODES:octal} %{FILENAMES}\n]' /old.rpm | gawk '$2 ~ /^\/usr\/lib\/\.build-id(\/|$)/ {
+    print (and(strtonum("0" $1), 0170000) == 0040000 ? "%dir " : "") "%artifact " $2 }' > /build/buildid.files
+buildid=
+if [ -s /build/buildid.files ]; then buildid=/build/buildid.files; fi
+awk -v ver="$ver" -v buildid="$buildid" -f /bin-repack/spec.awk "/src/$SPEC" > /build/repack.spec
+# The old RPM's files are final: no stripping, debuginfo, byte-compiling or
+# new build-id links.
+sed -i '/^%global _binary_payload /d' /build/repack.spec
+sed -i '1i %global _binary_payload w3T0.zstdio\n%global debug_package %{nil}\n%global __spec_install_post %{nil}\n%global _build_id_links none' /build/repack.spec
+target=()
+[ "$ARCH" = noarch ] || target=(--target "$ARCH")
+rpmbuild -bb --quiet "${target[@]}" --define "_topdir /build" --define "_tmppath /build/tmp" /build/repack.spec
+new=
+for r in /build/RPMS/*/*.rpm; do
+    [ "$(rpm -qp --qf '%{name}' "$r")" = "$PKG" ] && new=$r
+done
+[ -n "$new" ] || { echo "rpm-repack: rpmbuild made no $PKG RPM" >&2; exit 1; }
+# Everything but mtime, tab-separated (paths can contain spaces), with set-ID
+# bits cleared from directory modes. Directory mtimes may differ: rpmbuild
+# clamps those newer than the changelog date.
 dump() {
-    rpm -qp --qf '[%{FILENAMES}\t%{FILESIZES}\t%{FILEDIGESTS}\t%{FILEMODES:octal}\t%{FILEUSERNAME}\t%{FILEGROUPNAME}\t%{FILEFLAGS:fflags}\t%{FILELINKTOS}\n]' "$1" | sort
+    rpm -qp --qf '[%{FILENAMES}\t%{FILESIZES}\t%{FILEDIGESTS}\t%{FILEMODES:octal}\t%{FILEUSERNAME}\t%{FILEGROUPNAME}\t%{FILEFLAGS:fflags}\t%{FILELINKTOS}\n]' "$1" |
+        gawk -F'\t' -v OFS='\t' '{ m = strtonum("0" $4); if (and(m, 0170000) == 0040000) $4 = sprintf("%o", and(m, compl(06000))); print }' |
+        sort
 }
 if ! diff <(dump /old.rpm) <(dump "$new") > /build/files.diff; then
     echo "rpm-repack: the new RPM's files differ from the old one's:" >&2
     head -n 20 /build/files.diff >&2; exit 1
 fi
-echo "    $(rpm -qp --dump "$new" | wc -l) files, all identical to the old RPM's"
+if rpm -qp --qf '[%{FILEMODES:octal}\n]' "$new" | gawk '{ m = strtonum("0" $1) } and(m, 0170000) == 0040000 && and(m, 06000) { bad = 1 } END { exit !bad }'; then
+    echo "rpm-repack: the new RPM still has set-ID directories" >&2; exit 1
+fi
+cleared=$(rpm -qp --qf '[%{FILEMODES:octal}\n]' /old.rpm | gawk '{ m = strtonum("0" $1) } and(m, 0170000) == 0040000 && and(m, 06000) { n++ } END { print n + 0 }')
+msg="    $(rpm -qp --dump "$new" | wc -l) files, all identical to the old RPM's"
+if [ "$cleared" -gt 0 ]; then msg+=", except set-ID bits cleared from $cleared directories"; fi
+echo "$msg"
 cp "$new" /out/
 EOF
 
 echo "==> $pkg: repacking ${old##*/}"
-podman run --rm --arch amd64 -v "$pkgdir:/src:ro,Z" -v "$old:/old.rpm:ro,z" -v "$work/bin:/bin-repack:ro,Z" \
-    -v "$work/out:/out:Z" -v "$work/build:/build:Z" -e SPEC="$spec" -e PKG="$pkg" \
+podman run --rm --arch "$platform" -v "$pkgdir:/src:ro,Z" -v "$old:/old.rpm:ro,z" -v "$work/bin:/bin-repack:ro,Z" \
+    -v "$work/out:/out:Z" -v "$work/build:/build:Z" -e SPEC="$spec" -e PKG="$pkg" -e ARCH="$arch" \
     "registry.fedoraproject.org/fedora:${FEDORA_RELEASE:-45}" bash /bin-repack/repack.sh
 cp "$work/out/"*.rpm "$outdir/"
 echo "    ok: $(cd "$work/out" && ls -- *.rpm)"

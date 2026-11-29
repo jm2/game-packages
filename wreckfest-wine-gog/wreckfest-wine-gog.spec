@@ -16,7 +16,7 @@
 
 Name:           wreckfest-wine-gog
 Version:        1.0o
-Release:        5%{?dist}
+Release:        6%{?dist}
 Summary:        Wreckfest using Wine with data via GOG
 License:        LicenseRef-Proprietary
 URL:            https://www.gog.com/en/game/wreckfest
@@ -68,7 +68,8 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/wreckfest-gog.desktop
 %files -f work/files.list
 
 %changelog
-* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.0o-5
+* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.0o-6
+- Repacked without set-group-ID bits on its directories: dnf refused to install wreckfest-gog-dlc1/2 beside it (file /opt/wreckfest-gog conflicts)
 - Switch to gamelaunch (umu/Proton default, system wine fallback)
 - Fix the launcher looking in /opt/wreckfest instead of /opt/wreckfest-gog
 - Own prefix, no longer shared with wreckfest-wine-steam

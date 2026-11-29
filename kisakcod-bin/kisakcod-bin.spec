@@ -17,7 +17,7 @@
 
 Name:           kisakcod-bin
 Version:        0.1.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Native Call of Duty 4 multiplayer client and server (binary release)
 License:        GPL-3.0-only AND BSD-3-Clause AND Zlib AND LGPL-2.1-or-later AND LGPL-2.0-or-later
 URL:            https://github.com/jm2/kisakcod
@@ -103,5 +103,8 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/kisakcod.desktop
 
 
 %changelog
+* Sun Nov 29 2026 John-Michael Mulesa <jmulesa@gmail.com> - 0.1.0-2
+- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
+
 * Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 0.1.0-1
 - Initial package of the KisakCOD 0.1.0 binary release
