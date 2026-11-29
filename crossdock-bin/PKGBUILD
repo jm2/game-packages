@@ -2,7 +2,7 @@
 
 pkgname=crossdock-bin
 _pkgname=crossdock
-pkgver=0.3.0
+pkgver=0.3.1
 pkgrel=1
 pkgdesc="Publish packages as signed apt, pacman, RPM, GooGet and Munki repositories (with server and systemd units; binary release)"
 arch=('x86_64' 'aarch64')
@@ -27,8 +27,8 @@ source_aarch64=("${_pkgname}-${pkgver}-release-arm64.deb::${url}/releases/downlo
                 "${_pkgname}-${pkgver}-LICENSE::https://raw.githubusercontent.com/jm2/${_pkgname}/v${pkgver}/LICENSE")
 noextract=("${_pkgname}-${pkgver}-release-x86_64.pkg.tar.zst" "${_pkgname}-${pkgver}-release-arm64.deb")
 sha256sums=('3ae81fe27435e2e6487b4eeafc4d712917026d01abfca4d89e0817c8391be383')
-sha256sums_x86_64=('807773afd805aa1656a1dd170d45d403d740f9a008796fb1dc28cb7d792b4bb7')
-sha256sums_aarch64=('c6ffb68870ff0643ce95093f0192faafe1003af62841288b0430fd0f367c658e'
+sha256sums_x86_64=('31afbd8be8eb0d6ea292838bd138d8d06220d9ccdc9aac38104ba5aaaf6da363')
+sha256sums_aarch64=('b63c52aefe8bb686ce243ba038ad1a3308dd3b23a964205192457014920fb471'
                     '3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986')
 
 prepare() {

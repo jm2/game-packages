@@ -1,4 +1,4 @@
 # Upstream files fetched by debian/fetch-sources: <sha256> <filename> <url>
 # Both architectures' release .debs are listed; debian/rules unpacks the host's.
-719c6dc84835062bbe6474d79e3b5784e4c01953a648b3dd48dde5a1f4472ba1 crossdock-0.3.0-release-amd64.deb https://github.com/jm2/crossdock/releases/download/v0.3.0/crossdock-amd64.deb
-c6ffb68870ff0643ce95093f0192faafe1003af62841288b0430fd0f367c658e crossdock-0.3.0-release-arm64.deb https://github.com/jm2/crossdock/releases/download/v0.3.0/crossdock-arm64.deb
+541937d75eb332aaeee3c0f8bffdc63c7c18e1b7ba19d48999df423f45c1c812 crossdock-0.3.1-release-amd64.deb https://github.com/jm2/crossdock/releases/download/v0.3.1/crossdock-amd64.deb
+b63c52aefe8bb686ce243ba038ad1a3308dd3b23a964205192457014920fb471 crossdock-0.3.1-release-arm64.deb https://github.com/jm2/crossdock/releases/download/v0.3.1/crossdock-arm64.deb
