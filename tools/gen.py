@@ -163,11 +163,13 @@ class Pkg:
         # line: tools/build-all cuts it off to tell that the Arch and goo
         # packages are unchanged.
         self.rpm_release = self.release + int(self.rpm.get("release_offset", 0))
-        if self.rpm:
-            text = (d / "package.toml").read_text()
-            headers = re.findall(r"(?m)^\s*\[\[?\s*([A-Za-z0-9_.-]+)", text)
-            if headers[-1] != "rpm" or not re.search(r"(?m)^\[rpm\][ \t]*(#.*)?$", text):
-                die(f"{self.name}: [rpm] must be the last table in package.toml")
+        text = (d / "package.toml").read_text()
+        headers = re.findall(r"(?m)^\s*\[\[?\s*([A-Za-z0-9_.-]+)", text)
+        has_table = re.search(r"(?m)^\[rpm\][ \t]*(#.*)?$", text)
+        if has_table and headers[-1] != "rpm":
+            die(f"{self.name}: [rpm] must be the last table in package.toml")
+        if not has_table and ({"release_offset", "changelog"} & self.rpm.keys()):
+            die(f"{self.name}: put release_offset and changelog in an [rpm] table, the last one")
         self.notes = t.get("notes", "").strip()
         self.extra_files = t.get("extra_files", [])   # hand-kept files shipped as sources
         self.provides = t.get("provides", [])

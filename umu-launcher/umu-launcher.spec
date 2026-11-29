@@ -56,7 +56,7 @@ make DESTDIR=%{buildroot} PYTHONDIR=%{python3_sitelib} install
 
 %changelog
 * Sun Nov 29 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.4.4-2
-- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
+- Rebuilt without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
 
 * Wed Nov 11 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.4.4-1
 - Package 1.4.4 for Fedora x86_64 and aarch64 (upstream ships no Fedora 45 build)

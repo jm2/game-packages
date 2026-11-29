@@ -99,8 +99,9 @@ cat > "$work/bin/repack.sh" <<'EOF'
 set -euo pipefail
 mkdir -m 1777 /build/tmp; export TMPDIR=/build/tmp
 # The spec's build dependencies bring the macros its %files and scriptlets
-# use (%{_unitdir}, %systemd_post, %{python3_sitelib}).
-{ dnf -yq install rpm-build tar gawk dnf5-plugins && dnf -yq builddep "/src/$SPEC"; } > /build/dnf.log 2>&1 ||
+# use (%{_unitdir}, %systemd_post, %{python3_sitelib}). Those from this repo
+# (gbe-fork-bin) aren't in Fedora, and no repack needs them.
+{ dnf -yq install rpm-build tar gawk dnf5-plugins && dnf -yq builddep --skip-unavailable "/src/$SPEC"; } > /build/dnf.log 2>&1 ||
     { cat /build/dnf.log >&2; exit 1; }
 name=$(rpm -qp --qf '%{name}' /old.rpm)
 [ "$name" = "$PKG" ] || { echo "rpm-repack: the old RPM is $name, not $PKG" >&2; exit 1; }
