@@ -612,7 +612,15 @@ games-repo stand alone and touch nothing from core or full.
     `game-packages` (crossdock's generated manifest of optional installs).
   - Rosetta 2 (`softwareupdate --install-rosetta --agree-to-license`), so
     Wine bundles also start unattended.
-  - Transport hardening; see [Decisions](#decisions).
+  - Signed catalogs ([Decisions](#decisions)): crossdock's
+    `examples/munki-preflight` as `/usr/local/munki/preflight`, with
+    crossdock's darwin build and the vendored key
+    (`files/keys/game-packages.asc`) in `/usr/local/crossdock`, all
+    root-owned. Its `fingerprint=` line pins the key's fingerprint,
+    `38C92DEA894BB3E48C50D6F0B48EFCBE62AAFAB2` (enthoo's signing key, checked
+    2026-11-29 against its live `SHA256SUMS.asc`).
+    `CatalogURL`, `ManifestURL` and `IconURL` are
+    `file:///usr/local/crossdock/munki/{catalogs,manifests,icons}/`.
   - These steps need root. The controller runs as the user and already
     calls sudo in its other steps.
 - **games:** games-repo, then:
@@ -665,9 +673,10 @@ games-repo stand alone and touch nothing from core or full.
     and a publish.
 
   build-all's `--munki-dest` there is `/media/r6/crossdock/incoming/munki`.
-- If signed catalogs are chosen ([Decisions](#decisions)): sign `catalogs/`
-  and `manifests/` too, either listed in `SHA256SUMS` or in a signed list of
-  their own.
+- Signed catalogs ([Decisions](#decisions)): from crossdock 0.4
+  (jm2/crossdock#24), a Munki repo's signed `SHA256SUMS` also lists its
+  catalogs, manifests and icons, and `crossdock verify` checks them. enthoo
+  needs `crossdock-bin` 0.4 before the Macs switch to the preflight.
 - Point Phase 3 of `docs/plans/munki-dmg.md` here. Its open decision "Mac
   runtime as its own Munki item" becomes "embedded in each bundle", and
   "which titles get DMGs" becomes "enabled per title after a playtest".
@@ -700,8 +709,10 @@ games-repo stand alone and touch nothing from core or full.
   and whether it works. For each Wine title, also record whether its Linux
   package plays with `GAMELAUNCH_RUNNER=wine`, or which protonfix it needs
   in its conf.
-- [ ] 0.5 Transport: Munki with `CatalogURL` and `ManifestURL` on `file://`,
-  for the signed-catalog option.
+- [x] 0.5 Transport: Munki with `CatalogURL`, `ManifestURL` and `IconURL`
+  on `file://`, fed by the preflight. crossdock's Munki CI job runs it with
+  the real client (jm2/crossdock#24): it installs through the checked
+  copies, and refuses a catalog changed on the server.
 
 **Phase 1: the pipeline, with repacks only** (no data, no Wine)
 
@@ -760,18 +771,26 @@ macOS core installs them from the LAN, as Arch and Windows already do.
   `/etc/gamelaunch`. Delivered as Munki items whose fragments retire
   themselves (`OVERRIDE_BELOW`). A per-user `GAMELAUNCH_RUNTIME_DIR` is for
   testing only.
-- [ ] **Transport security.** Munki catalogs aren't signed, and lan-ipxe is
-  LAN-party infrastructure, so anyone on the LAN could hand the Macs a
-  catalog that swaps an installed game for something else.
-  - Pick: signed catalogs and manifests, checked by a Munki `preflight`
-    against the crossdock key lan-ipxe already vendors
-    (`files/keys/game-packages.asc`). Munki then reads them from a local,
-    verified `file://` copy, while DMGs still come over HTTP, checked by the
-    `installer_item_hash` the verified catalog carries. That's the apt/dnf
-    trust model on plain HTTP, with no CA and no tailnet. It needs: 0.5 to
-    pass, a small crossdock change, and gpgv on the Mac (Homebrew's gnupg,
-    which core already installs; games-repo would add it).
-  - Fallbacks: a tailnet-only URL, or Caddy with `tls internal`.
+- [x] **Transport security.** Decided 2026-11-29: signed catalogs. Munki
+  doesn't check signatures, and lan-ipxe is LAN-party infrastructure, so
+  anyone on the LAN could otherwise hand the Macs a catalog with a root
+  script in it.
+  - crossdock 0.4 lists a Munki repo's catalogs, manifests and icons in its
+    signed `SHA256SUMS`. crossdock's `examples/munki-preflight` checks them
+    with `crossdock verify` against the key lan-ipxe already vendors
+    (`files/keys/game-packages.asc`), pinned by fingerprint. Munki then
+    reads a local, verified `file://` copy, while DMGs still come over
+    HTTP, checked by the `installer_item_hash` the verified catalog carries.
+    That's the apt/dnf trust model on plain HTTP, with no CA and no tailnet.
+  - The verifier is crossdock's own darwin build, root-owned in
+    `/usr/local/crossdock`, not Homebrew's gpgv. The preflight runs as root,
+    and `/opt/homebrew` belongs to the user, so anything running as the user
+    could swap gpgv or its libraries for one that passes everything. It also
+    keeps Homebrew off the games-only profiles.
+  - Not covered: replaying an old, validly signed `SHA256SUMS`. That can
+    only offer what the repo offered then.
+  - Fallbacks, if the preflight ever can't be used: a tailnet-only URL, or
+    Caddy with `tls internal`.
 - [ ] **One source per game.** Pick: yes, GOG first, enforced in CI.
 - [ ] **Signing.** Pick: ad-hoc. It's LAN only, and notarizing would upload
   the proprietary game data to Apple.
