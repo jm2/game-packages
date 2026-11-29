@@ -16,7 +16,7 @@
 
 Name:           grid-wine-gog
 Version:        1.3
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Race Driver GRID (2008) using Wine with data via GOG
 License:        LicenseRef-Proprietary
 URL:            https://www.gog.com/game/race_driver_grid
@@ -61,5 +61,6 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/grid.desktop
 %files -f work/files.list
 
 %changelog
-* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.3-2
+* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.3-3
+- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
 - Switch to gamelaunch (umu/Proton default, system wine fallback)

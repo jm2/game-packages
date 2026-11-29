@@ -16,7 +16,7 @@
 
 Name:           minimetro-gog
 Version:        57
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Mini Metro (native Linux) with data via GOG
 License:        LicenseRef-Proprietary
 URL:            https://www.gog.com/game/mini_metro
@@ -64,5 +64,6 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/minimetro.desktop
 %files -f work/files.list
 
 %changelog
-* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 57-1
+* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 57-2
+- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
 - Initial package (GOG release-57, build 202609291145)

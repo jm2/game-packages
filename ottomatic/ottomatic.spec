@@ -4,7 +4,7 @@
 
 Name:           ottomatic
 Version:        4.0.1
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        3D action game starring a robot, from Pangea Software
 License:        CC-BY-NC-SA-4.0 AND MIT
 URL:            https://github.com/jorio/ottomatic
@@ -67,5 +67,8 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/ottomatic.desktop
 
 
 %changelog
+* Sun Nov 29 2026 John-Michael Mulesa <jmulesa@gmail.com> - 4.0.1-2
+- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
+
 * Sat Nov 07 2026 John-Michael Mulesa <jmulesa@gmail.com> - 4.0.1-1
 - Initial RPM package, following the AUR package

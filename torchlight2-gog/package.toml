@@ -30,3 +30,7 @@ categories = "Game;RolePlaying;"
 arch = ["libgl", "libx11", "libxext"]
 fedora = ["mesa-libGL", "libX11", "libXext"]
 debian = ["libgl1", "libx11-6", "libxext6"]
+
+[rpm]
+release_offset = 1
+changelog = ["Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it"]

@@ -29,3 +29,7 @@ default_variant = "y"
 name = "Age of Empires III"
 comment = "Age of Empires III Complete Collection (Wine)"
 categories = "Game;StrategyGame;"
+
+[rpm]
+release_offset = 1
+changelog = ["Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it"]

@@ -83,3 +83,7 @@ Age of Empires III: Definitive Edition, with the game data downloaded from
 Steam and the Goldberg Steam emulator in place of Steam. ageLANServer's
 launcher companion DLLs are installed too, so LAN multiplayer lobbies work
 against an ageLANServer on the network instead of the official servers."""
+
+[rpm]
+release_offset = 1
+changelog = ["Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it"]

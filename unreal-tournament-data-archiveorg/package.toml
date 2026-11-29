@@ -124,3 +124,7 @@ target = "unreal-tournament/System/UnrealTournament.exe"
 args = "-SETHOMEDIR=\"%APPDATA%\\UnrealTournament\\System\""
 description = "Unreal Tournament: Game of the Year Edition"
 requires = "unreal-tournament/System/UnrealTournament.exe"
+
+[rpm]
+release_offset = 1
+changelog = ["Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it"]

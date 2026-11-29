@@ -14,7 +14,7 @@
 Name:           etqw-data-steam
 # Version of the cached Steam download (tools/fetch-steam): <game version>.b<Steam build ID>.
 Version:        %(PT_SRCDIR=%{_sourcedir} PT_WORK=/nonexistent bash %{_sourcedir}/build.sh version 2>/dev/null || echo 0)
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Enemy Territory: Quake Wars data via Steam
 License:        LicenseRef-Proprietary
 URL:            https://steamdb.info/app/10000/
@@ -44,4 +44,5 @@ PT_SRCDIR=%{_sourcedir} PT_WORK=$PWD/work bash %{SOURCE0} install %{buildroot}
 
 %changelog
 * Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com>
+- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
 - Generated from package.toml; non-interactive Steam download via STEAM_USER or tools/fetch-steam

@@ -13,7 +13,7 @@
 
 Name:           enemy-territory-data-etlegacy
 Version:        2.60b
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Wolfenstein: Enemy Territory 2.60b data (pak0-pak2.pk3, ET: Legacy mirror)
 License:        LicenseRef-Wolfenstein-ET-EULA
 URL:            https://mirror.etlegacy.com/etmain/
@@ -51,5 +51,6 @@ PT_SRCDIR=%{_sourcedir} PT_WORK=$PWD/work bash %{SOURCE0} install %{buildroot}
 %files -f work/files.list
 
 %changelog
-* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 2.60b-1
+* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 2.60b-2
+- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
 - Generated package (tools/gen.py); builds for Arch, Fedora and Debian

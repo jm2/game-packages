@@ -2,7 +2,7 @@
 # Fedora <= 42 branches and with a plain release number.
 Name:           umu-launcher
 Version:        1.4.4
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Unified Launcher for Windows games on Linux, running Proton outside of Steam
 License:        GPL-3.0-only
 URL:            https://github.com/Open-Wine-Components/umu-launcher
@@ -55,5 +55,8 @@ make DESTDIR=%{buildroot} PYTHONDIR=%{python3_sitelib} install
 %{python3_sitelib}/umu*
 
 %changelog
+* Sun Nov 29 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.4.4-2
+- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
+
 * Wed Nov 11 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.4.4-1
 - Package 1.4.4 for Fedora x86_64 and aarch64 (upstream ships no Fedora 45 build)

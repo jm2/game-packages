@@ -14,7 +14,7 @@
 
 Name:           battlenet-wine
 Version:        1.0
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Blizzard Battle.net client using Wine (installs and updates itself)
 License:        LicenseRef-Proprietary
 URL:            https://www.blizzard.com/apps/battle.net/desktop
@@ -61,6 +61,7 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/battlenet.desktop
 %files -f work/files.list
 
 %changelog
-* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.0-2
+* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.0-3
+- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
 - Initial package
 - Menu icon taken from Blizzard's installer at build time

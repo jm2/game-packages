@@ -4,7 +4,7 @@
 
 Name:           mightymike
 Version:        3.0.2
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Top-down action game in a toy store gone mad, from Pangea Software
 License:        CC-BY-NC-SA-4.0 AND MIT
 URL:            https://github.com/jorio/mightymike
@@ -67,5 +67,8 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/mightymike.desktop
 
 
 %changelog
+* Sun Nov 29 2026 John-Michael Mulesa <jmulesa@gmail.com> - 3.0.2-2
+- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
+
 * Sat Nov 07 2026 John-Michael Mulesa <jmulesa@gmail.com> - 3.0.2-1
 - Initial RPM package, following the AUR package

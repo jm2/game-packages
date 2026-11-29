@@ -3,7 +3,7 @@
 
 Name:           xlln-bin
 Version:        1.6.2.1
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        XLiveLessNess GFWL replacement xlive.dll for Wine game packages
 License:        LGPL-2.1-only
 URL:            https://gitlab.com/GlitchyScripts/xlivelessness
@@ -35,6 +35,9 @@ sh %{SOURCE1} . %{buildroot}
 %{_docdir}/xlln/
 
 %changelog
+* Sun Nov 29 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.6.2.1-3
+- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
+
 * Sat Nov 07 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.6.2.1-2
 - Move to /opt/xlln so umu/Proton's container can see it
 

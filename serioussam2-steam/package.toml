@@ -73,3 +73,7 @@ debian = ["libopenal1:i386"]
 [desktop]
 name = "Serious Sam 2"
 categories = "Game;ActionGame;Shooter;"
+
+[rpm]
+release_offset = 1
+changelog = ["Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it"]

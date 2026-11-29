@@ -36,3 +36,7 @@ categories = "Game;ActionGame;"
 arch = ["glib2", "libgl", "libx11", "libxext"]
 fedora = ["glib2", "mesa-libGL", "libX11", "libXext"]
 debian = ["libglib2.0-0t64", "libgl1", "libx11-6", "libxext6"]
+
+[rpm]
+release_offset = 1
+changelog = ["Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it"]

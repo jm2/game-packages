@@ -17,7 +17,7 @@
 Name:           dirtshowdown-wine-steam
 # Version of the cached Steam download (tools/fetch-steam): <game version>.b<Steam build ID>.
 Version:        %(PT_SRCDIR=%{_sourcedir} PT_WORK=/nonexistent bash %{_sourcedir}/build.sh version 2>/dev/null || echo 0)
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        DiRT Showdown using Wine with data via Steam
 License:        LicenseRef-Proprietary
 URL:            https://steamdb.info/app/201700/
@@ -65,4 +65,5 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/dirtshowdown.desktop
 
 %changelog
 * Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com>
+- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
 - Link Goldberg from /opt/gbe-fork so the game starts under umu/Proton

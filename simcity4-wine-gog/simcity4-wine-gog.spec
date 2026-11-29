@@ -16,7 +16,7 @@
 
 Name:           simcity4-wine-gog
 Version:        1.1.641
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        SimCity 4 Deluxe Edition using Wine with data via GOG
 License:        LicenseRef-Proprietary
 URL:            https://www.gog.com/game/simcity_4_deluxe_edition
@@ -58,6 +58,7 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/simcity4.desktop
 %files -f work/files.list
 
 %changelog
-* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.1.641-3
+* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.1.641-4
+- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
 - Switch to gamelaunch (umu/Proton default, system wine fallback)
 - Drop the GOG installer's tmp/ slideshow images
