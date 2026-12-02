@@ -15,3 +15,8 @@ Game data comes from Steam via steamcmd, using an account that owns the
 game. Either set `STEAM_USER` (steamcmd asks for the password and Steam Guard
 code), or download once with `tools/fetch-steam ut3-wine-steam` and build offline from
 the cache.
+
+## Notes
+
+Without the Steam client, the first start asks for the game's CD key: enter
+your own key for Unreal Tournament 3 Black.

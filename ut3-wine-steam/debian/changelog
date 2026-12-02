@@ -1,5 +1,5 @@
-ut3-wine-steam (0-2) unstable; urgency=medium
+ut3-wine-steam (0-3) unstable; urgency=medium
 
-  * Switch to gamelaunch (umu/Proton default, system wine fallback)
+  * Replace Binaries/steam_api.dll with gbe-fork-bin: UMU-Proton 11 aborts when the game loads its bundled steamclient.dll without a running Steam client
 
  -- John-Michael Mulesa <jmulesa@gmail.com>  Mon, 02 Nov 2026 20:00:00 -0500
