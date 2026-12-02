@@ -1,5 +1,5 @@
-aoe2-de-wine-steam (0-5) unstable; urgency=medium
+aoe2-de-wine-steam (0-6) unstable; urgency=medium
 
-  * Link Goldberg from /opt/gbe-fork and the companion DLLs from /opt/agelanserver-companion so the game starts under umu/Proton
+  * Include the Enhanced Graphics Pack (depot 1039811), which a since-fixed fetch-steam bug had left out of the previous build
 
  -- John-Michael Mulesa <jmulesa@gmail.com>  Mon, 02 Nov 2026 20:00:00 -0500

@@ -84,6 +84,21 @@ points to it.
   Windows manifests expand the virtual conflicts into sibling names
   (see docs/GOOGET.md).
 
+## DLC of Steam packages
+
+Windows (wine-*) games include every DLC the Steam account owns.
+`steamcmd app_update` already installs owned DLC, except optional DLC (the
+"install this DLC" checkbox in the Steam client, e.g. AoE2 DE's Enhanced
+Graphics Pack). `tools/fetch-steam` therefore reads the app's depot list and
+the account's licenses after the download, and fetches every owned DLC depot
+that is still missing (English or language-neutral, for the download's
+platform) in a second steamcmd run. `[source.steam] dlc = false` leaves DLC
+beyond app_update's out, and `dlc = true` turns this on for other families.
+`depots` lists depots that must be present: the fetch fails without them.
+This needs `tools/fetch-steam`: a build that runs steamcmd itself
+(`pt_steam_fetch`, with no cached download) only gets app_update's DLC and
+`depots`.
+
 ## Versions of Steam packages
 
 Steam packages have no hand-written version. At build time pkgtool reads
