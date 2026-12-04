@@ -1,5 +1,5 @@
 Name:           gamelaunch
-Version:        1.4.0
+Version:        1.5.0
 Release:        1%{?dist}
 Summary:        Shared launcher for wine/Proton and native game packages
 License:        0BSD
@@ -43,6 +43,10 @@ install -dm755 %{buildroot}%{_datadir}/gamelaunch/games %{buildroot}%{_sysconfdi
 %dir %{_sysconfdir}/gamelaunch/games
 
 %changelog
+* Fri Dec 04 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.5.0-1
+- SETTINGS_DEFAULTS: settings written into a game's own per-user settings file
+  before each start (e.g. a fixed LAN port), keeping a value the user chose
+
 * Sat Nov 14 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.4.0-1
 - GBE_STEAMCLIENT=1: gbe steamclient.so in ~/.steam for native games that
   link the Steam API statically

@@ -16,7 +16,7 @@
 
 Name:           torchlight2-wine-gog
 Version:        1.25.9.5b
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Torchlight II using Wine with data via GOG
 License:        LicenseRef-Proprietary
 URL:            https://www.gog.com/game/torchlight_ii
@@ -30,7 +30,7 @@ BuildArch:      noarch
 BuildRequires:  desktop-file-utils
 BuildRequires:  icoutils
 BuildRequires:  innoextract
-Requires:       gamelaunch
+Requires:       gamelaunch >= 1.5.0
 Requires:       hicolor-icon-theme
 Requires:       (umu-launcher if glibc(aarch-64))
 Requires:       (fex-emu if glibc(aarch-64))
@@ -60,5 +60,5 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/torchlight2.desktop
 %files -f work/files.list
 
 %changelog
-* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.25.9.5b-2
-- Notes: native 1.25.9.7 and Windows 1.25.9.5 play LAN games together (verified)
+* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.25.9.5b-3
+- LAN games use UDP port 4560 (UDPORT in local_settings.txt), so a firewall can allow them

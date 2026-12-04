@@ -1,3 +1,11 @@
+gamelaunch (1.5.0-1) unstable; urgency=medium
+
+  * SETTINGS_DEFAULTS: settings written into a game's own per-user settings
+    file before each start (e.g. a fixed LAN port), keeping a value the user
+    chose.
+
+ -- John-Michael Mulesa <jmulesa@gmail.com>  Fri, 04 Dec 2026 13:35:00 -0500
+
 gamelaunch (1.4.0-1) unstable; urgency=medium
 
   * GBE_STEAMCLIENT=1: gbe steamclient.so in ~/.steam for native games that

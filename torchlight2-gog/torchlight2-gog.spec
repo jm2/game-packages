@@ -16,7 +16,7 @@
 
 Name:           torchlight2-gog
 Version:        1.25.9.7
-Release:        6%{?dist}
+Release:        7%{?dist}
 Summary:        Torchlight II (native Linux) with data via GOG
 License:        LicenseRef-Proprietary
 URL:            https://www.gog.com/game/torchlight_ii
@@ -29,7 +29,7 @@ Source4:       gog_torchlight_2_2.0.0.2.sh
 BuildArch:      noarch
 BuildRequires:  desktop-file-utils
 BuildRequires:  unzip
-Requires:       gamelaunch
+Requires:       gamelaunch >= 1.5.0
 Requires:       hicolor-icon-theme
 Requires:       (fex-emu if glibc(aarch-64))
 Requires:       (mesa-libGL if glibc(x86-64))
@@ -61,5 +61,5 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/torchlight2.desktop
 %files -f work/files.list
 
 %changelog
-* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.25.9.7-6
-- Notes: native 1.25.9.7 and Windows 1.25.9.5 play LAN games together (verified)
+* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.25.9.7-7
+- LAN games use UDP port 4560 (UDPORT in local_settings.txt), so a firewall can allow them

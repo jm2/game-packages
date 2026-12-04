@@ -32,6 +32,7 @@ A bash fragment of plain assignments, sourced by `gamelaunch`. A copy in
 | `BOOTSTRAP_FILE` | last URL component | File name to save the installer as. |
 | `BOOTSTRAP_ARGS=( )` | – | Arguments for the installer. |
 | `LEGACY_DIRS=( paths )` | – | Old prefix locations (e.g. `~/.dirt2/wine`) adopted once by the wine backend. |
+| `SETTINGS_DEFAULTS=( "file\|pattern\|line\|encoding" )` | – | Settings written into the game's own per-user settings file before each start (e.g. a fixed LAN port a firewall can allow). `file`: `@data/<path>` (XDG data dir), `@userdata/<path>` (a Wine game's shared Documents/AppData/Saved Games) or `~/<path>`. A line matching the extended regex `pattern` means the setting is already as wanted (this value or one the user chose) and nothing changes. Otherwise `line` (`KEY = value` or `KEY : value`, which must match `pattern`) replaces the first line with the same KEY, such as the game's default, drops any others, or is appended. `encoding`: `utf-16le` or empty (UTF-8), used when gamelaunch creates the file; an existing file keeps its encoding (a UTF-16LE byte-order mark is recognised), BOM and line endings. To opt out, set `SETTINGS_DEFAULTS=()` in a copy of the config under `/etc/gamelaunch/games/`. |
 
 Per-user state: `${XDG_DATA_HOME:-~/.local/share}/gamelaunch/<id>/` with
 `prefix-umu/`, `prefix-wine/`, `userdata/` (Documents, AppData, Saved Games

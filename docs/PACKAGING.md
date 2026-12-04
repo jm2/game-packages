@@ -71,6 +71,14 @@ points to it.
   IPV6_V6ONLY for games that bind `[::]` and `0.0.0.0` on the same port, which
   Linux otherwise refuses (Wreckfest hosting). x86_64 only; packages depend on
   it on x86 and gamelaunch skips it where it is missing.
+- Per-user settings a game needs, such as a fixed LAN port a firewall can
+  allow: `[launcher] settings_defaults = [{ file, match, line, encoding }]`
+  (gamelaunch ≥ 1.5.0, `SETTINGS_DEFAULTS` in gamelaunch.conf(5)). Before each
+  start gamelaunch leaves the file alone if a line matches `match` (our value
+  or one the user chose), otherwise `line` replaces the line with the same key
+  (e.g. the game's default) or is appended. `file` starts with `@data/` (XDG
+  data dir), `~/` or, for Wine games, `@userdata/` (shared Documents/AppData);
+  `encoding = "utf-16le"` for games that keep UTF-16 settings (Torchlight II).
 - Game data available from more than one source (`<app>-data-steam`,
   `-gog`, `-archiveorg`, ...): every source package declares the same
   relations. `provides` lists the virtual `<app>-data` name (plus any other

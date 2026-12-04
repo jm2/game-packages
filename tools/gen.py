@@ -151,6 +151,16 @@ class Pkg:
         self.gbe = t.get("gbe")
         self.xlln = t.get("xlln", {}).get("enabled", False)
         self.launcher = t.get("launcher", {})
+        for e in self.launcher.get("settings_defaults", []):
+            # gamelaunch SETTINGS_DEFAULTS (gamelaunch.conf(5)): "file|pattern|line|encoding".
+            f, pat, line, enc = e.get("file", ""), e.get("match", ""), e.get("line", ""), e.get("encoding", "")
+            roots = ("@data/", "~/", "@userdata/") if FAMILIES[self.family][1] else ("@data/", "~/")
+            if not f.startswith(roots) or "|" in f + pat + line or enc not in ("", "utf-16le"):
+                die(f"{self.name}: settings_defaults entry {e}: file must start with {' or '.join(roots)}, "
+                    "no '|' anywhere, encoding utf-16le or empty")
+            if not re.match(r"\s*[^\s:=][^:=]*[:=]", line) or not re.search(pat, line):
+                die(f"{self.name}: settings_defaults line {line!r} must be 'KEY = value' or 'KEY : value' "
+                    f"and match its own pattern {pat!r}")
         self.desktop = t.get("desktop", {})
         self.deps = t.get("deps", {})
         self.hooks = t.get("hooks", {})
@@ -210,6 +220,8 @@ class Pkg:
             v = "1.2.0"                           # 1.2.0: WINE_PRELOAD
         if self.launcher.get("gbe_steamclient") and tuple(map(int, (v or "0").split("."))) < (1, 4, 0):
             v = "1.4.0"                           # 1.4.0: GBE_STEAMCLIENT
+        if self.launcher.get("settings_defaults") and tuple(map(int, (v or "0").split("."))) < (1, 5, 0):
+            v = "1.5.0"                           # 1.5.0: SETTINGS_DEFAULTS
         if not v:
             return "gamelaunch"
         return {"arch": f"gamelaunch>={v}", "fedora": f"gamelaunch >= {v}",
@@ -444,6 +456,11 @@ def gen_conf(p: Pkg) -> str:
             out.append(f"NATIVE_ENV={sh_array(l['env'])}")
         if l.get("gbe_steamclient"):
             out.append("GBE_STEAMCLIENT=1")
+    if l.get("settings_defaults"):
+        out.append("SETTINGS_DEFAULTS=(")
+        for e in l["settings_defaults"]:
+            out.append("    " + sh("|".join([e["file"], e["match"], e["line"], e.get("encoding", "")])))
+        out.append(")")
     if p.native32:
         out.append("NEEDS_X86_32=1")
     return "\n".join(out) + "\n"

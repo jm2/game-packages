@@ -30,9 +30,12 @@ games together all the same (verified offline in both directions).
 `torchlight2` starts the game (Torchlight2.exe); `torchlight2 -m` starts GOG's
 mod launcher (ModLauncher.exe) instead.
 
-LAN play: games are found by UDP broadcast on port 4549 (from 4549 to 4549).
-Game traffic uses a random UDP port unless you set `UDPORT :<n>` in
-`local_settings.txt` (in `Documents/My Games/Runic Games/Torchlight 2/` under
-`~/.local/share/gamelaunch/torchlight2/userdata/`, or your Documents folder on
-Windows), so a firewall needs UDP 4549 plus that port open. Offline LAN play
-with the native build was verified on 2026-12-04, either one hosting.
+LAN play: games are found by UDP broadcast on port 4549 (from 4549 to 4549),
+and on Linux game traffic uses UDP port 4560, so a firewall needs UDP 4549 and
+4560 open. The game's own default is a random port (`UDPORT :0` in
+`local_settings.txt`, in `Documents/My Games/Runic Games/Torchlight 2/` under
+`~/.local/share/gamelaunch/torchlight2/userdata/`); `torchlight2` sets
+`UDPORT :4560` there before each start unless you chose another port yourself.
+The Windows package keeps the random port: its firewall rule allows the
+program. Offline LAN play with the native build was verified on 2026-12-04,
+either one hosting.

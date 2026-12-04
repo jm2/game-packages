@@ -3,12 +3,12 @@
 
 pkgname=torchlight2-wine-gog
 pkgver=1.25.9.5b
-pkgrel=2
+pkgrel=3
 pkgdesc='Torchlight II using Wine with data via GOG'
 arch=('x86_64')
 url='https://www.gog.com/game/torchlight_ii'
 license=('LicenseRef-Proprietary')
-depends=('gamelaunch' 'hicolor-icon-theme' 'umu-launcher')
+depends=('gamelaunch>=1.5.0' 'hicolor-icon-theme' 'umu-launcher')
 makedepends=('icoutils' 'innoextract')
 optdepends=('wine: system wine backend (GAMELAUNCH_RUNNER=wine)' 'dxvk-bin: DXVK for the system wine backend')
 provides=('torchlight2')
@@ -21,9 +21,9 @@ source=("build.sh"
         "setup_torchlight_2_1.25.9.5b_(23102).exe::gogdownloader://torchlight_ii/en1installer0")
 noextract=("setup_torchlight_2_1.25.9.5b_(23102).exe")
 sha256sums=('aec407934c3612316a31dd656719388bfe1a9c817af972c50ebd4dc38bad384d'
-            'd0c200002f6983c9e610266121eaa6eb0c8e71c7ce765fdacad4a91062fc0d78'
+            '1e2690274dfe553440eb9af0dd74aaf3e0e6898fab2c062864fa549ad1018865'
             '4df00c98a7f7791ae01ee3c234e695304230f48518104cc28f15f913f938bbcf'
-            '47dac3eb7eee191e326f8a72bafe709454a1b3e0955f887b99ecce565fe3f153'
+            '4882cbf7a6ae87ab8066d5287df188244cdc21336c05e382a1960669bcadcc74'
             '9a0f14e1f67b8f4706150427ae8da69b383a894fa3ddfa777d0d67dbe96bc0c1')
 
 # GOG installers: download them yourself (lgogdownloader or the website) and put

@@ -9,7 +9,7 @@ Rules-Requires-Root: no
 
 Package: torchlight2-wine-gog
 Architecture: all
-Depends: gamelaunch, hicolor-icon-theme, umu-launcher | wine | libc6:arm64, libc6:amd64 | umu-launcher, libc6:amd64 | fex-emu | box64, ${misc:Depends}
+Depends: gamelaunch (>= 1.5.0), hicolor-icon-theme, umu-launcher | wine | libc6:arm64, libc6:amd64 | umu-launcher, libc6:amd64 | fex-emu | box64, ${misc:Depends}
 Provides: torchlight2
 Conflicts: torchlight2-gog
 Description: Torchlight II using Wine with data via GOG

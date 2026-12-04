@@ -66,7 +66,7 @@ gl_load() {
     WRITABLE=0 WRITABLE_COPY=()
     DXVK=1 UMU_ID='' WINE_ARCH=win64 WINE_DLL_OVERRIDES='' WINE_ENV=() PREREQS=()
     XLLN=0 XLLN_DIR='' LEGACY_DIRS=() NATIVE_ENV=() NEEDS_X86_32=0 WINE_USER=''
-    GBE_STEAMCLIENT=0
+    GBE_STEAMCLIENT=0 SETTINGS_DEFAULTS=()
     BOOTSTRAP_URL='' BOOTSTRAP_FILE='' BOOTSTRAP_ARGS=()
     WINE_PRELOAD=() WINE_PRELOAD_VARIANTS=()
     # shellcheck source=/dev/null
@@ -285,6 +285,74 @@ gl_gbe_ini_set() {
         { print }
         END { if (!done) { if (!sec) print "[user::general]"; print "account_name=" n } }' > "$tmp" &&
         mv -f "$tmp" "$ini" || { rm -f "$tmp"; return 1; }
+}
+
+# SETTINGS_DEFAULTS: settings a game needs per user (e.g. a fixed LAN port, so
+# a firewall can allow it), written into the game's own settings file before
+# each start. Entries are "file|pattern|line|encoding":
+#   file      @data/<path> (XDG data dir), @userdata/<path> (a Wine game's
+#             shared Documents, AppData and Saved Games) or ~/<path>
+#   pattern   extended regex: a line matching it means the setting is already
+#             as wanted (our value, or one the user chose), and nothing changes
+#   line      "KEY = value" or "KEY : value"; otherwise it replaces the first
+#             line of the same KEY (e.g. the game's default) and drops any
+#             others, or is appended if the file has none
+#   encoding  utf-16le or empty (UTF-8), for a file gamelaunch creates; an
+#             existing file keeps its encoding (UTF-16LE is recognised by its
+#             byte-order mark), BOM and line endings
+gl_settings_defaults() {
+    local ent file pat line enc text eol bom key tmp new
+    for ent in "${SETTINGS_DEFAULTS[@]}"; do
+        IFS='|' read -r file pat line enc <<< "$ent"
+        case $file in
+            @data/*)     file=${XDG_DATA_HOME:-$HOME/.local/share}/${file#@data/} ;;
+            @userdata/*) file=$GL_DATA/userdata/${file#@userdata/} ;;
+            \~/*)       file=$HOME/${file#\~/} ;;
+            *) warn "SETTINGS_DEFAULTS: unsupported path '$file'"; continue ;;
+        esac
+        key=${line%%[:=]*}; key=${key%"${key##*[! ]}"}
+        # The line must satisfy its own pattern, or it would be rewritten on every start.
+        if [ -z "$key" ] || [ "$key" = "$line" ] || ! printf '%s\n' "$line" | grep -E -- "$pat" > /dev/null; then
+            warn "SETTINGS_DEFAULTS: bad entry '$ent'"; continue
+        fi
+        text='' eol=$'\n' bom=''
+        if [ -s "$file" ]; then
+            if [ "$(head -c2 "$file" | od -An -tx1 | tr -d ' \n')" = fffe ]; then
+                enc=utf-16le
+                text=$(iconv -f UTF-16LE -t UTF-8 < "$file") || { warn "couldn't read $file"; continue; }
+            else
+                enc=''
+                text=$(cat "$file") || continue
+            fi
+            [[ $text == $'\xef\xbb\xbf'* ]] && { bom=$'\xef\xbb\xbf'; text=${text#"$bom"}; }
+            [[ $text == *$'\r'* ]] && { eol=$'\r\n'; text=${text//$'\r'/}; }
+            printf '%s\n' "$text" | grep -E -- "$pat" > /dev/null && continue
+            new=$(printf '%s\n' "$text" | awk -v k="$key" -v l="$line" '
+                { s = $0; sub(/^[ \t]+/, "", s) }
+                index(s, k) == 1 { r = substr(s, length(k) + 1); sub(/^[ \t]+/, "", r)
+                                   if (r ~ /^[:=]/) { if (!done) print l; done = 1; next } }
+                { print }
+                END { if (!done) print l }') || continue
+        else
+            [ "$enc" = utf-16le ] && bom=$'\xef\xbb\xbf'   # becomes the UTF-16LE BOM
+            new=$line
+        fi
+        new=$bom${new//$'\n'/$eol}$eol
+        if ! mkdir -p "$(dirname "$file")" || ! tmp=$(mktemp "$file.XXXXXX"); then
+            warn "couldn't update $file"; continue
+        fi
+        [ -e "$file" ] && chmod --reference="$file" "$tmp" 2>/dev/null
+        if [ "$enc" = utf-16le ]; then
+            printf '%s' "$new" | iconv -f UTF-8 -t UTF-16LE > "$tmp"
+        else
+            printf '%s' "$new" > "$tmp"
+        fi
+        # shellcheck disable=SC2181  # the if/else above is the write
+        if [ $? -ne 0 ] || ! mv -f "$tmp" "$file"; then
+            rm -f "$tmp"; warn "couldn't update $file"; continue
+        fi
+        note "set '$line' in $file"
+    done
 }
 
 # Native games that link the Steam API statically (DiRT 4) never load the
@@ -635,6 +703,7 @@ gl_run_game() {
         for e in "${NATIVE_ENV[@]}"; do export "${e?}"; done
         cd "$workdir" || die "cannot enter $workdir"
         gl_gbe_account "$root" "${XDG_DATA_HOME:-$HOME/.local/share}"
+        gl_settings_defaults
         gl_emu_setup
         GL_ENV_NAMES=$(for e in "${NATIVE_ENV[@]}"; do printf '%s ' "${e%%=*}"; done)
         [ "$GBE_STEAMCLIENT" = 1 ] && gl_sc_run "$root/$GL_EXE" "${GAME_ARGS[@]}" "${GL_EXTRA[@]}" "$@"
@@ -654,6 +723,7 @@ gl_run_game() {
     for e in "${WINE_ENV[@]}"; do export "${e?}"; done
     gl_bootstrap "$root"
     gl_gbe_account "$root" "$GL_DATA/userdata/AppData/Roaming"
+    gl_settings_defaults
     gl_preload
     [ -n "$GL_OVERRIDES" ] && export WINEDLLOVERRIDES="$GL_OVERRIDES${WINEDLLOVERRIDES:+;$WINEDLLOVERRIDES}"
     [ -n "${GAMELAUNCH_DEBUG:-}" ] || export WINEDEBUG=${WINEDEBUG:--all}
