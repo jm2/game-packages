@@ -376,8 +376,17 @@ def main() -> int:
         ti.uname = ti.gname = ""
         return ti
 
+    class NoHardLinks(dict):
+        # tarfile turns a second path to an already-added inode into a hard
+        # link entry. Staging makes those whenever two links resolve to one
+        # file (cp -aL keeps hard links), e.g. Goldberg's steam_api64.dll for
+        # both copies of the game's DLL. Store every path as a real file.
+        def __contains__(self, key) -> bool:
+            return False
+
     with open(tmp, "wb") as raw, ParallelGzip(raw, level, jobs) as gz, \
             tarfile.open(fileobj=gz, mode="w|", format=tarfile.PAX_FORMAT, bufsize=CHUNK) as tf:
+        tf.inodes = NoHardLinks()
         add_bytes(tf, f"{m['name']}.pkgspec", json.dumps(spec, indent=2).encode())
         if sc:
             add_bytes(tf, "install.ps1", sc[0].encode("utf-8-sig"))
