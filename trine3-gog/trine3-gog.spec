@@ -16,7 +16,7 @@
 
 Name:           trine3-gog
 Version:        2.2.0.4
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        Trine 3: The Artifacts of Power (native Linux) with data via GOG
 License:        LicenseRef-Proprietary
 URL:            https://www.gog.com/game/trine_3_the_artifacts_of_power
@@ -45,6 +45,7 @@ Requires:       (libX11 if glibc(x86-64))
 Recommends:     (fex-emu-rootfs-fedora if glibc(aarch-64))
 Recommends:     (fex-emu-thunks if glibc(aarch-64))
 Recommends:     (muvm if glibc(aarch-64))
+Conflicts:      trine3-wine-gog
 
 %description
 Trine 3: The Artifacts of Power (native Linux) with data via GOG
@@ -64,6 +65,6 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/trine3.desktop
 %files -f work/files.list
 
 %changelog
-* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 2.2.0.4-4
-- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
+* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 2.2.0.4-5
 - Switch to gamelaunch
+- Conflict with trine3-wine-gog (GOG's Windows build, which installs to the same place)

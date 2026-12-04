@@ -1,0 +1,15 @@
+Source: trine-wine-gog
+Section: contrib/games
+Priority: optional
+Maintainer: John-Michael Mulesa <jmulesa@gmail.com>
+Build-Depends: debhelper-compat (= 13), curl, ca-certificates, icoutils, innoextract
+Standards-Version: 4.7.0
+Homepage: https://www.gog.com/game/trine_enchanted_edition
+Rules-Requires-Root: no
+
+Package: trine-wine-gog
+Architecture: all
+Depends: gamelaunch, hicolor-icon-theme, umu-launcher | wine | libc6:arm64, libc6:amd64 | umu-launcher, libc6:amd64 | fex-emu | box64, ${misc:Depends}
+Conflicts: trine-gog
+Description: Trine Enchanted Edition using Wine with data via GOG
+ Trine Enchanted Edition using Wine with data via GOG

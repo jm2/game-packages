@@ -1,0 +1,39 @@
+name = "serioussam3-wine-steam"
+family = "wine-steam"
+id = "serioussam3"
+release = 1
+summary = "Serious Sam 3: BFE using Wine with data via Steam"
+url = "https://store.steampowered.com/app/41070/Serious_Sam_3_BFE/"
+conflicts = ["serioussam3-steam"]
+changelog = ["Initial package: the Windows build, for Windows (GooGet) and Wine"]
+notes = """
+The Windows twin of serioussam3-steam, with Goldberg (gbe-fork) in place of
+Steam. The Digital Edition bonus folder (soundtrack, artbook, movies; 3.2 GB)
+is left out. A "Workshop update failed" message at start is harmless (no
+Steam Workshop offline)."""
+
+[source.steam]
+appid = 41070
+# Keeps the version above the AUR package's "1.0" (no epoch).
+version_base = "1.0"
+
+[gbe]
+libs = ["Bin/steam_api.dll"]
+
+[icon]
+exe = "Bin/Sam3.exe"
+
+[install]
+remove = ["*.vdf", "_CommonRedist", "SeriousDigitalEdition_Bonus"]
+
+[launcher]
+exe = "Bin/Sam3.exe"
+# The game's shaders need Microsoft's d3dx9_43 (Wine's own fails on isnan()
+# and the menu stays black): install the June 2010 DirectX runtime it ships.
+prereqs = ["d3dx9_43|Redist/DirectX/DXSETUP.exe /silent"]
+dll_overrides = "d3dx9_43,d3dcompiler_43=n,b"
+
+[desktop]
+name = "Serious Sam 3: BFE"
+comment = "Serious Sam 3: BFE (Wine)"
+categories = "Game;ActionGame;Shooter;"

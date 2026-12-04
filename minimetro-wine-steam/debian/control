@@ -1,0 +1,17 @@
+Source: minimetro-wine-steam
+Section: contrib/games
+Priority: optional
+Maintainer: John-Michael Mulesa <jmulesa@gmail.com>
+Build-Depends: debhelper-compat (= 13), curl, ca-certificates, icoutils, python3
+Standards-Version: 4.7.0
+Homepage: https://store.steampowered.com/app/287980/Mini_Metro/
+Rules-Requires-Root: no
+
+Package: minimetro-wine-steam
+Architecture: all
+Depends: gamelaunch, hicolor-icon-theme, umu-launcher | wine | libc6:arm64, libc6:amd64 | umu-launcher, libc6:amd64 | fex-emu | box64, ${misc:Depends}
+Conflicts: minimetro, minimetro-steam, minimetro-hib, minimetro-gog, minimetro-wine-gog
+Description: Mini Metro using Wine with data via Steam
+ Mini Metro, the minimalist subway layout game by Dinosaur Polo Club, from the
+ Windows depot of the Steam release. The Steam build is DRM-free: it runs
+ without the Steam client, so no Steam emulator is involved.

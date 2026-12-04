@@ -2,15 +2,18 @@ name = "minimetro-gog"
 family = "native-gog"
 id = "minimetro"
 version = "57"
-release = 1
+release = 3
 summary = "Mini Metro (native Linux) with data via GOG"
 description = """
 Mini Metro, the minimalist subway layout game by Dinosaur Polo Club, from the
 DRM-free Linux installer on GOG."""
 url = "https://www.gog.com/game/mini_metro"
 provides = ["minimetro"]
-conflicts = ["minimetro", "minimetro-hib", "minimetro-steam"]
-changelog = ["Initial package (GOG release-57, build 202609291145)"]
+conflicts = ["minimetro", "minimetro-hib", "minimetro-steam", "minimetro-wine-gog"]
+changelog = [
+  "Initial package (GOG release-57, build 202609291145)",
+  "Conflict with minimetro-wine-gog (same /opt/minimetro and minimetro command)",
+]
 notes = """
 GOG's Linux installer for release-57 (build 202609291145, 228589568 bytes).
 Fetch it with `tools/fetch-gog minimetro-gog` (lgogdownloader), or download it
@@ -41,8 +44,3 @@ keywords = "subway;metro;puzzle;strategy"
 arch = ["libgl", "libx11", "libxext", "glu"]
 fedora = ["mesa-libGL", "libX11", "libXext", "mesa-libGLU"]
 debian = ["libgl1", "libx11-6", "libxext6", "libglu1-mesa"]
-
-
-[rpm]
-release_offset = 1
-changelog = ["Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it"]

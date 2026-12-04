@@ -1,0 +1,15 @@
+Source: simcity-3000-wine-gog
+Section: contrib/games
+Priority: optional
+Maintainer: John-Michael Mulesa <jmulesa@gmail.com>
+Build-Depends: debhelper-compat (= 13), curl, ca-certificates, icoutils, innoextract
+Standards-Version: 4.7.0
+Homepage: https://www.gog.com/game/simcity_3000
+Rules-Requires-Root: no
+
+Package: simcity-3000-wine-gog
+Architecture: all
+Depends: gamelaunch, hicolor-icon-theme, umu-launcher | wine | libc6:arm64, libc6:amd64 | umu-launcher, libc6:amd64 | fex-emu | box64, ${misc:Depends}
+Conflicts: simcity-3000-gog
+Description: SimCity 3000 Unlimited using Wine with data via GOG
+ SimCity 3000 Unlimited using Wine with data via GOG

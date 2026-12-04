@@ -1,0 +1,38 @@
+name = "serioussamfusion-wine-steam"
+family = "wine-steam"
+id = "serioussamfusion"
+release = 1
+summary = "Serious Sam Fusion 2017 using Wine with data via Steam"
+url = "https://store.steampowered.com/app/564310/Serious_Sam_Fusion_2017_beta/"
+conflicts = ["serioussamfusion-steam"]
+changelog = ["Initial package: the Windows build, for Windows (GooGet) and Wine"]
+notes = """
+The Windows twin of serioussamfusion-steam, with Goldberg (gbe-fork) in place
+of Steam. Under Wine every start shows "Display driver is too old"; Cancel
+continues."""
+deb = { parts = 2 }
+
+[source.steam]
+appid = 564310
+# Keeps the version above the AUR package's "1.0" (no epoch).
+version_base = "1.0"
+
+[gbe]
+libs = ["Bin/x64/steam_api64.dll"]
+
+[icon]
+exe = "Bin/x64/Sam2017_Unrestricted.exe"
+
+[install]
+remove = ["*.vdf", "_CommonRedist"]
+
+[launcher]
+# The Unrestricted build uses the Steam game environment (through Goldberg),
+# like the Linux package; Sam2017.exe never loads steam_api64.dll.
+exe = "Bin/x64/Sam2017_Unrestricted.exe"
+umu_id = "umu-564310"
+
+[desktop]
+name = "Serious Sam Fusion 2017"
+comment = "Serious Sam Fusion 2017 (Wine)"
+categories = "Game;ActionGame;Shooter;"

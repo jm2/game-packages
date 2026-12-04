@@ -1,0 +1,39 @@
+name = "dungeondefenders-wine-steam"
+family = "wine-steam"
+id = "dungeondefenders"
+release = 1
+summary = "Dungeon Defenders using Wine with data via Steam"
+url = "https://store.steampowered.com/app/65800/Dungeon_Defenders/"
+conflicts = ["dungeondefenders-hib"]
+changelog = ["Initial package: the Windows build (Steam has no Linux depot), for Windows (GooGet) and Wine"]
+notes = """
+Steam ships Dungeon Defenders for Windows only; the Linux build was a Humble
+Bundle download (dungeondefenders-hib). Goldberg (gbe-fork) stands in for
+Steam. Goldberg unlocks every DLC, so the first start shows one "Unlocked"
+message per hero and outfit; click through them once."""
+deb = { parts = 2 }
+
+[source.steam]
+appid = 65800
+
+[gbe]
+libs = ["Binaries/Win32/steam_api.dll", "Binaries/Win64/steam_api64.dll"]
+
+[icon]
+ico = "Binaries/Win64/DunDef.ico"
+
+[install]
+remove = ["*.vdf", "_CommonRedist"]
+
+[launcher]
+exe = "Binaries/Win64/DunDefGame.exe"
+variants = [
+  { flag = "m", exe = "Binaries/Win64/DunDefGame.exe", description = "64-bit build" },
+  { flag = "l", exe = "Binaries/Win32/DunDefGame.exe", description = "32-bit build" },
+]
+default_variant = "m"
+
+[desktop]
+name = "Dungeon Defenders"
+comment = "Dungeon Defenders (Wine)"
+categories = "Game;ActionGame;StrategyGame;"

@@ -16,7 +16,7 @@
 
 Name:           torchlight2-gog
 Version:        1.25.9.7
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        Torchlight II (native Linux) with data via GOG
 License:        LicenseRef-Proprietary
 URL:            https://www.gog.com/game/torchlight_ii
@@ -35,11 +35,13 @@ Requires:       (fex-emu if glibc(aarch-64))
 Requires:       (mesa-libGL if glibc(x86-64))
 Requires:       (libX11 if glibc(x86-64))
 Requires:       (libXext if glibc(x86-64))
+Requires:       (mesa-libGLU if glibc(x86-64))
 # On aarch64: x86 userland, GL/Vulkan thunks, and the microVM for 16K-page systems
 Recommends:     (fex-emu-rootfs-fedora if glibc(aarch-64))
 Recommends:     (fex-emu-thunks if glibc(aarch-64))
 Recommends:     (muvm if glibc(aarch-64))
 Provides:       torchlight2
+Conflicts:      torchlight2-wine-gog
 
 %description
 Torchlight II (native Linux) with data via GOG
@@ -59,6 +61,8 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/torchlight2.desktop
 %files -f work/files.list
 
 %changelog
-* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.25.9.7-4
-- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
+* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.25.9.7-5
 - Switch to gamelaunch
+- Conflict with torchlight2-wine-gog (same /opt/torchlight2 and torchlight2 command)
+- Depend on GLU: RenderSystem_GL.so needs libGLU.so.1, and start.sh segfaulted without it
+- Notes: LAN ports (UDP 4549 discovery, UDPORT for game traffic) and the Windows build's version

@@ -1,0 +1,5 @@
+broforce-wine-gog (3148-1) unstable; urgency=medium
+
+  * Initial package (GOG's Forever HF Windows installer, build 71320, game 1.0.3148)
+
+ -- John-Michael Mulesa <jmulesa@gmail.com>  Mon, 02 Nov 2026 20:00:00 -0500

@@ -3,13 +3,14 @@
 
 pkgname=trine3-gog
 pkgver=2.2.0.4
-pkgrel=3
+pkgrel=5
 pkgdesc='Trine 3: The Artifacts of Power (native Linux) with data via GOG'
 arch=('x86_64')
 url='https://www.gog.com/game/trine_3_the_artifacts_of_power'
 license=('LicenseRef-Proprietary')
 depends=('gamelaunch' 'hicolor-icon-theme' 'xorg-xwininfo' 'glu' 'libxxf86vm' 'openal' 'libdrm' 'libpng12' 'libogg' 'libvorbis' 'freetype2' 'libx11')
 makedepends=('unzip')
+conflicts=('trine3-wine-gog')
 options=('!strip' '!debug' 'emptydirs')
 source=("build.sh"
         "trine3.conf"

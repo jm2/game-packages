@@ -1,0 +1,33 @@
+name = "minimetro-wine-steam"
+family = "wine-steam"
+id = "minimetro"
+release = 1
+summary = "Mini Metro using Wine with data via Steam"
+description = """
+Mini Metro, the minimalist subway layout game by Dinosaur Polo Club, from the
+Windows depot of the Steam release. The Steam build is DRM-free: it runs
+without the Steam client, so no Steam emulator is involved."""
+url = "https://store.steampowered.com/app/287980/Mini_Metro/"
+conflicts = ["minimetro", "minimetro-steam", "minimetro-hib", "minimetro-gog", "minimetro-wine-gog"]
+changelog = ["Initial package: the Windows build, for Windows (GooGet) and Wine"]
+notes = """
+The Windows twin of minimetro-steam; it runs without Steam. Steam Workshop
+content needs the client."""
+
+[source.steam]
+appid = 287980
+
+[icon]
+exe = "MiniMetro.exe"
+
+[install]
+remove = ["*.vdf", "_CommonRedist"]
+
+[launcher]
+exe = "MiniMetro.exe"
+
+[desktop]
+name = "Mini Metro"
+comment = "Minimalist subway layout game (Wine)"
+categories = "Game;StrategyGame;Simulation;"
+keywords = "subway;metro;puzzle;strategy"

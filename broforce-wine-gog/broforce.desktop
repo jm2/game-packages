@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Broforce
+Comment=Broforce (Wine)
+Exec=broforce
+Icon=broforce
+Terminal=false
+Categories=Game;ActionGame;

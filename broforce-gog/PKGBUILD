@@ -3,7 +3,7 @@
 
 pkgname=broforce-gog
 pkgver=3148
-pkgrel=2
+pkgrel=4
 pkgdesc='Broforce (native Linux) with data via GOG'
 arch=('x86_64')
 url='https://www.gog.com/game/broforce'
@@ -11,7 +11,7 @@ license=('LicenseRef-Proprietary')
 depends=('gamelaunch' 'hicolor-icon-theme' 'glib2' 'libgl' 'libx11' 'libxext')
 makedepends=('unzip')
 provides=('broforce')
-conflicts=('broforce-steam')
+conflicts=('broforce-steam' 'broforce-wine-gog')
 options=('!strip' '!debug' 'emptydirs')
 source=("build.sh"
         "broforce.conf"

@@ -2,11 +2,15 @@ name = "trine3-gog"
 family = "native-gog"
 id = "trine3"
 version = "2.2.0.4"
-release = 3
+release = 5
 summary = "Trine 3: The Artifacts of Power (native Linux) with data via GOG"
 url = "https://www.gog.com/game/trine_3_the_artifacts_of_power"
+conflicts = ["trine3-wine-gog"]
 remove_files = ["trine3.sh"]
-changelog = ["Switch to gamelaunch"]
+changelog = [
+  "Switch to gamelaunch",
+  "Conflict with trine3-wine-gog (GOG's Windows build, which installs to the same place)",
+]
 notes = """
 libpng12 is only available on Arch (lib32-libpng12/libpng12 from the AUR); on
 Fedora/Debian provide it yourself if the game reports it missing."""
@@ -32,7 +36,3 @@ categories = "Game;ActionGame;"
 arch = ["xorg-xwininfo", "glu", "libxxf86vm", "openal", "libdrm", "libpng12", "libogg", "libvorbis", "freetype2", "libx11"]
 fedora = ["xwininfo", "mesa-libGLU", "libXxf86vm", "openal-soft", "libdrm", "libogg", "libvorbis", "freetype", "libX11"]
 debian = ["x11-utils", "libglu1-mesa", "libxxf86vm1", "libopenal1", "libdrm2", "libogg0", "libvorbisfile3", "libfreetype6", "libx11-6"]
-
-[rpm]
-release_offset = 1
-changelog = ["Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it"]

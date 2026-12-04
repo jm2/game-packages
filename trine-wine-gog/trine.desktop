@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Trine Enchanted Edition
+Comment=Trine Enchanted Edition (Wine)
+Exec=trine
+Icon=trine
+Terminal=false
+Categories=Game;ActionGame;

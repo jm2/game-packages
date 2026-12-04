@@ -1,0 +1,45 @@
+name = "broforce-wine-gog"
+family = "wine-gog"
+id = "broforce"
+version = "3148"
+release = 1
+summary = "Broforce using Wine with data via GOG"
+url = "https://www.gog.com/game/broforce"
+provides = ["broforce"]
+conflicts = ["broforce-gog", "broforce-steam", "broforce-wine-steam"]
+changelog = ["Initial package (GOG's Forever HF Windows installer, build 71320, game 1.0.3148)"]
+notes = """
+GOG's Windows build is 64-bit only (Broforce.exe; GOG's separate 32-bit
+installer isn't used). Like broforce-gog it writes `Saves/`, `Levels/` and
+`DebugConfig.txt` next to the game, which gamelaunch keeps in a per-user
+overlay (`~/.local/share/gamelaunch/broforce/game/`).
+
+JOIN ONLINE opens a non-Steam server browser; without internet it stays at
+"REFRESHING". LAN play without internet is untested. GOG's bundled
+`steam_api64.dll` was not loaded when tested under UMU-Proton 10.0-4."""
+
+[[source.files]]
+name = "setup_broforce_forever_hf_-_win_(71320).exe"
+url = "gogdownloader://broforce/en1installer0"
+sha256 = "d85fabcd3022ad22d561c8aa060de3e0c5655533a5c4eb0c8c30ec0334edb64c"
+extract = "inno"
+
+[icon]
+ico = "goggame-*.ico"
+
+[hooks]
+post_prepare = """
+# The game is at the installer root; app/ holds GOG's icon.
+if [ -d app ]; then cp -a app/. .; rm -rf app; fi
+rm -rf __redist commonappdata tmp
+"""
+
+[launcher]
+exe = "Broforce.exe"
+writable = true
+legacy_dirs = []
+
+[desktop]
+name = "Broforce"
+comment = "Broforce (Wine)"
+categories = "Game;ActionGame;"

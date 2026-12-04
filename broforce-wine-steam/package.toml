@@ -1,0 +1,58 @@
+name = "broforce-wine-steam"
+family = "wine-steam"
+id = "broforce"
+release = 1
+summary = "Broforce using Wine with data via Steam"
+url = "https://store.steampowered.com/app/274190/Broforce/"
+conflicts = ["broforce-steam", "broforce-gog", "broforce-wine-gog"]
+changelog = ["Initial package: the Windows build with Goldberg and the LAN join fix, for Windows (GooGet) and Wine"]
+notes = """
+The Windows twin of broforce-steam, with Goldberg (gbe-fork) in place of Steam
+and the same LAN join fix (36 bytes of Assembly-CSharp.dll, game build 3148):
+online play works offline on a LAN. Open UDP and TCP 47584 for gbe's LAN
+discovery."""
+
+[source.steam]
+appid = 274190
+# Keeps the version above the AUR package's "1130_20201008" (no epoch).
+version_base = "1130.20201008"
+
+[gbe]
+libs = ["steam_api64.dll", "Broforce_beta_Data/Plugins/steam_api64.dll"]
+
+[hooks]
+post_install = '''
+# LAN join fix for game build 3148 (VERSION ID 3148): in
+# SteamLayer.LobbyJoined_Callback, replace a redundant "leave the previous
+# lobby" check with Connect.get_Layer(), so the network layer that JoinLobby
+# tore down is rebuilt before the joined lobby is stored. Goldberg answers
+# lobby joins within milliseconds on a LAN, before the game rebuilds that
+# layer, so without this the joining player waits at JOINING forever. Real
+# Steam is slower, so the game never hit it there.
+f=Broforce_beta_Data/Managed/Assembly-CSharp.dll
+off=$((0x3d0aa))
+old=7e640800047b7508000406284f06000a390f0000007e640800047b75080004285606000a
+new=289a06000626000000000000000000000000000000000000000000000000000000000000
+cur=$(od -An -tx1 -v -j "$off" -N 36 "$f" | tr -d ' \n')
+if [ "$cur" = "$old" ]; then
+    { head -c "$off" "$f"; printf "$(printf '%s' "$new" | sed 's/../\\x&/g')"; tail -c +"$((off + 37))" "$f"; } > "$f.new"
+    mv -f "$f.new" "$f"
+elif [ "$cur" != "$new" ]; then
+    echo "broforce: $f is not game build 3148; the LAN join fix needs updating" >&2
+    exit 1
+fi
+'''
+
+[icon]
+exe = "Broforce_beta.exe"
+
+[install]
+remove = ["*.vdf", "_CommonRedist"]
+
+[launcher]
+exe = "Broforce_beta.exe"
+
+[desktop]
+name = "Broforce"
+comment = "Broforce (Wine)"
+categories = "Game;ActionGame;"

@@ -1,0 +1,3 @@
+# Upstream files for debian/fetch-sources: <sha256|-> <filename> <url|local>
+959d88598106a4770c685fa79b9d2d4fdc9b196ccd2239f1a774e88d35a36844 setup_trine_3_-_artifacts_of_power_1.11(build_3102)_(16714).exe local
+63fc63b668a0c6bc141661ae52ebcae53ae54eb9647213f93b9b9124c65cddfd setup_trine_3_-_artifacts_of_power_1.11(build_3102)_(16714)-1.bin local

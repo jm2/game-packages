@@ -1,0 +1,5 @@
+minimetro-wine-gog (57-1) unstable; urgency=medium
+
+  * Initial package (GOG's Windows installer for release-57, build 202609291137)
+
+ -- John-Michael Mulesa <jmulesa@gmail.com>  Mon, 02 Nov 2026 20:00:00 -0500

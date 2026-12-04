@@ -1,0 +1,35 @@
+name = "serioussam2-wine-steam"
+family = "wine-steam"
+id = "serioussam2"
+release = 1
+summary = "Serious Sam 2 using Wine with data via Steam"
+url = "https://store.steampowered.com/app/204340/Serious_Sam_2/"
+conflicts = ["serioussam2-steam"]
+changelog = ["Initial package: the Windows build, for Windows (GooGet) and Wine"]
+notes = """
+The current Windows release (2.224, Croteam's 2026 patch), unlike
+serioussam2-steam, which runs flibit's 2.070 Linux port on the same data: the
+two are different game versions. Goldberg (gbe-fork) stands in for Steam, which
+the game otherwise needs to start."""
+
+[source.steam]
+appid = 204340
+# Keeps the version above the AUR package's "2.07" (no epoch).
+version_base = "2.07"
+
+[gbe]
+libs = ["Bin/steam_api.dll"]
+
+[icon]
+exe = "Bin/Sam2.exe"
+
+[install]
+remove = ["*.vdf", "_CommonRedist"]
+
+[launcher]
+exe = "Bin/Sam2.exe"
+
+[desktop]
+name = "Serious Sam 2"
+comment = "Serious Sam 2 (Wine)"
+categories = "Game;ActionGame;Shooter;"

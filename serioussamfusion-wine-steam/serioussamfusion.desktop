@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Serious Sam Fusion 2017
+Comment=Serious Sam Fusion 2017 (Wine)
+Exec=serioussamfusion
+Icon=serioussamfusion
+Terminal=false
+Categories=Game;ActionGame;Shooter;

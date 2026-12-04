@@ -1,0 +1,15 @@
+Source: distance-steam
+Section: contrib/games
+Priority: optional
+Maintainer: John-Michael Mulesa <jmulesa@gmail.com>
+Build-Depends: debhelper-compat (= 13), curl, ca-certificates, gbe-fork-bin, python3
+Standards-Version: 4.7.0
+Homepage: https://store.steampowered.com/app/233610/Distance/
+Rules-Requires-Root: no
+
+Package: distance-steam
+Architecture: all
+Depends: gamelaunch, gbe-fork-bin, hicolor-icon-theme, libc6 | libc6:arm64, libgl1 | libc6:arm64, libx11-6 | libc6:arm64, libxext6 | libc6:arm64, libc6:amd64 | fex-emu | box64, ${misc:Depends}
+Conflicts: distance-hib, distance-wine-steam
+Description: Distance (native Linux) with data via Steam
+ Distance (native Linux) with data via Steam

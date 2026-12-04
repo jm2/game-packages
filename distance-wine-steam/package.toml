@@ -1,0 +1,29 @@
+name = "distance-wine-steam"
+family = "wine-steam"
+id = "distance"
+release = 1
+summary = "Distance using Wine with data via Steam"
+url = "https://store.steampowered.com/app/233610/Distance/"
+conflicts = ["distance-steam", "distance-hib"]
+changelog = ["Initial package: the Windows build, for Windows (GooGet) and Wine"]
+notes = "The Windows twin of distance-steam, with Goldberg (gbe-fork) in place of Steam."
+
+[source.steam]
+appid = 233610
+
+[gbe]
+libs = ["Distance_Data/Plugins/steam_api64.dll"]
+
+[icon]
+exe = "Distance.exe"
+
+[install]
+remove = ["*.vdf", "_CommonRedist"]
+
+[launcher]
+exe = "Distance.exe"
+
+[desktop]
+name = "Distance"
+comment = "Distance (Wine)"
+categories = "Game;SportsGame;"

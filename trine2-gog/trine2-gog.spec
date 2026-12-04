@@ -16,7 +16,7 @@
 
 Name:           trine2-gog
 Version:        2.0.0.5
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        Trine 2: Complete Story (native Linux) with data via GOG
 License:        LicenseRef-Proprietary
 URL:            https://www.gog.com/game/trine_2_complete_story
@@ -47,6 +47,7 @@ Requires:       (gdk-pixbuf2(x86-32) if glibc(x86-64))
 Recommends:     (fex-emu-rootfs-fedora if glibc(aarch-64))
 Recommends:     (fex-emu-thunks if glibc(aarch-64))
 Recommends:     (muvm if glibc(aarch-64))
+Conflicts:      trine2-wine-gog
 
 %description
 Trine 2: Complete Story (native Linux) with data via GOG
@@ -66,6 +67,6 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/trine2.desktop
 %files -f work/files.list
 
 %changelog
-* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 2.0.0.5-4
-- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
+* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 2.0.0.5-5
 - Switch to gamelaunch
+- Conflict with trine2-wine-gog (GOG's Windows build, which installs to the same place)

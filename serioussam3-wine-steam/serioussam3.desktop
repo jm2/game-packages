@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Serious Sam 3: BFE
+Comment=Serious Sam 3: BFE (Wine)
+Exec=serioussam3
+Icon=serioussam3
+Terminal=false
+Categories=Game;ActionGame;Shooter;

@@ -2,12 +2,28 @@ name = "torchlight2-gog"
 family = "native-gog"
 id = "torchlight2"
 version = "1.25.9.7"
-release = 3
+release = 5
 summary = "Torchlight II (native Linux) with data via GOG"
 url = "https://www.gog.com/game/torchlight_ii"
 provides = ["torchlight2"]
+conflicts = ["torchlight2-wine-gog"]
 remove_files = ["torchlight2.sh"]
-changelog = ["Switch to gamelaunch"]
+changelog = [
+  "Switch to gamelaunch",
+  "Conflict with torchlight2-wine-gog (same /opt/torchlight2 and torchlight2 command)",
+  "Depend on GLU: RenderSystem_GL.so needs libGLU.so.1, and start.sh segfaulted without it",
+  "Notes: LAN ports (UDP 4549 discovery, UDPORT for game traffic) and the Windows build's version",
+]
+notes = """
+LAN play: games are found by UDP broadcast on port 4549 (from 4549 to 4549).
+Game traffic uses a random UDP port unless you set `UDPORT :<n>` in
+`local_settings.txt` (under `~/.local/share/Runic Games/Torchlight 2/`), so a
+firewall needs UDP 4549 plus that port open. Offline LAN play between two
+Linux-native instances was verified on 2026-12-04.
+
+This is Torchlight II 1.25.9.7; GOG's Windows build (torchlight2-wine-gog and
+the Windows package) is 1.25.9.5. Native and Wine/Windows players can only
+play LAN games together when the versions match."""
 
 [[source.files]]
 name = "gog_torchlight_2_2.0.0.2.sh"
@@ -27,10 +43,6 @@ name = "Torchlight II"
 categories = "Game;RolePlaying;"
 
 [deps]
-arch = ["libgl", "libx11", "libxext"]
-fedora = ["mesa-libGL", "libX11", "libXext"]
-debian = ["libgl1", "libx11-6", "libxext6"]
-
-[rpm]
-release_offset = 1
-changelog = ["Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it"]
+arch = ["libgl", "libx11", "libxext", "glu"]
+fedora = ["mesa-libGL", "libX11", "libXext", "mesa-libGLU"]
+debian = ["libgl1", "libx11-6", "libxext6", "libglu1-mesa"]

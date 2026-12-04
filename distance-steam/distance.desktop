@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Distance
+Comment=Distance (native Linux) with data via Steam
+Exec=distance
+Icon=distance
+Terminal=false
+Categories=Game;SportsGame;

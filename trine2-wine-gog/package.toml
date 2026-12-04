@@ -1,0 +1,46 @@
+name = "trine2-wine-gog"
+family = "wine-gog"
+id = "trine2"
+version = "2.01.447"
+release = 1
+summary = "Trine 2: Complete Story using Wine with data via GOG"
+url = "https://www.gog.com/game/trine_2_complete_story"
+conflicts = ["trine2-gog"]
+changelog = ["Initial package: GOG's Windows build, the Windows twin of trine2-gog"]
+
+[[source.files]]
+name = "setup_trine_2_-_complete_story_2.01_build_447_(15973).exe"
+url = "gogdownloader://trine_2_complete_story/en1installer0"
+sha256 = "cc97f4a269cdece0fc589c3f6b2a1748c25e37f701e1d9868df7dff0995cae5d"
+extract = "inno"
+subdir = "app"
+
+[[source.files]]
+name = "setup_trine_2_-_complete_story_2.01_build_447_(15973)-1.bin"
+url = "gogdownloader://trine_2_complete_story/en1installer1"
+sha256 = "25c45cd0f524ff6cb955579842a7fc24be82c246294e0c1c27e4789364f3e609"
+
+[icon]
+ico = "goggame-*.ico"
+
+[hooks]
+post_prepare = """
+# GOG installer support files (script interpreter, Galaxy web cache).
+rm -rf __support webcache.zip
+"""
+
+[launcher]
+# The game: trine2_32bit.exe is a 64-bit (PE32+) build despite its name.
+# Frozenbyte's settings launcher (32-bit) stays available as -c.
+exe = "trine2_32bit.exe"
+legacy_dirs = []
+variants = [
+  { flag = "g", exe = "trine2_32bit.exe", description = "64-bit game" },
+  { flag = "c", exe = "trine2_launcher.exe", description = "32-bit settings launcher, then the game" },
+]
+default_variant = "g"
+
+[desktop]
+name = "Trine 2: Complete Story"
+comment = "Trine 2: Complete Story (Wine)"
+categories = "Game;ActionGame;"

@@ -1,0 +1,5 @@
+trine3-wine-gog (1.11.3102-1) unstable; urgency=medium
+
+  * Initial package: GOG's Windows build, the Windows twin of trine3-gog
+
+ -- John-Michael Mulesa <jmulesa@gmail.com>  Mon, 02 Nov 2026 20:00:00 -0500

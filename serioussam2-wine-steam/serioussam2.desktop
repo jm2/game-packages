@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Serious Sam 2
+Comment=Serious Sam 2 (Wine)
+Exec=serioussam2
+Icon=serioussam2
+Terminal=false
+Categories=Game;ActionGame;Shooter;

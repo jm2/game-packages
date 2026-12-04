@@ -10,5 +10,6 @@ Rules-Requires-Root: no
 Package: simcity-3000-gog
 Architecture: amd64
 Depends: gamelaunch, hicolor-icon-theme, ${pt:Depends}, ${misc:Depends}
+Conflicts: simcity-3000-wine-gog
 Description: SimCity 3000 Unlimited (Loki Linux port) with data via GOG
  SimCity 3000 Unlimited (Loki Linux port) with data via GOG
