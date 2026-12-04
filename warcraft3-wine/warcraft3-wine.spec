@@ -15,9 +15,9 @@
 %global _binary_payload w3.zstdio
 
 Name:           warcraft3-wine
-Version:        1.27
-Release:        2%{?dist}
-Summary:        Warcraft III Classic (1.27) using Wine
+Version:        1.29.2.9232
+Release:        1%{?dist}
+Summary:        Warcraft III Classic (1.29.2) using Wine
 License:        LicenseRef-Proprietary
 URL:            https://us.forums.blizzard.com/en/warcraft3/t/classic-warcraft-iii-official-installers-official-patches/21415
 Source0:       build.sh
@@ -25,7 +25,8 @@ Source1:       warcraft3.conf
 Source2:       warcraft3.desktop
 Source3:       README.md
 Source4:       warcraft3.png
-Source5:       warcraft3.zip
+Source5:       warcraft3-roc.cmd
+Source6:       wc3-legacy-1.29.2.9232.zip
 
 BuildArch:      noarch
 BuildRequires:  desktop-file-utils
@@ -41,7 +42,7 @@ Recommends:     (fex-emu-thunks if glibc(aarch-64))
 Recommends:     (muvm if glibc(aarch-64))
 
 %description
-Warcraft III Classic (1.27) using Wine
+Warcraft III Classic (1.29.2) using Wine
 
 %prep
 %setup -q -c -T
@@ -58,5 +59,5 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/warcraft3.desktop
 %files -f work/files.list
 
 %changelog
-* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.27-2
-- Switch to gamelaunch (umu/Proton default, system wine fallback)
+* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.29.2.9232-1
+- Update to 1.29.2.9232: one Warcraft III.exe for both games (Reign of Chaos with -classic), Direct3D 9 through DXVK instead of -opengl, intro movies no longer disabled, Battle.net launcher files left out; saves, replays and maps move to the Wine prefix's Documents and Saved Games

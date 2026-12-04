@@ -5,20 +5,20 @@ PT_NAME=warcraft3-wine
 PT_ID=warcraft3
 PT_TARGET=/opt/warcraft3
 PT_STEAM_APPID=''
-PT_REMOVE=()
+PT_REMOVE=('Warcraft?III?Launcher.exe' War3LegacyInstaller.exe .battle.net Data Launcher.db .product.db .build.info .patch.result)
 PT_ALIASES=()
 PT_EXTRA_PATHS=()
 PT_ICON_NAME=''
 PT_NO_DATA=
 PT_VERSION_EXE=''
 PT_STEAM_VERSION_BASE=''
-PT_VERSION_STATIC=1.27
+PT_VERSION_STATIC=1.29.2.9232
 PT_GBE_LIBS=()
 
 pt_fetch() {
-    f=$(pt_need_source warcraft3.zip 'Zip your patched '"'"'Warcraft III'"'"' folder as warcraft3.zip; see README.md.')
-    rm -rf "$PT_WORK/x-warcraft3.zip"; pt_extract zip "$f" "$PT_WORK/x-warcraft3.zip"
-    install -d "$PT_GAME/"; cp -a "$PT_WORK/x-warcraft3.zip/Warcraft III/." "$PT_GAME/"
+    f=$(pt_need_source wc3-legacy-1.29.2.9232.zip 'Warcraft III 1.29.2.9232 legacy download, a zip of its '"'"'Warcraft III (Legacy)'"'"' folder')
+    rm -rf "$PT_WORK/x-wc3-legacy-1.29.2.9232.zip"; pt_extract zip "$f" "$PT_WORK/x-wc3-legacy-1.29.2.9232.zip"
+    install -d "$PT_GAME/"; cp -a "$PT_WORK/x-wc3-legacy-1.29.2.9232.zip/Warcraft III (Legacy)/." "$PT_GAME/"
 }
 
 pt_icon() {
@@ -26,7 +26,7 @@ pt_icon() {
 }
 
 pt_post_install() {
-    [ -d Movies ] && mv Movies Movies.orig
+    install -m644 "$PT_SRCDIR/warcraft3-roc.cmd" "Reign of Chaos.cmd"
 }
 
 # pkgtool.sh - shared build logic for generated game/data packages.

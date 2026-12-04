@@ -1,0 +1,98 @@
+# GooGet (Windows) package; built by tools/goo-build.
+# Hand-written: warcraft3-wine is a wine-local package, for which tools/gen.py
+# writes no Windows manifest (and leaves this one alone). Named without -wine,
+# like the generated ones (wreckfest-wine-gog -> wreckfest-gog).
+name = "warcraft3"
+version = "1.29.2.9232"
+release = 1
+arch = "noarch"
+description = """
+Warcraft III Classic 1.29.2: Reign of Chaos and The Frozen Throne, built from
+the 1.29.2.9232 legacy download (the zip the Linux package warcraft3-wine is
+built from), without its Battle.net launcher. Start Menu: "Warcraft III" starts
+The Frozen Throne, "Warcraft III (Reign of Chaos)" the original game and
+"Warcraft III World Editor" the map editor. LAN games are allowed through the
+firewall from the local subnet.
+
+Profiles, campaign progress and saved games are kept per user in Saved
+Games\\Warcraft III; replays and maps in Documents\\Warcraft III."""
+license = "LicenseRef-Proprietary"
+url = "https://us.forums.blizzard.com/en/warcraft3/t/classic-warcraft-iii-official-installers-official-patches/21415"
+release_notes = ["Initial GooGet package: Warcraft III 1.29.2.9232 (legacy download) without the Battle.net launcher"]
+
+[files]
+"warcraft3" = "<ProgramFiles>/Games/warcraft3"
+
+# No [writable]: 1.29 writes nothing to its install folder (player data goes
+# to Documents, Saved Games and AppData\Local\Blizzard Entertainment).
+
+# One Warcraft III.exe runs both games: The Frozen Throne by default, Reign of
+# Chaos with -classic. No Wine-only -opengl.
+[[shortcut]]
+name = "Warcraft III"
+target = "warcraft3/Warcraft III.exe"
+args = ""
+description = "Warcraft III: The Frozen Throne"
+
+# -classic makes the game store "Preferred Game Version" = 0 in HKCU, and every
+# later start without it opens Reign of Chaos too. The batch file (the Linux
+# package's warcraft3-roc.cmd) runs the game with -classic and sets the value
+# back to 1 when the game exits. [script] below hides its console window.
+[[shortcut]]
+name = "Warcraft III (Reign of Chaos)"
+target = "warcraft3/Reign of Chaos.cmd"
+args = ""
+description = "Warcraft III: Reign of Chaos"
+
+[[shortcut]]
+name = "Warcraft III World Editor"
+target = "warcraft3/World Editor.exe"
+args = ""
+description = "Warcraft III World Editor"
+
+# Warcraft III.exe opens the LAN sockets, TCP and UDP 6112, for both games;
+# there is no separate launcher process.
+[[firewall]]
+name = "Warcraft III"
+program = "warcraft3/Warcraft III.exe"
+
+[script]
+# Run the Reign of Chaos batch file through conhost --headless, so that its
+# console window (it waits for the game) is never shown, and give the
+# shortcut the game's icon. $sh and $menu come from goopack's shortcut code
+# above; uninstall removes the shortcut by name.
+install = '''
+$dir = Join-Path $env:ProgramFiles 'Games\warcraft3'
+$cmd = Join-Path $env:SystemRoot 'System32\cmd.exe'
+$l = $sh.CreateShortcut((Join-Path $menu 'Warcraft III (Reign of Chaos).lnk'))
+$l.TargetPath = Join-Path $env:SystemRoot 'System32\conhost.exe'
+$l.Arguments = "--headless `"$cmd`" /d /s /c `"`"$(Join-Path $dir 'Reign of Chaos.cmd')`"`""
+$l.WorkingDirectory = $dir
+$l.IconLocation = (Join-Path $dir 'Warcraft III.exe') + ',0'
+$l.Save()
+'''
+
+[stage]
+# $SRC is $PT_CACHE/warcraft3-wine, where the Linux build finds the zip too.
+# No [[source]]: the zip can't be downloaded, so goo-build doesn't check it;
+# the script does, against package.toml's sha256. Left out, as in the Linux
+# package: the Battle.net launcher, agent and installer, which the game
+# doesn't need. The intro movies stay.
+source_dir = "warcraft3-wine"
+script = '''
+zip="$SRC/wc3-legacy-1.29.2.9232.zip"
+if [ ! -f "$zip" ]; then
+    echo "goo-build: $zip is missing (see warcraft3-wine/README.md)" >&2
+    exit 1
+fi
+echo "3cd84d16bc541abbf67b93a20169f4b201b249cc02a4662835121f3905fda56c  $zip" | sha256sum -c --quiet
+mkdir -p "$WORK"
+unzip -q -o "$zip" -d "$WORK"
+d="$WORK/Warcraft III (Legacy)"
+for f in "Warcraft III Launcher.exe" War3LegacyInstaller.exe .battle.net Data \
+         Launcher.db .product.db .build.info .patch.result; do
+    rm -rf -- "${d:?}/$f"
+done
+install -m644 "$PKGDIR/warcraft3-roc.cmd" "$d/Reign of Chaos.cmd"
+mv "$d" "$STAGE/warcraft3"
+'''
