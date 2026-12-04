@@ -1,0 +1,15 @@
+Source: css-steam
+Section: contrib/games
+Priority: optional
+Maintainer: John-Michael Mulesa <jmulesa@gmail.com>
+Build-Depends: debhelper-compat (= 13), curl, ca-certificates, gbe-fork-bin, python3
+Standards-Version: 4.7.0
+Homepage: https://store.steampowered.com/app/240/CounterStrike_Source/
+Rules-Requires-Root: no
+
+Package: css-steam
+Architecture: all
+Depends: gamelaunch, gbe-fork-bin, hicolor-icon-theme, libc6 | libc6:arm64, libbrotli1 | libc6:arm64, libbz2-1.0 | libc6:arm64, libexpat1 | libc6:arm64, libglib2.0-0t64 | libc6:arm64, libcurl4-gnutls | libcurl3t64-gnutls | libc6:arm64, libdrm2 | libc6:arm64, libgl1 | libc6:arm64, libpng16-16t64 | libc6:arm64, libstdc++6 | libc6:arm64, libva2 | libc6:arm64, libvdpau1 | libc6:arm64, libx11-6 | libc6:arm64, libopenal1 | libc6:arm64, libsdl2-2.0-0 | libc6:arm64, libvulkan1 | libc6:arm64, zlib1g | libc6:arm64, libc6:amd64 | fex-emu | box64, ${misc:Depends}
+Conflicts: css-wine-steam
+Description: Counter-Strike: Source (native Linux) with data via Steam
+ Counter-Strike: Source (native Linux) with data via Steam

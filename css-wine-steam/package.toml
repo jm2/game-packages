@@ -1,0 +1,48 @@
+name = "css-wine-steam"
+family = "wine-steam"
+id = "css"
+release = 1
+summary = "Counter-Strike: Source using Wine with data via Steam"
+url = "https://store.steampowered.com/app/240/CounterStrike_Source/"
+extra_files = ["css.png"]
+conflicts = ["css-steam"]
+changelog = ["Initial package: the Windows build with Goldberg (gbe-fork) for offline LAN play"]
+notes = """
+The Windows build (64-bit), with Goldberg (gbe-fork) in place of Steam: LAN
+games need no Steam client and no internet. On Fedora, which can't run the
+native build (no libcurl-gnutls), this is the package to use; elsewhere
+css-steam is the native Linux build. Windows and Linux players can play
+together.
+
+LAN play: the launcher passes `-console +sv_lan 1`. One player starts a game
+with Create Server; the others type `connect <host IP>` in the console. Games
+started from the menu don't appear in the LAN server list. Ports: UDP and TCP
+27015 (game) on the host; UDP 47584 (broadcast) and TCP 47584 (Goldberg's LAN
+discovery) on every machine.
+
+Your player name is this computer's host name (gamelaunch sets it). To choose
+another, set account_name under [user::general] in
+`~/.local/share/gamelaunch/css/userdata/AppData/Roaming/GSE Saves/settings/configs.user.ini`."""
+
+[source.steam]
+appid = 240
+
+[gbe]
+libs = ["bin/steam_api.dll", "bin/x64/steam_api64.dll"]
+
+[icon]
+file = "css.png"
+
+[install]
+remove = ["*.vdf"]
+
+[launcher]
+exe = "cstrike_win64.exe"
+args = ["-console", "+sv_lan", "1"]
+# Source writes cfg/, downloads and logs into the game directory.
+writable = true
+
+[desktop]
+name = "Counter-Strike: Source"
+comment = "Counter-Strike: Source (Wine)"
+categories = "Game;ActionGame;Shooter;"

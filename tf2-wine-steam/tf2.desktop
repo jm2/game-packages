@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Team Fortress 2
+Comment=Team Fortress 2 (Wine)
+Exec=tf2
+Icon=tf2
+Terminal=false
+Categories=Game;ActionGame;Shooter;

@@ -1,0 +1,45 @@
+name = "l4d1-wine-steam"
+family = "wine-steam"
+id = "l4d1"
+release = 1
+summary = "Left 4 Dead using Wine with data via Steam"
+url = "https://store.steampowered.com/app/500/Left_4_Dead/"
+extra_files = ["l4d1.png"]
+changelog = ["Initial package: the Windows build with Goldberg (gbe-fork) for offline LAN play"]
+notes = """
+The Windows build (32-bit; Left 4 Dead has no Linux build), with Goldberg
+(gbe-fork) in place of Steam: LAN games need no Steam client and no internet.
+
+LAN play: the launcher passes `-console +sv_lan 1
++sv_allow_lobby_connect_only 0`. One player starts a campaign from the
+console (e.g. `map l4d_hospital01_apartment`); the others type
+`connect <host IP>` in the console. Games started this way don't appear in the
+LAN server list. Ports: UDP and TCP 27015 (game) on the host; UDP 47584
+(broadcast) and TCP 47584 (Goldberg's LAN discovery) on every machine.
+
+Your player name is this computer's host name (gamelaunch sets it). To choose
+another, set account_name under [user::general] in
+`~/.local/share/gamelaunch/l4d1/userdata/AppData/Roaming/GSE Saves/settings/configs.user.ini`."""
+
+[source.steam]
+appid = 500
+
+[gbe]
+libs = ["bin/steam_api.dll"]
+
+[icon]
+file = "l4d1.png"
+
+[install]
+remove = ["*.vdf"]
+
+[launcher]
+exe = "left4dead.exe"
+args = ["-console", "+sv_lan", "1", "+sv_allow_lobby_connect_only", "0"]
+# Source writes cfg/, downloads and logs into the game directory.
+writable = true
+
+[desktop]
+name = "Left 4 Dead"
+comment = "Left 4 Dead (Wine)"
+categories = "Game;ActionGame;Shooter;"

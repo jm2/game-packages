@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Half-Life 2: Deathmatch
+Comment=Half-Life 2: Deathmatch (Wine)
+Exec=hl2dm
+Icon=hl2dm
+Terminal=false
+Categories=Game;ActionGame;Shooter;

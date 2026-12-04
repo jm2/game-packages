@@ -1,0 +1,60 @@
+name = "hl2dm-steam"
+family = "native-steam"
+id = "hl2dm"
+release = 1
+summary = "Half-Life 2: Deathmatch (native Linux) with data via Steam"
+url = "https://store.steampowered.com/app/320/HalfLife_2_Deathmatch/"
+extra_files = ["hl2dm.png"]
+conflicts = ["hl2dm-wine-steam"]
+changelog = ["Initial package: the native 64-bit build with Goldberg (gbe-fork) for offline LAN play"]
+notes = """
+Valve's native 64-bit Linux build, with Goldberg (gbe-fork) in place of Steam:
+LAN games need no Steam client and no internet. gamelaunch starts
+hl2mp_linux64 directly; Valve's hl2mp.sh only runs inside Steam's runtime.
+Fedora users install hl2dm-wine-steam instead. Linux and Windows players can
+play together.
+
+LAN play: the launcher passes `-console +sv_lan 1`. One player starts a game
+with Create Server; the others type `connect <host IP>` in the console. Games
+started from the menu don't appear in the LAN server list. Ports: UDP and TCP
+27015 (game) on the host; UDP 47584 (broadcast) and TCP 47584 (Goldberg's LAN
+discovery) on every machine.
+
+Your player name is this computer's host name (gamelaunch sets it). To choose
+another, set account_name under [user::general] in
+`~/.local/share/GSE Saves/settings/configs.user.ini`."""
+rpm = { disabled = "the engine links libcurl-gnutls.so.4, which Fedora doesn't ship; install hl2dm-wine-steam instead" }
+
+[source.steam]
+appid = 320
+platform = "linux"
+
+[gbe]
+# bin/libsteam_api.so is the 32-bit library of srcds_linux.
+libs = ["bin/linux64/libsteam_api.so", "bin/libsteam_api.so"]
+
+[icon]
+file = "hl2dm.png"
+
+[hooks]
+post_install = """
+# [gbe] linux_arch applies to every library; bin/ holds the 32-bit one.
+ln -sfn /usr/lib/gbe-fork/linux/x86/libsteam_api.so bin/libsteam_api.so
+"""
+
+[launcher]
+exe = "hl2mp_linux64"
+args = ["-game", "hl2mp", "-console", "+sv_lan", "1"]
+env = ["LD_LIBRARY_PATH=/opt/hl2dm/bin/linux64"]
+# Source writes cfg/, downloads and logs into the game directory.
+writable = true
+
+[desktop]
+name = "Half-Life 2: Deathmatch"
+categories = "Game;ActionGame;Shooter;"
+
+[deps]
+# From readelf/ldd over the binary and bin/linux64 in clean Arch and Debian sid
+# containers; libGL and libvulkan are loaded at run time (OpenGL / DXVK).
+arch = ["brotli", "bzip2", "expat", "glib2", "libcurl-gnutls", "libdrm", "libgl", "libpng", "libstdc++", "libva", "libvdpau", "libx11", "openal", "sdl2-compat", "vulkan-icd-loader", "zlib"]
+debian = ["libbrotli1", "libbz2-1.0", "libexpat1", "libglib2.0-0t64", "libcurl4-gnutls | libcurl3t64-gnutls", "libdrm2", "libgl1", "libpng16-16t64", "libstdc++6", "libva2", "libvdpau1", "libx11-6", "libopenal1", "libsdl2-2.0-0", "libvulkan1", "zlib1g"]

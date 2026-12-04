@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Left 4 Dead
+Comment=Left 4 Dead (Wine)
+Exec=l4d1
+Icon=l4d1
+Terminal=false
+Categories=Game;ActionGame;Shooter;
