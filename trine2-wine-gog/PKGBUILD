@@ -3,7 +3,7 @@
 
 pkgname=trine2-wine-gog
 pkgver=2.01.447
-pkgrel=1
+pkgrel=2
 pkgdesc='Trine 2: Complete Story using Wine with data via GOG'
 arch=('x86_64')
 url='https://www.gog.com/game/trine_2_complete_story'
@@ -22,9 +22,9 @@ source=("build.sh"
 noextract=("setup_trine_2_-_complete_story_2.01_build_447_(15973).exe"
            "setup_trine_2_-_complete_story_2.01_build_447_(15973)-1.bin")
 sha256sums=('13d172ba6b4a6a406a04c19043098b6a1eec4a1e26ecf23ebd7d8aa4733152dd'
-            '009c236652655e1cf72ac747e279532ceb92103443ee8045e7f5846497feb9da'
+            'da79f8aeb2110a49685d7c971068b866c40d43c5ae2313d1fb2f3894ddfce108'
             '5867557bb86121324bc9e699719b6d6b995dcd7b7c6933069065e696cc109995'
-            'd83911e8c5b419785c14e94cdc163d79ce25b8858b30a441053a6feb070c1d39'
+            'bf7f86b3b3c64f98b23563718f860e028e9b0b5bc0e4e5341a35f846d38bc4d5'
             'cc97f4a269cdece0fc589c3f6b2a1748c25e37f701e1d9868df7dff0995cae5d'
             '25c45cd0f524ff6cb955579842a7fc24be82c246294e0c1c27e4789364f3e609')
 

@@ -3,7 +3,7 @@
 
 pkgname=trine3-wine-gog
 pkgver=1.11.3102
-pkgrel=1
+pkgrel=2
 pkgdesc='Trine 3: The Artifacts of Power using Wine with data via GOG'
 arch=('x86_64')
 url='https://www.gog.com/game/trine_3_the_artifacts_of_power'
@@ -21,10 +21,10 @@ source=("build.sh"
         "setup_trine_3_-_artifacts_of_power_1.11(build_3102)_(16714)-1.bin::gogdownloader://trine_3_the_artifacts_of_power/en1installer1")
 noextract=("setup_trine_3_-_artifacts_of_power_1.11(build_3102)_(16714).exe"
            "setup_trine_3_-_artifacts_of_power_1.11(build_3102)_(16714)-1.bin")
-sha256sums=('5c72dbfdffeb197b560fc2db90c0466334e59c0a16c0a8879a522bdb24a13d6b'
+sha256sums=('0fcea13e667b38e4c99e2358b8a0e3c79f8a110893497a80729b4142837d37d8'
             'e32770adb2528060e7a432fe6f029cd0eb9ca4d5bc653a0a6eabc6aeab97769e'
             '35db4da40a7f6f98ccdee6de73623ed8f2ff8de2bfa8945934ebb870406510a6'
-            '5f33daa511460d2b68cc0df56319840490cbad29a7917c0c1991b7ea547c909c'
+            '554e6722f3bbf9de00f1d2b4094ff5e4763f0d3ad02606d2c3be9a5dfb26dba8'
             '959d88598106a4770c685fa79b9d2d4fdc9b196ccd2239f1a774e88d35a36844'
             '63fc63b668a0c6bc141661ae52ebcae53ae54eb9647213f93b9b9124c65cddfd')
 

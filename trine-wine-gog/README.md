@@ -29,3 +29,12 @@ data in /opt/trine; Frozenbyte's launcher, `trine -c`, has a "Game type"
 setting). It is untested here: GOG's installer sets it up with NVIDIA's PhysX
 9.12 system software and the Windows Media Format runtime, which this package
 does not install.
+
+LAN co-op: the Enchanted Edition hosts through Frozenbyte's master server by
+default, which fails without the internet ("Hosting online game failed"). The
+package switches it to LAN only (a loose data/misc/default_module_properties.txt,
+the game's own plus `setOption(networkModule, "UseLANOnly", true)`; the game
+ignores the command-line switch), so internet play is off. Host from the
+multiplayer menu; the others find the game in their list. Ports: TCP 27300 and
+UDP 27301 on the host, UDP 27299 (multicast discovery to 225.0.0.37, answered
+from port 27299) on every PC. Verified between two PCs running this build.

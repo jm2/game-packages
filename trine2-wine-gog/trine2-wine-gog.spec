@@ -16,7 +16,7 @@
 
 Name:           trine2-wine-gog
 Version:        2.01.447
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Trine 2: Complete Story using Wine with data via GOG
 License:        LicenseRef-Proprietary
 URL:            https://www.gog.com/game/trine_2_complete_story
@@ -60,5 +60,5 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/trine2.desktop
 %files -f work/files.list
 
 %changelog
-* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 2.01.447-1
-- Initial package: GOG's Windows build, the Windows twin of trine2-gog
+* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 2.01.447-2
+- LAN co-op without the internet: start the game with its LAN-only network switch

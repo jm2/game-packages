@@ -3,7 +3,7 @@
 
 pkgname=torchlight2-wine-gog
 pkgver=1.25.9.5b
-pkgrel=1
+pkgrel=2
 pkgdesc='Torchlight II using Wine with data via GOG'
 arch=('x86_64')
 url='https://www.gog.com/game/torchlight_ii'
@@ -23,7 +23,7 @@ noextract=("setup_torchlight_2_1.25.9.5b_(23102).exe")
 sha256sums=('aec407934c3612316a31dd656719388bfe1a9c817af972c50ebd4dc38bad384d'
             'd0c200002f6983c9e610266121eaa6eb0c8e71c7ce765fdacad4a91062fc0d78'
             '4df00c98a7f7791ae01ee3c234e695304230f48518104cc28f15f913f938bbcf'
-            '9169a9d158771472f54b6de8d86489487ffa04cb6b108c89d3928ca6566268d5'
+            '47dac3eb7eee191e326f8a72bafe709454a1b3e0955f887b99ecce565fe3f153'
             '9a0f14e1f67b8f4706150427ae8da69b383a894fa3ddfa777d0d67dbe96bc0c1')
 
 # GOG installers: download them yourself (lgogdownloader or the website) and put

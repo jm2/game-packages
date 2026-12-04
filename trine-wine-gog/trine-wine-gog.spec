@@ -16,7 +16,7 @@
 
 Name:           trine-wine-gog
 Version:        2.12a
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Trine Enchanted Edition using Wine with data via GOG
 License:        LicenseRef-Proprietary
 URL:            https://www.gog.com/game/trine_enchanted_edition
@@ -60,5 +60,5 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/trine.desktop
 %files -f work/files.list
 
 %changelog
-* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 2.12a-1
-- Initial package: GOG's Windows build, the Windows twin of trine-gog
+* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 2.12a-2
+- LAN co-op without the internet: the game's LAN-only network switch is on

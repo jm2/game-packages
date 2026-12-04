@@ -1,5 +1,5 @@
-torchlight2-wine-gog (1.25.9.5b-1) unstable; urgency=medium
+torchlight2-wine-gog (1.25.9.5b-2) unstable; urgency=medium
 
-  * Initial package (GOG's Windows installer 1.25.9.5b, build 23102)
+  * Notes: native 1.25.9.7 and Windows 1.25.9.5 play LAN games together (verified)
 
  -- John-Michael Mulesa <jmulesa@gmail.com>  Mon, 02 Nov 2026 20:00:00 -0500

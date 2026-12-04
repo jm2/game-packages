@@ -34,6 +34,14 @@ pt_post_prepare() {
     rm -rf __redist __support commonappdata tmp webcache.zip
 }
 
+pt_post_install() {
+    # LAN-only networking (see notes): a loose copy of the game's own
+    # misc1.fbq:data/misc/default_module_properties.txt, which overrides the
+    # archive's, with the switch added.
+    mkdir -p _enchanted_edition_/data/misc
+    printf '\r\n-- default game specific module properties should be set here.\r\n\r\nsetOption(gameModule, "CameraSystemEnabled", true)\r\nsetOption(networkModule, "UseLANOnly", true)\r\n' > _enchanted_edition_/data/misc/default_module_properties.txt
+}
+
 # pkgtool.sh - shared build logic for generated game/data packages.
 #
 # tools/gen.py prepends the package's settings (PT_* variables and pt_post_*

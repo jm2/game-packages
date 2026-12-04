@@ -20,5 +20,5 @@ firewall needs UDP 4549 plus that port open. Offline LAN play between two
 Linux-native instances was verified on 2026-12-04.
 
 This is Torchlight II 1.25.9.7; GOG's Windows build (torchlight2-wine-gog and
-the Windows package) is 1.25.9.5. Native and Wine/Windows players can only
-play LAN games together when the versions match.
+the Windows package) is 1.25.9.5. They play LAN games together all the same:
+verified offline in both directions (either one hosting) on 2026-12-04.

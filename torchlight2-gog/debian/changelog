@@ -1,8 +1,5 @@
-torchlight2-gog (1.25.9.7-5) unstable; urgency=medium
+torchlight2-gog (1.25.9.7-6) unstable; urgency=medium
 
-  * Switch to gamelaunch
-  * Conflict with torchlight2-wine-gog (same /opt/torchlight2 and torchlight2 command)
-  * Depend on GLU: RenderSystem_GL.so needs libGLU.so.1, and start.sh segfaulted without it
-  * Notes: LAN ports (UDP 4549 discovery, UDPORT for game traffic) and the Windows build's version
+  * Notes: native 1.25.9.7 and Windows 1.25.9.5 play LAN games together (verified)
 
  -- John-Michael Mulesa <jmulesa@gmail.com>  Mon, 02 Nov 2026 20:00:00 -0500

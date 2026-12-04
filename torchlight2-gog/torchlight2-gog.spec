@@ -16,7 +16,7 @@
 
 Name:           torchlight2-gog
 Version:        1.25.9.7
-Release:        5%{?dist}
+Release:        6%{?dist}
 Summary:        Torchlight II (native Linux) with data via GOG
 License:        LicenseRef-Proprietary
 URL:            https://www.gog.com/game/torchlight_ii
@@ -61,8 +61,5 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/torchlight2.desktop
 %files -f work/files.list
 
 %changelog
-* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.25.9.7-5
-- Switch to gamelaunch
-- Conflict with torchlight2-wine-gog (same /opt/torchlight2 and torchlight2 command)
-- Depend on GLU: RenderSystem_GL.so needs libGLU.so.1, and start.sh segfaulted without it
-- Notes: LAN ports (UDP 4549 discovery, UDPORT for game traffic) and the Windows build's version
+* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.25.9.7-6
+- Notes: native 1.25.9.7 and Windows 1.25.9.5 play LAN games together (verified)

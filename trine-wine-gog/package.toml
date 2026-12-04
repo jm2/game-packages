@@ -2,17 +2,26 @@ name = "trine-wine-gog"
 family = "wine-gog"
 id = "trine"
 version = "2.12a"
-release = 1
+release = 2
 summary = "Trine Enchanted Edition using Wine with data via GOG"
 url = "https://www.gog.com/game/trine_enchanted_edition"
 conflicts = ["trine-gog"]
-changelog = ["Initial package: GOG's Windows build, the Windows twin of trine-gog"]
+changelog = ["LAN co-op without the internet: the game's LAN-only network switch is on"]
 notes = """
 GOG's Windows build also contains the original 2009 Trine (`trine.exe` and its
 data in /opt/trine; Frozenbyte's launcher, `trine -c`, has a "Game type"
 setting). It is untested here: GOG's installer sets it up with NVIDIA's PhysX
 9.12 system software and the Windows Media Format runtime, which this package
-does not install."""
+does not install.
+
+LAN co-op: the Enchanted Edition hosts through Frozenbyte's master server by
+default, which fails without the internet ("Hosting online game failed"). The
+package switches it to LAN only (a loose data/misc/default_module_properties.txt,
+the game's own plus `setOption(networkModule, "UseLANOnly", true)`; the game
+ignores the command-line switch), so internet play is off. Host from the
+multiplayer menu; the others find the game in their list. Ports: TCP 27300 and
+UDP 27301 on the host, UDP 27299 (multicast discovery to 225.0.0.37, answered
+from port 27299) on every PC. Verified between two PCs running this build."""
 
 [[source.files]]
 name = "setup_trine_enhanced_edition_2.12(a)_(50506).exe"
@@ -37,6 +46,13 @@ post_prepare = """
 if [ -d app ]; then cp -a app/. .; rm -rf app; fi
 rm -rf __redist __support commonappdata tmp webcache.zip
 """
+post_install = '''
+# LAN-only networking (see notes): a loose copy of the game's own
+# misc1.fbq:data/misc/default_module_properties.txt, which overrides the
+# archive's, with the switch added.
+mkdir -p _enchanted_edition_/data/misc
+printf '\r\n-- default game specific module properties should be set here.\r\n\r\nsetOption(gameModule, "CameraSystemEnabled", true)\r\nsetOption(networkModule, "UseLANOnly", true)\r\n' > _enchanted_edition_/data/misc/default_module_properties.txt
+'''
 
 [launcher]
 # The Enchanted Edition. Every executable in this build is 32-bit (no 64-bit

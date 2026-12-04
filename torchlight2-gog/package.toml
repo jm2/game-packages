@@ -2,18 +2,13 @@ name = "torchlight2-gog"
 family = "native-gog"
 id = "torchlight2"
 version = "1.25.9.7"
-release = 5
+release = 6
 summary = "Torchlight II (native Linux) with data via GOG"
 url = "https://www.gog.com/game/torchlight_ii"
 provides = ["torchlight2"]
 conflicts = ["torchlight2-wine-gog"]
 remove_files = ["torchlight2.sh"]
-changelog = [
-  "Switch to gamelaunch",
-  "Conflict with torchlight2-wine-gog (same /opt/torchlight2 and torchlight2 command)",
-  "Depend on GLU: RenderSystem_GL.so needs libGLU.so.1, and start.sh segfaulted without it",
-  "Notes: LAN ports (UDP 4549 discovery, UDPORT for game traffic) and the Windows build's version",
-]
+changelog = ["Notes: native 1.25.9.7 and Windows 1.25.9.5 play LAN games together (verified)"]
 notes = """
 LAN play: games are found by UDP broadcast on port 4549 (from 4549 to 4549).
 Game traffic uses a random UDP port unless you set `UDPORT :<n>` in
@@ -22,8 +17,8 @@ firewall needs UDP 4549 plus that port open. Offline LAN play between two
 Linux-native instances was verified on 2026-12-04.
 
 This is Torchlight II 1.25.9.7; GOG's Windows build (torchlight2-wine-gog and
-the Windows package) is 1.25.9.5. Native and Wine/Windows players can only
-play LAN games together when the versions match."""
+the Windows package) is 1.25.9.5. They play LAN games together all the same:
+verified offline in both directions (either one hosting) on 2026-12-04."""
 
 [[source.files]]
 name = "gog_torchlight_2_2.0.0.2.sh"

@@ -21,3 +21,15 @@ Place these files next to the build files or in
 
 - `setup_trine_3_-_artifacts_of_power_1.11(build_3102)_(16714).exe` - GOG (lgogdownloader: trine_3_the_artifacts_of_power/en1installer0)
 - `setup_trine_3_-_artifacts_of_power_1.11(build_3102)_(16714)-1.bin` - GOG (lgogdownloader: trine_3_the_artifacts_of_power/en1installer1)
+
+## Notes
+
+LAN co-op: the game hosts through Frozenbyte's master server by default, which
+fails without the internet ("Hosting online game failed"). The package
+switches it to LAN only (a loose data/misc/default_module_properties.txt, the
+game's own plus `setOption(networkModule, "UseLANOnly", true)`; the game
+ignores the command-line switch), so internet play is off. Host with "Host an
+Online Game"; the others find it under "Join an Online Game". Ports: TCP 27300
+and UDP 27301 on the host, UDP 27299 (multicast discovery to 225.0.0.37,
+answered from port 27299) on every PC. Verified between two PCs running this
+build, up to both loading the first level.

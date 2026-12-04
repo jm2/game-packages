@@ -16,7 +16,7 @@
 
 Name:           torchlight2-wine-gog
 Version:        1.25.9.5b
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Torchlight II using Wine with data via GOG
 License:        LicenseRef-Proprietary
 URL:            https://www.gog.com/game/torchlight_ii
@@ -60,5 +60,5 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/torchlight2.desktop
 %files -f work/files.list
 
 %changelog
-* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.25.9.5b-1
-- Initial package (GOG's Windows installer 1.25.9.5b, build 23102)
+* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.25.9.5b-2
+- Notes: native 1.25.9.7 and Windows 1.25.9.5 play LAN games together (verified)

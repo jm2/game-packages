@@ -24,9 +24,8 @@ Place these files next to the build files or in
 ## Notes
 
 GOG's Windows build is Torchlight II 1.25.9.5 (installer 1.25.9.5b, build
-23102); torchlight2-gog, the native Linux build, is 1.25.9.7. Native and
-Wine/Windows players can only play LAN games together when the versions
-match.
+23102); torchlight2-gog, the native Linux build, is 1.25.9.7. They play LAN
+games together all the same (verified offline in both directions).
 
 `torchlight2` starts the game (Torchlight2.exe); `torchlight2 -m` starts GOG's
 mod launcher (ModLauncher.exe) instead.
@@ -36,5 +35,4 @@ Game traffic uses a random UDP port unless you set `UDPORT :<n>` in
 `local_settings.txt` (in `Documents/My Games/Runic Games/Torchlight 2/` under
 `~/.local/share/gamelaunch/torchlight2/userdata/`, or your Documents folder on
 Windows), so a firewall needs UDP 4549 plus that port open. Offline LAN play
-was verified between two native Linux instances on 2026-12-04, not yet with
-this build.
+with the native build was verified on 2026-12-04, either one hosting.

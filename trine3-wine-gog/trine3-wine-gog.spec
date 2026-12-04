@@ -16,7 +16,7 @@
 
 Name:           trine3-wine-gog
 Version:        1.11.3102
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Trine 3: The Artifacts of Power using Wine with data via GOG
 License:        LicenseRef-Proprietary
 URL:            https://www.gog.com/game/trine_3_the_artifacts_of_power
@@ -60,5 +60,5 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/trine3.desktop
 %files -f work/files.list
 
 %changelog
-* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.11.3102-1
-- Initial package: GOG's Windows build, the Windows twin of trine3-gog
+* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.11.3102-2
+- LAN co-op without the internet: the game's LAN-only network switch is on
