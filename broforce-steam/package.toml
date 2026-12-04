@@ -1,22 +1,59 @@
 name = "broforce-steam"
 family = "native-steam"
 id = "broforce"
-release = 3
+release = 5
 summary = "Broforce (native Linux) with data via Steam"
 url = "https://store.steampowered.com/app/274190/Broforce/"
 provides = ["broforce"]
 conflicts = ["broforce-gog"]
 remove_files = ["broforce.sh"]
 changelog = [
-  "Switch to gamelaunch; saves go to a per-user overlay instead of a world-writable /opt/broforce",
-  "Declare glib2, which the Unity player links",
+  "Goldberg (gbe-fork) for offline LAN play, plus a fix for the join race it exposes (Assembly-CSharp.dll, game build 3148)",
 ]
+
+notes = """
+Online play works offline on a LAN through Goldberg (gbe-fork) in place of
+Steam: host with Start → Host Online, join with Join Online (the game shows up
+in the list). Players need gbe's LAN discovery open: UDP and TCP 47584.
+
+The package patches 36 bytes of the game's Assembly-CSharp.dll (game build
+3148) so joining works: Goldberg answers lobby joins faster than Steam, and the
+unpatched game then loses the joined lobby and waits at JOINING forever. A
+Steam update that changes the game stops the build until the fix is redone.
+Only the default 64-bit build has Goldberg; the legacy 32-bit build (-l) still
+needs Steam for online play."""
 
 [source.steam]
 appid = 274190
 # Keeps the version above the AUR package's "1130_20201008" (no epoch).
 version_base = "1130.20201008"
 platform = "linux"
+
+[gbe]
+libs = ["Broforce_Data/Plugins/x86_64/libsteam_api.so"]
+
+[hooks]
+post_install = '''
+# LAN join fix for game build 3148 (VERSION ID 3148): in
+# SteamLayer.LobbyJoined_Callback, replace a redundant "leave the previous
+# lobby" check with Connect.get_Layer(), so the network layer that JoinLobby
+# tore down is rebuilt before the joined lobby is stored. Goldberg answers
+# lobby joins within milliseconds on a LAN, before the game rebuilds that
+# layer, so without this the joining player waits at JOINING forever. Real
+# Steam is slower, so the game never hit it there.
+f=Broforce_Data/Managed/Assembly-CSharp.dll
+off=$((0x3d0aa))
+old=7e640800047b7508000406284f06000a390f0000007e640800047b75080004285606000a
+new=289a06000626000000000000000000000000000000000000000000000000000000000000
+cur=$(od -An -tx1 -v -j "$off" -N 36 "$f" | tr -d ' \n')
+if [ "$cur" = "$old" ]; then
+    { head -c "$off" "$f"; printf "$(printf '%s' "$new" | sed 's/../\\x&/g')"; tail -c +"$((off + 37))" "$f"; } > "$f.new"
+    mv -f "$f.new" "$f"
+elif [ "$cur" != "$new" ]; then
+    echo "broforce: $f is not game build 3148; the LAN join fix needs updating" >&2
+    exit 1
+fi
+'''
 
 [icon]
 png = "Broforce_Data/Resources/UnityPlayer.png"
@@ -38,7 +75,3 @@ categories = "Game;ActionGame;"
 arch = ["glib2", "libgl", "libx11", "libxext"]
 fedora = ["glib2", "mesa-libGL", "libX11", "libXext"]
 debian = ["libglib2.0-0t64", "libgl1", "libx11-6", "libxext6"]
-
-[rpm]
-release_offset = 1
-changelog = ["Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it"]

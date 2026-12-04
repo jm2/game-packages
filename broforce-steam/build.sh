@@ -13,7 +13,9 @@ PT_NO_DATA=
 PT_VERSION_EXE=''
 PT_STEAM_VERSION_BASE=1130.20201008
 PT_VERSION_STATIC=0
-PT_GBE_LIBS=()
+PT_GBE_LIBS=(Broforce_Data/Plugins/x86_64/libsteam_api.so)
+PT_GBE_FLAVOUR=regular
+PT_GBE_LINUX_ARCH=x64
 
 pt_fetch() {
     local dir; dir=$(pt_steam_fetch 274190 linux )
@@ -24,6 +26,28 @@ pt_fetch() {
 
 pt_icon() {
     local i; for i in "$PT_GAME"/Broforce_Data/Resources/UnityPlayer.png; do install -Dm644 "$i" "$PT_META/icon.png"; break; done
+}
+
+pt_post_install() {
+    # LAN join fix for game build 3148 (VERSION ID 3148): in
+    # SteamLayer.LobbyJoined_Callback, replace a redundant "leave the previous
+    # lobby" check with Connect.get_Layer(), so the network layer that JoinLobby
+    # tore down is rebuilt before the joined lobby is stored. Goldberg answers
+    # lobby joins within milliseconds on a LAN, before the game rebuilds that
+    # layer, so without this the joining player waits at JOINING forever. Real
+    # Steam is slower, so the game never hit it there.
+    f=Broforce_Data/Managed/Assembly-CSharp.dll
+    off=$((0x3d0aa))
+    old=7e640800047b7508000406284f06000a390f0000007e640800047b75080004285606000a
+    new=289a06000626000000000000000000000000000000000000000000000000000000000000
+    cur=$(od -An -tx1 -v -j "$off" -N 36 "$f" | tr -d ' \n')
+    if [ "$cur" = "$old" ]; then
+        { head -c "$off" "$f"; printf "$(printf '%s' "$new" | sed 's/../\\x&/g')"; tail -c +"$((off + 37))" "$f"; } > "$f.new"
+        mv -f "$f.new" "$f"
+    elif [ "$cur" != "$new" ]; then
+        echo "broforce: $f is not game build 3148; the LAN join fix needs updating" >&2
+        exit 1
+    fi
 }
 
 # pkgtool.sh - shared build logic for generated game/data packages.
