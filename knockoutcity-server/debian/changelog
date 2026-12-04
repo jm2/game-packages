@@ -1,5 +1,5 @@
-knockoutcity-server (10.0.269701-1) unstable; urgency=medium
+knockoutcity-server (10.0.269701-3) unstable; urgency=medium
 
-  * Initial package
+  * README: the Windows (GooGet) package and its koc.ps1 launcher
 
  -- John-Michael Mulesa <jmulesa@gmail.com>  Mon, 02 Nov 2026 20:00:00 -0500
