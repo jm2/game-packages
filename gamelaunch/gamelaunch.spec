@@ -1,5 +1,5 @@
 Name:           gamelaunch
-Version:        1.6.0
+Version:        1.6.1
 Release:        1%{?dist}
 Summary:        Shared launcher for wine/Proton and native game packages
 License:        0BSD
@@ -47,6 +47,9 @@ install -dm755 %{buildroot}%{_datadir}/gamelaunch/games %{buildroot}%{_sysconfdi
 %dir %{_sysconfdir}/gamelaunch/games
 
 %changelog
+* Fri Dec 04 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.6.1-1
+- --version prints the package version (it printed the prefix setup version, 1)
+
 * Fri Dec 04 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.6.0-1
 - wine backend: DXVK per architecture from dxvk-bin, Debian's dxvk-wine64/32
   (missed before) or DXVK_DIR; Fedora's wine-dxvk when alternatives select it

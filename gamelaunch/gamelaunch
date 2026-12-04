@@ -36,7 +36,11 @@
 set -o pipefail
 shopt -s nullglob
 
-readonly GL_VERSION=1
+# The package version, printed by --version; keep it equal to pkgver in the
+# PKGBUILD, Version in the spec and debian/changelog (CI checks).
+readonly GL_RELEASE=1.6.1
+# Bump only to make every Wine prefix and overlay set up again.
+readonly GL_SETUP_VERSION=1
 readonly GL_CONF_DIRS=("${GAMELAUNCH_CONF_DIR:-}" /etc/gamelaunch/games /usr/share/gamelaunch/games)
 readonly GL_DXVK_DLLS=(d3d8 d3d9 d3d10core d3d11 dxgi)
 
@@ -102,7 +106,7 @@ gl_overlay_stamp() {
     # Changes whenever the game package (or xlln-bin, for XLLN games) is updated.
     stat -c '%Y:%i' "$GAME_DIR" "$GAME_DIR/.gamelaunch-stamp" 2>/dev/null | tr '\n' ' '
     [ "$XLLN" = 1 ] && stat -c '%Y:%i' "$GL_XLLN_ROOT" "$GL_XLLN_ROOT/xlive.dll" 2>/dev/null | tr '\n' ' '
-    printf 'v%s\n' "$GL_VERSION"
+    printf 'v%s\n' "$GL_SETUP_VERSION"
 }
 
 gl_xlln_overlay() {
@@ -650,7 +654,7 @@ gl_dxvk_info() {
 
 gl_prefix_ready() {
     local stamp=$WINEPREFIX/.gamelaunch-setup
-    if [ ! -f "$stamp" ] || [ "$(cat "$stamp")" != "$GL_VERSION" ]; then
+    if [ ! -f "$stamp" ] || [ "$(cat "$stamp")" != "$GL_SETUP_VERSION" ]; then
         note "setting up Wine prefix for $GAME_NAME ($GL_RUNNER); the first start takes a while"
         mkdir -p "$WINEPREFIX"
         if [ "$GL_RUNNER" = wine ]; then
@@ -669,7 +673,7 @@ gl_prefix_ready() {
                 die "umu-run could not initialise $WINEPREFIX (run with GAMELAUNCH_DEBUG=1)"
         fi
         gl_link_userdata
-        printf '%s\n' "$GL_VERSION" > "$stamp"
+        printf '%s\n' "$GL_SETUP_VERSION" > "$stamp"
     fi
     if [ -n "${GL_WUSER:-}" ] && [ ! -d "$WINEPREFIX/drive_c/users/$GL_WUSER/Documents" ]; then
         # Pre-create the custom user's profile so saves land in userdata/.
@@ -880,7 +884,7 @@ gl_list() {
 
 case ${1:-} in
     ""|-h|--help) sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-    --version)    echo "gamelaunch $GL_VERSION" ;;
+    --version)    echo "gamelaunch $GL_RELEASE" ;;
     --list)       gl_list ;;
     --info)       [ -n "${2:-}" ] || die "usage: gamelaunch --info <id>"; gl_info "$2" ;;
     --run)        shift; [ -n "${1:-}" ] || die "usage: gamelaunch --run <id> <program> [args...]"; gl_run_program "$@" ;;
