@@ -14,6 +14,10 @@ jobs:
           python-version: "3.12"
       - name: Generated files are up to date
         run: python tools/gen.py --check
+      - name: Munki manifests (macos/munki.toml) and tools
+        run: |
+          python tools/munkipack.py --check
+          python -m unittest discover -s tools -p 'test_*.py'
       - name: shellcheck
         run: |
           sudo apt-get -qq update && sudo apt-get -qq install -y shellcheck desktop-file-utils
@@ -69,3 +73,25 @@ jobs:
         with:
           name: ${{ matrix.pkg }}
           path: ${{ runner.temp }}/out/${{ matrix.pkg }}
+
+  munki:
+    # A repack built on real macOS: download, mount, describe the app, write
+    # the sidecar, then check it the way crossdock will.
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build nanosaur's Munki item
+        run: |
+          export TMPDIR="$RUNNER_TEMP" PT_CACHE="$RUNNER_TEMP/cache" OUT="$RUNNER_TEMP/out"
+          tools/mac-build nanosaur
+          out="$OUT/nanosaur/munki"
+          ls -l "$out"
+          plutil -lint "$out"/*.dmg.pkginfo
+          python tools/munkipack.py --check-pkginfo "$out"/*.dmg.pkginfo
+          hdiutil imageinfo "$out"/*.dmg >/dev/null
+          mkdir "$RUNNER_TEMP/incoming"
+          tools/promote "$RUNNER_TEMP/incoming" "$out"/*.dmg
+          ls -l "$RUNNER_TEMP/incoming"

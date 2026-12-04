@@ -1,0 +1,20 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "bugdom2"
+display_name = "Bugdom 2"
+version = "4.0.0"
+release = 1
+description = "The sequel to Bugdom: help Skip the grasshopper get his knapsack back, updated for modern systems by Iliyas Jorio."
+developer = "Pangea Software, Iliyas Jorio"
+license = "CC-BY-NC-SA-4.0 AND MIT"
+url = "https://github.com/jorio/Bugdom2"
+
+# SHA-256 from lan-ipxe's macOS manifest (computed from the asset).
+[[source]]
+name = "Bugdom2-4.0.0-mac.dmg"
+url = "https://github.com/jorio/Bugdom2/releases/download/v4.0.0/Bugdom2-4.0.0-mac.dmg"
+sha256 = "c962aa3f135d829c2d4409a757480aebac0d1d6dd3fadfcf578503f85445175f"
+
+# Upstream's own disk image, published unchanged.
+[repack]
+source = "Bugdom2-4.0.0-mac.dmg"
+app = "Bugdom 2.app"

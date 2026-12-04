@@ -5,7 +5,9 @@
 !/*/patches/
 !/*/LICENSES/
 !/*/windows/
+!/*/macos/
 !/.github/workflows/
+!/docs/plans/
 
 # Local scratch listings
 /*/filelist*.txt

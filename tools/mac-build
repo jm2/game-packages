@@ -1,0 +1,231 @@
+#!/usr/bin/env python3
+"""Build a package's Munki (macOS) item from <pkgdir>/macos/munki.toml.
+
+    tools/mac-build <pkgdir> [out dir]
+
+Runs on macOS (hdiutil, sips, codesign). Downloads the manifest's
+[[source]] files into ${PT_CACHE:-${TMPDIR:-/var/tmp}/linux-packages-cache}/<name>-munki/,
+checking their SHA-256, and writes to the out dir (default
+${OUT:-${TMPDIR:-/var/tmp}/linux-packages-out}/<pkgdir name>/munki):
+
+    <name>-<version>.dmg            the disk image
+    <name>-<version>.dmg.pkginfo    its Munki pkginfo (tools/munkipack.py)
+    <name>-<version>.dmg.png        its icon, when the app has one
+
+tools/promote moves them into crossdock's munki incoming directory. A
+[repack] item publishes the upstream image unchanged; mac-build only reads
+the app inside it (mounted read-only) to describe it.
+"""
+import hashlib, os, plistlib, shutil, struct, subprocess, sys, tempfile
+from pathlib import Path
+
+TOOLS = Path(__file__).resolve().parent
+sys.path.insert(0, str(TOOLS))
+import munkipack  # noqa: E402
+
+
+def die(msg: str):
+    sys.exit(f"mac-build: {msg}")
+
+
+def note(msg: str) -> None:
+    print(f"==> {msg}", flush=True)
+
+
+def sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def fetch(src: dict, cache: Path) -> Path:
+    """The cached source file, downloaded if missing or wrong."""
+    path = cache / src["name"]
+    if path.exists() and sha256(path) == src["sha256"]:
+        return path
+    note(f"downloading {src['name']}")
+    part = cache / f".{src['name']}.part"
+    r = subprocess.run(["curl", "-fsSL", "--retry", "3", "-A", "Mozilla/5.0", "-o", str(part), src["url"]])
+    if r.returncode:
+        part.unlink(missing_ok=True)
+        die(f"downloading {src['url']} failed")
+    got = sha256(part)
+    if got != src["sha256"]:
+        part.unlink()
+        die(f"{src['name']}: SHA-256 is {got}, the manifest pins {src['sha256']}")
+    part.rename(path)
+    return path
+
+
+def check_udif(path: Path) -> None:
+    """A disk image ends in a 512-byte UDIF trailer starting with "koly",
+    which crossdock checks too; catch a wrong or truncated file early."""
+    with open(path, "rb") as f:
+        f.seek(-512, os.SEEK_END)
+        if f.read(4) != b"koly":
+            die(f"{path.name} isn't a UDIF disk image (no koly trailer)")
+
+
+class Mounted:
+    """hdiutil attach, read-only and hidden from Finder; detached on exit."""
+
+    def __init__(self, dmg: Path, work: Path):
+        self.dmg, self.work, self.point = dmg, work, None
+
+    def __enter__(self) -> Path:
+        r = subprocess.run(["hdiutil", "attach", "-readonly", "-nobrowse", "-noautoopen", "-noverify",
+                            "-mountrandom", str(self.work), "-plist", str(self.dmg)],
+                           capture_output=True)
+        if r.returncode:
+            die(f"hdiutil attach {self.dmg.name}: {r.stderr.decode(errors='replace').strip()}")
+        for ent in plistlib.loads(r.stdout).get("system-entities", []):
+            if ent.get("mount-point"):
+                self.point = Path(ent["mount-point"])
+        if not self.point:
+            die(f"{self.dmg.name} mounted no volume")
+        return self.point
+
+    def __exit__(self, *exc) -> None:
+        if self.point is None:
+            return
+        for extra in ([], ["-force"]):
+            if subprocess.run(["hdiutil", "detach", *extra, str(self.point)], capture_output=True).returncode == 0:
+                return
+        print(f"mac-build: couldn't detach {self.point}", file=sys.stderr)
+
+
+def tree_size(root: Path) -> int:
+    """Bytes in a bundle: regular files and symlinks, not followed."""
+    total = 0
+    for dirpath, dirs, files in os.walk(root):
+        for name in files + [d for d in dirs if os.path.islink(os.path.join(dirpath, d))]:
+            total += os.lstat(os.path.join(dirpath, name)).st_size
+    return total
+
+
+CPU_TYPES = {0x01000007: "x86_64", 0x0100000C: "arm64", 7: "i386", 18: "ppc", 0x01000012: "ppc64"}
+
+
+def macho_archs(exe: Path) -> list[str]:
+    """Architectures of a Mach-O file, read from its header. lipo refuses some
+    universal binaries (Mighty Mike's carries a PowerPC slice)."""
+    with open(exe, "rb") as f:
+        head = f.read(8)
+        if len(head) < 8:
+            return []
+        magic = struct.unpack(">I", head[:4])[0]
+        if magic in (0xCAFEBABE, 0xCAFEBABF):        # universal, 32- or 64-bit offsets
+            count = struct.unpack(">I", head[4:])[0]
+            size = 20 if magic == 0xCAFEBABE else 32
+            types = [struct.unpack(">I", f.read(size)[:4])[0] for _ in range(min(count, 32))]
+        elif magic in (0xCFFAEDFE, 0xCEFAEDFE):     # thin, little-endian
+            types = [struct.unpack("<I", head[4:])[0]]
+        elif magic in (0xFEEDFACF, 0xFEEDFACE):     # thin, big-endian
+            types = [struct.unpack(">I", head[4:])[0]]
+        else:
+            return []
+    return [CPU_TYPES.get(t, hex(t)) for t in types]
+
+
+def describe_app(app: Path) -> dict:
+    """What the pkginfo needs from an app bundle."""
+    try:
+        with open(app / "Contents" / "Info.plist", "rb") as f:
+            plist = plistlib.load(f)
+    except (OSError, plistlib.InvalidFileException) as e:
+        die(f"{app.name}: can't read Contents/Info.plist: {e}")
+    for k in ("CFBundleIdentifier", "CFBundleShortVersionString", "CFBundleExecutable"):
+        if not isinstance(plist.get(k), str) or not plist[k]:
+            die(f"{app.name}: Info.plist has no {k}")
+    exe = app / "Contents" / "MacOS" / plist["CFBundleExecutable"]
+    found = macho_archs(exe)
+    if not found:
+        die(f"{app.name}: {exe.name} isn't a Mach-O executable")
+    archs = sorted(set(found) & {"arm64", "x86_64"})
+    if "arm64" not in archs:
+        print(f"mac-build: warning: {app.name} has no arm64 code ({' '.join(archs)}); it needs Rosetta", file=sys.stderr)
+    sig = subprocess.run(["codesign", "--verify", "--deep", "--strict", str(app)], capture_output=True, text=True)
+    if sig.returncode:
+        print(f"mac-build: warning: {app.name} doesn't verify ({sig.stderr.strip().splitlines()[-1:]}); "
+              "Munki installs strip quarantine, but a hand-copied one needs Open Anyway", file=sys.stderr)
+    return {
+        "name": app.name,
+        "id": plist["CFBundleIdentifier"],
+        "short_version": plist["CFBundleShortVersionString"],
+        "bundle_version": plist.get("CFBundleVersion") if isinstance(plist.get("CFBundleVersion"), str) else None,
+        "min_os": plist.get("LSMinimumSystemVersion") if isinstance(plist.get("LSMinimumSystemVersion"), str) else None,
+        "archs": archs,
+        "size": tree_size(app),
+        "icon": plist.get("CFBundleIconFile") if isinstance(plist.get("CFBundleIconFile"), str) else None,
+    }
+
+
+def write_icon(app: Path, icon: str, dest: Path) -> bool:
+    """The app's icon as a PNG of at most 512 px, or False."""
+    res = app / "Contents" / "Resources"
+    for cand in (res / icon, res / f"{icon}.icns"):
+        if cand.is_file():
+            r = subprocess.run(["sips", "-s", "format", "png", "-Z", "512", str(cand), "--out", str(dest)],
+                               capture_output=True)
+            if r.returncode == 0 and dest.exists():
+                return True
+    print(f"mac-build: warning: no usable icon ({icon}) in {app.name}", file=sys.stderr)
+    dest.unlink(missing_ok=True)
+    return False
+
+
+def repack(m: dict, cache: Path, out: Path, work: Path) -> list[Path]:
+    rp = m["repack"]
+    src = next(s for s in m["source"] if s["name"] == rp["source"])
+    image = fetch(src, cache)
+    check_udif(image)
+    stem = f"{m['name']}-{munkipack.munki_version(m['version'], m['release'])}"
+    icon = out / f"{stem}.dmg.png"
+    with Mounted(image, work) as vol:
+        app = vol / rp["app"]
+        if not (app.is_dir() and (app / "Contents" / "Info.plist").is_file()):
+            top = ", ".join(sorted(p.name for p in vol.iterdir()))
+            die(f"{rp['app']} isn't at the top of {image.name} (it holds: {top})")
+        info = describe_app(app)
+        has_icon = bool(info["icon"]) and write_icon(app, info["icon"], icon)
+    note(f"{info['name']}: {info['id']} {info['short_version']} ({' '.join(info['archs'])}, "
+         f"{info['size'] // (1 << 20)} MiB)")
+    dmg = out / f"{stem}.dmg"
+    shutil.copyfile(image, dmg)
+    pkginfo = munkipack.pkginfo(m, info, sha256(dmg), dmg.stat().st_size)
+    side = out / f"{stem}.dmg.pkginfo"
+    munkipack.write_pkginfo(pkginfo, side)
+    return [dmg, side] + ([icon] if has_icon else [])
+
+
+def main() -> int:
+    if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):
+        print(__doc__.strip())
+        return 0 if len(sys.argv) > 1 else 2
+    if sys.platform != "darwin":
+        die("Munki items are built on macOS (hdiutil, sips, codesign)")
+    pkgdir = Path(sys.argv[1]).resolve()
+    manifest = pkgdir / "macos" / "munki.toml"
+    if not manifest.is_file():
+        die(f"{manifest} is missing")
+    try:
+        m = munkipack.load(manifest)
+    except munkipack.ManifestError as e:
+        die(str(e))
+    tmp = Path(os.environ.get("TMPDIR") or "/var/tmp")
+    cache = Path(os.environ.get("PT_CACHE") or tmp / "linux-packages-cache") / f"{m['name']}-munki"
+    out = Path(sys.argv[2]) if len(sys.argv) > 2 else \
+        Path(os.environ.get("OUT") or tmp / "linux-packages-out") / pkgdir.name / "munki"
+    cache.mkdir(parents=True, exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=f"mac-build-{m['name']}.", dir=tmp) as work:
+        files = repack(m, cache, out, Path(work))
+    for f in files:
+        print(f"mac-build: {f}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
