@@ -12,7 +12,7 @@ optdepends=('umu-launcher: run Windows games through Proton (default backend)'
             'wine: system wine backend (GAMELAUNCH_RUNNER=wine)'
             'dxvk-bin: Direct3D 8-11 over Vulkan for the system wine backend')
 source=("gamelaunch" "gamelaunch.conf.5.md" "LICENSE")
-sha256sums=('3f2e768a13830bb389c21d11e82a1fc3193a070b1505fc08b5771f6d01344b63'
+sha256sums=('3a828e803ab48d3daf01595417ab321e92b36306f8e56f6360b0718ad504151c'
             '32bef6bed8e5931fdd830f9a1f9222eed9979d1a1e2acd588eba3eee78ae2e52'
             '6d3b473b559ad3816a3ca62bd6f59dc66a06eb89a0b237e79f3f8217a8a6a467')
 
