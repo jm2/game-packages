@@ -1,0 +1,18 @@
+#!/usr/bin/make -f
+V := 3.2
+%:
+	dh $@
+
+override_dh_auto_build:
+	debian/fetch-sources
+	rm -rf dxvk-$(V)
+	tar -xzf dxvk-$(V).tar.gz
+
+override_dh_auto_install:
+	sh install.sh dxvk-$(V) setup_dxvk.sh debian/dxvk-bin
+
+# Prebuilt Windows DLLs: keep them as upstream shipped them.
+override_dh_strip override_dh_dwz override_dh_shlibdeps:
+
+override_dh_auto_clean:
+	rm -rf dxvk-$(V)

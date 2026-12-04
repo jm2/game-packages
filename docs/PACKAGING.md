@@ -66,6 +66,14 @@ points to it.
   `~/.steam/sdk{32,64}` for the run and restores the user's files afterwards.
 - `xlln-bin`: GFWL games set `[xlln] enabled = true`; gamelaunch links
   XLiveLessNess into the per-user game directory.
+- `dxvk-bin`: upstream's DXVK release in `/usr/share/dxvk/{x64,x32}`, which
+  gamelaunch (≥ 1.6.0) links into the prefixes of the system wine backend
+  (Proton ships its own DXVK). gamelaunch depends on it on Arch (no repo
+  package), requires `(dxvk-bin if wine-core(x86-64))` on Fedora (Fedora's
+  `wine-dxvk` is 64-bit only and can only be switched on for every prefix,
+  with alternatives) and recommends `dxvk-bin | dxvk` on Debian (`dxvk-wine32`
+  needs the i386 architecture; neither pulls in wine). Games set
+  `[launcher] dxvk = false` only when they don't use Direct3D 8-11.
 - `wine-ipv6only`: `[launcher] preload = ["/opt/wine-ipv6only/lib64/ipv6only.so"]`
   (with `preload_variants` to leave out e.g. a dedicated server) forces
   IPV6_V6ONLY for games that bind `[::]` and `0.0.0.0` on the same port, which
@@ -168,8 +176,10 @@ make exact.
 in clean podman containers and runs namcap / rpmlint / lintian. Game packages
 need their data: point `PT_CACHE` at a cache directory (real data from
 `tools/fetch-steam`, or a fake tree for build-logic tests), set
-`LOCAL="gamelaunch xlln-bin gbe-fork-bin wine-ipv6only"` to preinstall locally built
-dependencies, and `NODEPS=1` on Arch where makedepends are AUR-only (steamcmd).
+`LOCAL="dxvk-bin gamelaunch xlln-bin gbe-fork-bin wine-ipv6only"` to preinstall locally built
+dependencies (in that order: they are installed one at a time, and the Arch
+gamelaunch depends on dxvk-bin), and `NODEPS=1` on Arch where makedepends are
+AUR-only (steamcmd).
 
 ## Building the repos
 

@@ -60,11 +60,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pkg: [gamelaunch, gbe-fork-bin, xlln-bin, agelanserver-companion-bin]
+        pkg: [dxvk-bin, gamelaunch, gbe-fork-bin, xlln-bin, agelanserver-companion-bin]
     steps:
       - uses: actions/checkout@v4
       - name: Build ${{ matrix.pkg }}
-        run: OUT="$RUNNER_TEMP/out" tools/container-build "${{ matrix.pkg }}" all
+        # NODEPS as in tools/build-all: Arch builds don't install AUR-only or
+        # jm2 dependencies (gamelaunch depends on dxvk-bin).
+        run: NODEPS=1 OUT="$RUNNER_TEMP/out" tools/container-build "${{ matrix.pkg }}" all
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.pkg }}

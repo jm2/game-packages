@@ -16,7 +16,7 @@ A bash fragment of plain assignments, sourced by `gamelaunch`. A copy in
 | `WRITABLE` | `0` | `1`: run from a per-user overlay (real dirs + symlinks into `GAME_DIR`) so the game can create files next to its binaries. |
 | `WRITABLE_COPY=( globs )` | – | Files the game rewrites in place; copied (not linked) into the overlay on first use. |
 | `NATIVE_ENV=( "K=V" )` | – | Exported for native games. |
-| `DXVK` | `1` | Wine backend: link the distro DXVK into the prefix and override d3d8/9/10core/11/dxgi. Ignored under umu (Proton ships DXVK). |
+| `DXVK` | `1` | Wine backend: link DXVK into the prefix and load d3d8/9/10core/11/dxgi native first. Each architecture uses the first of `$DXVK_DIR`, dxvk-bin (`/usr/share/dxvk`) and Debian's `dxvk-wine64`/`dxvk-wine32`. Fedora's `wine-dxvk` can't be linked (builtin DLLs, 64-bit only); it counts where its alternatives select it. Without DXVK for the game's architecture, Direct3D runs on WineD3D and gamelaunch warns, naming the package to install. Ignored under umu (Proton ships DXVK). `0` for games that don't use Direct3D 8-11 (Vulkan or OpenGL). |
 | `UMU_ID` | `umu-default` | umu GAMEID (`umu-<steam appid>` picks up protonfixes). |
 | `WINE_ARCH` | `win64` | WINEARCH for new wine-backend prefixes. |
 | `WINE_DLL_OVERRIDES` | – | Extra `WINEDLLOVERRIDES` entries. |

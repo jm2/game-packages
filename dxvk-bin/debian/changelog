@@ -1,0 +1,6 @@
+dxvk-bin (3.2.0-1) unstable; urgency=medium
+
+  * Initial package of DXVK 3.2 (upstream's release build), backported from
+    the AUR's dxvk-bin.
+
+ -- John-Michael Mulesa <jmulesa@gmail.com>  Fri, 04 Dec 2026 15:54:00 -0500
