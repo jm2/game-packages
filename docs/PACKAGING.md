@@ -191,6 +191,15 @@ spec doesn't rebuild the Arch package, the PKGBUILD doesn't rebuild the Fedora
 one, neither (nor `debian/`) rebuilds the goo package, and `windows/` only
 rebuilds the goo package.
 
+Packages in `CROSSDOCK_ONLY` (in `tools/build-all`) are never built, even when
+named: their upstream release downloads are gone, so a rebuild would fail or
+roll crossdock back, and crossdock keeps the build it has. `kisakcod-bin` is
+one: jm2/kisakcod was deleted, and crossdock carries 0.1.1, built from local
+copies of the release, while its recipes still name 0.1.0's GitHub downloads.
+To rebuild such a package by hand, point its recipes at the release you have
+and put the files in `$PT_CACHE/<package>/`, which `tools/container-build`
+copies next to the recipe so nothing is downloaded.
+
 `--repack` rebuilds a Fedora package from its RPM in `--rpm-dest`
 (`tools/rpm-repack`) instead of downloading it again: the files are the old
 RPM's, checked file by file, and the header is the new spec's. It does so for
