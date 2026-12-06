@@ -1,7 +1,7 @@
 # GooGet (Windows) package; built by tools/goo-build.
 name = "openetqw-bin"
-version = "0.1.0"
-release = 2
+version = "0.1.1"
+release = 1
 arch = "x86_64"
 description = """
 openETQW, the open-source Enemy Territory: QUAKE Wars 1.5 engine with Vulkan
@@ -14,7 +14,7 @@ default).
 Install the game data too: etqw-data-steam."""
 license = "GPL-3.0-or-later AND LicenseRef-ETQW-SDK-EULA AND LicenseRef-ETQW-EULA AND LicenseRef-ETQW-Retail AND Zlib AND MIT AND BSD-3-Clause AND BSD-2-Clause AND Apache-2.0"
 url = "https://github.com/jm2/openETQW"
-release_notes = ["Initial GooGet package (upstream 0.1.0 Windows x64 build + ET:QW 1.5 patch paks)", "Windows on ARM: native arm64 build alongside x86_64 (googet prefers it there)"]
+release_notes = ["Initial GooGet package (upstream 0.1.0 Windows x64 build + ET:QW 1.5 patch paks)", "Windows on ARM: native arm64 build alongside x86_64 (googet prefers it there)", "openETQW 0.1.1: security fixes in the bundled zlib, and bug fixes"]
 
 # Same directory as etqw-data-steam, which installs base/pak000-pak004.pk4,
 # base/zpak*000.pk4, base/megatextures/ and base/video/; this package adds the
@@ -45,9 +45,9 @@ name = "openETQW dedicated server"
 program = "etqw/openETQW-ded_x64.exe"
 
 [[source]]
-name = "openetqw-0.1.0-windows-x64.zip"
-url = "https://github.com/jm2/openETQW/releases/download/v0.1.0/openetqw-0.1.0-windows-x64.zip"
-sha256 = "a8faf63a2c64e93b8842f55830f3098155522c96fa27bf5282319801923633c9"
+name = "openetqw-0.1.1-windows-x64.zip"
+url = "https://github.com/jm2/openETQW/releases/download/v0.1.1/openetqw-0.1.1-windows-x64.zip"
+sha256 = "70824100aec1dd6fee5aefdfb755921fe35c94d4f7390f84957b3280a5510d7d"
 
 # ET:QW 1.5 patch paks (pak005-pak008 required at startup, plus optional
 # zpak_english001-003) from id's Linux 1.5 client patch (MojoSetup: stub + zip),
@@ -61,8 +61,8 @@ sha256 = "827395c5ad7bff36a8456f7f210ab43b8cc2b0d18e9f366d15ff4f11eacfc4c5"
 container = "fedora"
 deps = ["bsdtar", "unzip"]
 script = '''
-unzip -q -o "$SRC/openetqw-0.1.0-windows-x64.zip" -d "$STAGE"
-mv "$STAGE/openetqw-0.1.0-windows-x64" "$STAGE/etqw"
+unzip -q -o "$SRC/openetqw-0.1.1-windows-x64.zip" -d "$STAGE"
+mv "$STAGE/openetqw-0.1.1-windows-x64" "$STAGE/etqw"
 mkdir -p "$WORK/etqw-1.5"
 bsdtar -xf "$SRC/ETQW-client-1.5-full.x86.run" -C "$WORK/etqw-1.5" \
     'data/base/pak00[5-8].pk4' 'data/base/zpak_english00[1-3].pk4' data/EULA.txt
