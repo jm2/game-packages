@@ -21,8 +21,9 @@ source=("install.sh"
         "unreal-tournament.desktop"
         "unreal-tournament.png"
         "README.md")
-source_x86_64=("${_patch}-amd64.tar.bz2")
-source_aarch64=("${_patch}-arm64.tar.bz2")
+# Renamed: every 469f release candidate uses the same file names.
+source_x86_64=("${pkgname}-${pkgver}-${_preview}-amd64.tar.bz2::${_patch}-amd64.tar.bz2")
+source_aarch64=("${pkgname}-${pkgver}-${_preview}-arm64.tar.bz2::${_patch}-arm64.tar.bz2")
 sha256sums=('8ddb607ce12866f5f78fd7b3ba9dce8b389a7cee45ecdd2229d8c804752c3ea7'
             'a7902c95625712dde5525b548e9a4924edc2341784dc4368fcfe6bca41c62589'
             'ff7d19dd28cd8b956311a945aee2835174929d8bcd1c1ab88732a2908faccfcd'
