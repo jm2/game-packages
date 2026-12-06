@@ -1,7 +1,8 @@
-unreal-tournament-data-archiveorg (436-4) unstable; urgency=medium
+unreal-tournament-data-archiveorg (436-6) unstable; urgency=medium
 
   * Generated package (tools/gen.py); builds for Arch, Fedora and Debian
   * Decompress the CD's .unr.uz maps at build time with OldUnreal's ucc-bin (the game cannot load them from /opt)
   * Drop the files unreal-tournament-bin ships in any letter case, the old Windows ini and localisation files
+  * Add ChaosUT and Rocket Arena (21 maps) from the GOTY's CD 2
 
  -- John-Michael Mulesa <jmulesa@gmail.com>  Mon, 02 Nov 2026 20:00:00 -0500

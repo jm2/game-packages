@@ -9,7 +9,7 @@ Rules-Requires-Root: no
 
 Package: unreal-tournament-bin
 Architecture: amd64 arm64
-Depends: unreal-tournament-data, libsdl2-2.0-0, libopenal1, libasound2t64 | libasound2, libgl1, libstdc++6, libgcc-s1, libfreetype6, libc6, ${misc:Depends}
+Depends: unreal-tournament-data, libsdl3-0, libopenal1, libgl1, libstdc++6, libgcc-s1, libc6, ${misc:Depends}
 Provides: unreal-tournament
 Conflicts: unreal-tournament-goty-steam (<< 469f)
 Replaces: unreal-tournament-goty-steam (<< 469f)

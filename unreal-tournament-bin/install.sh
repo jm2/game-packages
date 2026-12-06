@@ -32,6 +32,10 @@ if [ -d "$src/$sys" ]; then
 fi
 [ -f "$root/System/ut-bin" ] || { echo "install.sh: System/ut-bin not found in $src (wrong patch tarball for $arch?)" >&2; exit 1; }
 
+# SDL3 and OpenAL come from the distribution, as in ut2004-bin (the binaries use
+# RUNPATH=$ORIGIN, so a bundled copy would win). The bundled SDL3_ttf stays.
+rm -f "$root"/System/libSDL3.so* "$root"/System/libSDL3-3.0.so* "$root"/System/libopenal.so*
+
 find "$root" -name '.git*' -prune -exec rm -rf {} +
 find "$root" -type d -exec chmod 755 {} +
 find "$root" -type f -exec chmod 644 {} +

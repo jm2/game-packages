@@ -26,6 +26,25 @@ pt_icon() {
 }
 
 pt_post_prepare() {
+    # ChaosUT and Rocket Arena from CD 2, as its installer lays them out (the
+    # ChaosUTGroup and RAUTGroup in its System/Manifest.ini; CD 2 spells Maps
+    # "maps"). The .int files, which list the mods' game types, mutators and menus,
+    # go with 469's own: 469 reads System first, so from there Rocket Arena would
+    # always be the first game type, the one a new profile has selected.
+    c=$PT_WORK/cd2
+    rm -rf "$c"; mkdir -p "$c"
+    bsdtar -xf "$(pt_need_source UT_GOTY_CD2.iso)" -C "$c" \
+        maps Sounds Help/chaosut System Textures/chaostex.utx Textures/chaostex2.utx \
+        Textures/JezzTex.utx Textures/Jezztex2.utx Textures/SnowDog.utx
+    cp -a "$c"/maps/*.unr.uz Maps/
+    cp -a "$c"/Sounds/chaossounds*.uax Sounds/
+    cp -a "$c"/Textures/*.utx Textures/
+    cp -a "$c"/System/ChaosUT*.u "$c"/System/RocketArena*.u "$c"/System/UTChaosMap.u System/
+    cp -a "$c"/Help/chaosut Help/
+    install -Dm644 -t SystemLocalized/int "$c"/System/ChaosUT.int \
+        "$c"/System/ChaosUTMiscMuts.int "$c"/System/RocketArena.int
+    rm -rf "$c"
+
     # Decompress Maps/*.unr.uz with ucc-bin from the 469e patch, in a scratch
     # game tree (System = patch System/ + System64/ or SystemARM64/).
     case $(uname -m) in

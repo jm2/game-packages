@@ -13,15 +13,16 @@
 
 Name:           unreal-tournament-data-archiveorg
 Version:        436
-Release:        5%{?dist}
-Summary:        Unreal Tournament 99 (GOTY) data from the archive.org CD image
+Release:        6%{?dist}
+Summary:        Unreal Tournament 99 (GOTY) data from the archive.org CD images
 License:        LicenseRef-Proprietary
 URL:            https://archive.org/details/ut-goty
 Source0:       build.sh
 Source1:       README.md
 Source2:       https://archive.org/download/ut-goty/UT_GOTY_CD1.iso#/UT_GOTY_CD1.iso
-Source3:       https://github.com/OldUnreal/UnrealTournamentPatches/releases/download/v469e/OldUnreal-UTPatch469e-Linux-amd64.tar.bz2#/OldUnreal-UTPatch469e-Linux-amd64.tar.bz2
-Source4:       https://github.com/OldUnreal/UnrealTournamentPatches/releases/download/v469e/OldUnreal-UTPatch469e-Linux-arm64.tar.bz2#/OldUnreal-UTPatch469e-Linux-arm64.tar.bz2
+Source3:       https://archive.org/download/ut-goty/UT_GOTY_CD2.iso#/UT_GOTY_CD2.iso
+Source4:       https://github.com/OldUnreal/UnrealTournamentPatches/releases/download/v469e/OldUnreal-UTPatch469e-Linux-amd64.tar.bz2#/OldUnreal-UTPatch469e-Linux-amd64.tar.bz2
+Source5:       https://github.com/OldUnreal/UnrealTournamentPatches/releases/download/v469e/OldUnreal-UTPatch469e-Linux-arm64.tar.bz2#/OldUnreal-UTPatch469e-Linux-arm64.tar.bz2
 
 BuildArch:      noarch
 BuildRequires:  desktop-file-utils
@@ -31,9 +32,10 @@ Provides:       unreal-tournament-data
 Conflicts:      unreal-tournament-data
 
 %description
-Game data for Unreal Tournament: Game of the Year Edition, unpacked from the
-GOTY CD 1 image on archive.org and installed to /opt/unreal-tournament. Play
-it with the native OldUnreal binaries from unreal-tournament-bin.
+Game data for Unreal Tournament: Game of the Year Edition, unpacked from both
+GOTY CD images on archive.org and installed to /opt/unreal-tournament: the
+game, and the ChaosUT and Rocket Arena mods from CD 2. Play it with the
+native OldUnreal binaries from unreal-tournament-bin.
 
 %prep
 %setup -q -c -T
@@ -47,8 +49,8 @@ PT_SRCDIR=%{_sourcedir} PT_WORK=$PWD/work bash %{SOURCE0} install %{buildroot}
 %files -f work/files.list
 
 %changelog
-* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 436-5
-- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
+* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 436-6
 - Generated package (tools/gen.py); builds for Arch, Fedora and Debian
 - Decompress the CD's .unr.uz maps at build time with OldUnreal's ucc-bin (the game cannot load them from /opt)
 - Drop the files unreal-tournament-bin ships in any letter case, the old Windows ini and localisation files
+- Add ChaosUT and Rocket Arena (21 maps) from the GOTY's CD 2
