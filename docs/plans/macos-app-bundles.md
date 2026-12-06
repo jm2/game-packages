@@ -619,8 +619,12 @@ games-repo stand alone and touch nothing from core or full.
     root-owned. Its `fingerprint=` line pins the key's fingerprint,
     `38C92DEA894BB3E48C50D6F0B48EFCBE62AAFAB2` (enthoo's signing key, checked
     2026-11-29 against its live `SHA256SUMS.asc`).
-    `CatalogURL`, `ManifestURL` and `IconURL` are
-    `file:///usr/local/crossdock/munki/{catalogs,manifests,icons}/`.
+    `CatalogURL`, `ManifestURL`, `IconURL` and `ClientResourceURL` are
+    `file:///usr/local/crossdock/munki/{catalogs,manifests,icons,client_resources}/`.
+    Nothing is at the last one, which keeps Munki from taking Managed
+    Software Center customizations from the server unchecked. When this is
+    first set up, delete `/Library/Managed Installs/InstallInfo.plist`:
+    updates pending from before carry scripts from unchecked catalogs.
   - These steps need root. The controller runs as the user and already
     calls sudo in its other steps.
 - **games:** games-repo, then:
