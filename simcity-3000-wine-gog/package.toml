@@ -1,0 +1,41 @@
+name = "simcity-3000-wine-gog"
+family = "wine-gog"
+id = "simcity3000"
+version = "2.0.949a"
+release = 1
+summary = "SimCity 3000 Unlimited using Wine with data via GOG"
+url = "https://www.gog.com/game/simcity_3000"
+conflicts = ["simcity-3000-gog"]
+changelog = ["Initial package (GOG's Windows installer 2.0.949(A) ddrawfix, build 77026)"]
+notes = """
+Runs GOG's patched Windows `Apps/SC3U.exe` (2.0.949) with its DDrawCompat
+`ddraw.dll`, from the same GOG installer as simcity-3000-gog (Loki's Linux
+port). Cities are saved in `Cities/` next to the game, which gamelaunch keeps
+in a per-user overlay (`~/.local/share/gamelaunch/simcity3000/game/`)."""
+
+[[source.files]]
+name = "setup_simcity_3000_unlimited_2.0.949(a)_ddrawfix_(77026).exe"
+url = "gogdownloader://simcity_3000/en1installer0"
+sha256 = "3114106862113c1a0a9fb642e9c0c44507ec509b383b596546be4f2e99e127d0"
+extract = "inno"
+
+[icon]
+ico = "goggame-*.ico"
+
+[hooks]
+post_prepare = """
+# The game is at the installer root; app/ holds GOG's icon and empty cache dirs.
+if [ -d app ]; then cp -a app/. .; rm -rf app; fi
+# GOG installer support files and the language switcher (it only writes HKLM).
+rm -rf __redist commonappdata tmp language_setup.*
+"""
+
+[launcher]
+exe = "Apps/SC3U.exe"
+writable = true
+legacy_dirs = []
+
+[desktop]
+name = "SimCity 3000 Unlimited"
+comment = "SimCity 3000 Unlimited (Wine)"
+categories = "Game;Simulation;"

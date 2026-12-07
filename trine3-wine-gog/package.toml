@@ -1,0 +1,63 @@
+name = "trine3-wine-gog"
+family = "wine-gog"
+id = "trine3"
+version = "1.11.3102"
+release = 2
+summary = "Trine 3: The Artifacts of Power using Wine with data via GOG"
+url = "https://www.gog.com/game/trine_3_the_artifacts_of_power"
+conflicts = ["trine3-gog"]
+changelog = ["LAN co-op without the internet: the game's LAN-only network switch is on"]
+notes = """
+LAN co-op: the game hosts through Frozenbyte's master server by default, which
+fails without the internet ("Hosting online game failed"). The package
+switches it to LAN only (a loose data/misc/default_module_properties.txt, the
+game's own plus `setOption(networkModule, "UseLANOnly", true)`; the game
+ignores the command-line switch), so internet play is off. Host with "Host an
+Online Game"; the others find it under "Join an Online Game". Ports: TCP 27300
+and UDP 27301 on the host, UDP 27299 (multicast discovery to 225.0.0.37,
+answered from port 27299) on every PC. Verified between two PCs running this
+build, up to both loading the first level."""
+
+[[source.files]]
+name = "setup_trine_3_-_artifacts_of_power_1.11(build_3102)_(16714).exe"
+url = "gogdownloader://trine_3_the_artifacts_of_power/en1installer0"
+sha256 = "959d88598106a4770c685fa79b9d2d4fdc9b196ccd2239f1a774e88d35a36844"
+extract = "inno"
+subdir = "app"
+
+[[source.files]]
+name = "setup_trine_3_-_artifacts_of_power_1.11(build_3102)_(16714)-1.bin"
+url = "gogdownloader://trine_3_the_artifacts_of_power/en1installer1"
+sha256 = "63fc63b668a0c6bc141661ae52ebcae53ae54eb9647213f93b9b9124c65cddfd"
+
+[icon]
+ico = "goggame-*.ico"
+
+[hooks]
+post_prepare = """
+# GOG installer support files (script interpreter, Galaxy web cache).
+rm -rf __support webcache.zip
+"""
+post_install = '''
+# LAN-only networking (see notes): a loose copy of the game's own
+# config1.fbq:data/misc/default_module_properties.txt, which overrides the
+# archive's, with the switch added.
+mkdir -p data/misc
+printf '\r\n-- default game specific module properties should be set here.\r\n\r\nsetOption(gameModule, "CameraSystemEnabled", true)\r\nsetOption(networkModule, "UseLANOnly", true)\r\n' > data/misc/default_module_properties.txt
+'''
+
+[launcher]
+# The 64-bit game. Frozenbyte's settings launcher (32-bit) stays available
+# as -c.
+exe = "trine3_64bit.exe"
+legacy_dirs = []
+variants = [
+  { flag = "g", exe = "trine3_64bit.exe", description = "64-bit game" },
+  { flag = "c", exe = "trine3_launcher.exe", description = "32-bit settings launcher, then the game" },
+]
+default_variant = "g"
+
+[desktop]
+name = "Trine 3: The Artifacts of Power"
+comment = "Trine 3: The Artifacts of Power (Wine)"
+categories = "Game;ActionGame;"

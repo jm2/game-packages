@@ -2,12 +2,25 @@ name = "torchlight2-gog"
 family = "native-gog"
 id = "torchlight2"
 version = "1.25.9.7"
-release = 3
+release = 7
 summary = "Torchlight II (native Linux) with data via GOG"
 url = "https://www.gog.com/game/torchlight_ii"
 provides = ["torchlight2"]
+conflicts = ["torchlight2-wine-gog"]
 remove_files = ["torchlight2.sh"]
-changelog = ["Switch to gamelaunch"]
+changelog = ["LAN games use UDP port 4560 (UDPORT in local_settings.txt), so a firewall can allow them"]
+notes = """
+LAN play: games are found by UDP broadcast on port 4549 (from 4549 to 4549),
+and game traffic uses UDP port 4560, so a firewall needs UDP 4549 and 4560
+open. The game's own default is a random port (`UDPORT :0` in
+`local_settings.txt`, under `~/.local/share/Runic Games/Torchlight 2/`);
+`torchlight2` sets `UDPORT :4560` there before each start unless you chose
+another port yourself. Offline LAN play between two Linux-native instances was
+verified on 2026-12-04.
+
+This is Torchlight II 1.25.9.7; GOG's Windows build (torchlight2-wine-gog and
+the Windows package) is 1.25.9.5. They play LAN games together all the same:
+verified offline in both directions (either one hosting) on 2026-12-04."""
 
 [[source.files]]
 name = "gog_torchlight_2_2.0.0.2.sh"
@@ -21,16 +34,15 @@ png = "support/icon.png"
 
 [launcher]
 exe = "start.sh"
+settings_defaults = [
+  { file = "@data/Runic Games/Torchlight 2/local_settings.txt", match = '^UDPORT *: *[1-9]', line = "UDPORT :4560", encoding = "utf-16le" },
+]
 
 [desktop]
 name = "Torchlight II"
 categories = "Game;RolePlaying;"
 
 [deps]
-arch = ["libgl", "libx11", "libxext"]
-fedora = ["mesa-libGL", "libX11", "libXext"]
-debian = ["libgl1", "libx11-6", "libxext6"]
-
-[rpm]
-release_offset = 1
-changelog = ["Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it"]
+arch = ["libgl", "libx11", "libxext", "glu"]
+fedora = ["mesa-libGL", "libX11", "libXext", "mesa-libGLU"]
+debian = ["libgl1", "libx11-6", "libxext6", "libglu1-mesa"]

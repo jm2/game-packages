@@ -1,0 +1,71 @@
+name = "trine-wine-gog"
+family = "wine-gog"
+id = "trine"
+version = "2.12a"
+release = 2
+summary = "Trine Enchanted Edition using Wine with data via GOG"
+url = "https://www.gog.com/game/trine_enchanted_edition"
+conflicts = ["trine-gog"]
+changelog = ["LAN co-op without the internet: the game's LAN-only network switch is on"]
+notes = """
+GOG's Windows build also contains the original 2009 Trine (`trine.exe` and its
+data in /opt/trine; Frozenbyte's launcher, `trine -c`, has a "Game type"
+setting). It is untested here: GOG's installer sets it up with NVIDIA's PhysX
+9.12 system software and the Windows Media Format runtime, which this package
+does not install.
+
+LAN co-op: the Enchanted Edition hosts through Frozenbyte's master server by
+default, which fails without the internet ("Hosting online game failed"). The
+package switches it to LAN only (a loose data/misc/default_module_properties.txt,
+the game's own plus `setOption(networkModule, "UseLANOnly", true)`; the game
+ignores the command-line switch), so internet play is off. Host from the
+multiplayer menu; the others find the game in their list. Ports: TCP 27300 and
+UDP 27301 on the host, UDP 27299 (multicast discovery to 225.0.0.37, answered
+from port 27299) on every PC. Verified between two PCs running this build."""
+
+[[source.files]]
+name = "setup_trine_enhanced_edition_2.12(a)_(50506).exe"
+url = "gogdownloader://trine_enchanted_edition/en1installer0"
+sha256 = "7afe36390c8c3515e5c1c0f0da34ec07742d612aa5504c0ceb5dd1e1e227c7ce"
+extract = "inno"
+
+[[source.files]]
+name = "setup_trine_enhanced_edition_2.12(a)_(50506)-1.bin"
+url = "gogdownloader://trine_enchanted_edition/en1installer1"
+sha256 = "15bee1fa82eeb5339947ee0f88a4b114af5bae940b9723708f7adeb4996804c3"
+
+[icon]
+ico = "goggame-*.ico"
+
+[hooks]
+post_prepare = """
+# The game is at the installer root. app/ holds GOG's icon and two of the
+# Enchanted Edition's fonts (_enchanted_edition_/data/gui/font); merge it.
+# __support/ holds the original Trine's PhysX/WMF installers and settings
+# templates.
+if [ -d app ]; then cp -a app/. .; rm -rf app; fi
+rm -rf __redist __support commonappdata tmp webcache.zip
+"""
+post_install = '''
+# LAN-only networking (see notes): a loose copy of the game's own
+# misc1.fbq:data/misc/default_module_properties.txt, which overrides the
+# archive's, with the switch added.
+mkdir -p _enchanted_edition_/data/misc
+printf '\r\n-- default game specific module properties should be set here.\r\n\r\nsetOption(gameModule, "CameraSystemEnabled", true)\r\nsetOption(networkModule, "UseLANOnly", true)\r\n' > _enchanted_edition_/data/misc/default_module_properties.txt
+'''
+
+[launcher]
+# The Enchanted Edition. Every executable in this build is 32-bit (no 64-bit
+# one ships). Frozenbyte's settings launcher stays available as -c.
+exe = "_enchanted_edition_/trine1_32bit.exe"
+legacy_dirs = []
+variants = [
+  { flag = "g", exe = "_enchanted_edition_/trine1_32bit.exe", description = "32-bit game" },
+  { flag = "c", exe = "_enchanted_edition_/trine1_launcher.exe", description = "32-bit settings launcher, then the game" },
+]
+default_variant = "g"
+
+[desktop]
+name = "Trine Enchanted Edition"
+comment = "Trine Enchanted Edition (Wine)"
+categories = "Game;ActionGame;"

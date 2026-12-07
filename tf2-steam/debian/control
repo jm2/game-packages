@@ -1,0 +1,43 @@
+Source: tf2-steam
+Section: contrib/games
+Priority: optional
+Maintainer: John-Michael Mulesa <jmulesa@gmail.com>
+Build-Depends: debhelper-compat (= 13), curl, ca-certificates, gbe-fork-bin, python3
+Standards-Version: 4.7.0
+Homepage: https://store.steampowered.com/app/440/Team_Fortress_2/
+Rules-Requires-Root: no
+
+Package: tf2-steam
+Architecture: all
+Depends: gamelaunch, gbe-fork-bin, hicolor-icon-theme, libc6 | libc6:arm64, libbrotli1 | libc6:arm64, libbz2-1.0 | libc6:arm64, libexpat1 | libc6:arm64, libglib2.0-0t64 | libc6:arm64, libcurl4-gnutls | libcurl3t64-gnutls | libc6:arm64, libdrm2 | libc6:arm64, libgl1 | libc6:arm64, libpng16-16t64 | libc6:arm64, libva2 | libc6:arm64, libvdpau1 | libc6:arm64, libx11-6 | libc6:arm64, libopenal1 | libc6:arm64, libsdl2-2.0-0 | libc6:arm64, libvulkan1 | libc6:arm64, zlib1g | libc6:arm64, libc6:amd64 | fex-emu | box64, tf2-steam-data1 (= ${binary:Version}), tf2-steam-data2 (= ${binary:Version}), tf2-steam-data3 (= ${binary:Version}), tf2-steam-data4 (= ${binary:Version}), ${misc:Depends}
+Conflicts: tf2-wine-steam
+Description: Team Fortress 2 (native Linux) with data via Steam
+ Team Fortress 2 (native Linux) with data via Steam
+
+Package: tf2-steam-data1
+Architecture: all
+Depends: ${misc:Depends}
+Description: Team Fortress 2 (native Linux) with data via Steam (data part 1)
+ Part 1 of the game data for tf2-steam, split so no package exceeds
+ the .deb size limit. Install the main package instead.
+
+Package: tf2-steam-data2
+Architecture: all
+Depends: ${misc:Depends}
+Description: Team Fortress 2 (native Linux) with data via Steam (data part 2)
+ Part 2 of the game data for tf2-steam, split so no package exceeds
+ the .deb size limit. Install the main package instead.
+
+Package: tf2-steam-data3
+Architecture: all
+Depends: ${misc:Depends}
+Description: Team Fortress 2 (native Linux) with data via Steam (data part 3)
+ Part 3 of the game data for tf2-steam, split so no package exceeds
+ the .deb size limit. Install the main package instead.
+
+Package: tf2-steam-data4
+Architecture: all
+Depends: ${misc:Depends}
+Description: Team Fortress 2 (native Linux) with data via Steam (data part 4)
+ Part 4 of the game data for tf2-steam, split so no package exceeds
+ the .deb size limit. Install the main package instead.

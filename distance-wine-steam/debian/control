@@ -1,0 +1,15 @@
+Source: distance-wine-steam
+Section: contrib/games
+Priority: optional
+Maintainer: John-Michael Mulesa <jmulesa@gmail.com>
+Build-Depends: debhelper-compat (= 13), curl, ca-certificates, icoutils, gbe-fork-bin, python3
+Standards-Version: 4.7.0
+Homepage: https://store.steampowered.com/app/233610/Distance/
+Rules-Requires-Root: no
+
+Package: distance-wine-steam
+Architecture: all
+Depends: gamelaunch, gbe-fork-bin (>= 2026.09.27-2), hicolor-icon-theme, umu-launcher | wine | libc6:arm64, libc6:amd64 | umu-launcher, libc6:amd64 | fex-emu | box64, ${misc:Depends}
+Conflicts: distance-steam, distance-hib
+Description: Distance using Wine with data via Steam
+ Distance using Wine with data via Steam

@@ -1,0 +1,29 @@
+# Maintainer: John-Michael Mulesa <jmulesa at gmail dot com>
+# Backported from the AUR package by Adrià Cereto i Massagué and Jonas Van der Aa.
+
+pkgname=dxvk-bin
+_tag=v3.2
+pkgver=3.2.0
+pkgrel=1
+pkgdesc="Vulkan-based Direct3D 8/9/10/11 for Wine (upstream's prebuilt Windows DLLs)"
+arch=('any')
+url="https://github.com/doitsujin/dxvk"
+license=('Zlib')
+depends=('bash' 'vulkan-icd-loader')
+optdepends=('lib32-vulkan-icd-loader: 32-bit programs under a Wine build without WoW64 (Arch wine has it)')
+provides=("dxvk=${pkgver}" 'd9vk')
+conflicts=('dxvk' 'd9vk')
+options=('!strip' '!debug')
+source=("dxvk-${_tag#v}.tar.gz::${url}/releases/download/${_tag}/dxvk-${_tag#v}.tar.gz"
+        "LICENSE-${pkgver}::https://raw.githubusercontent.com/doitsujin/dxvk/${_tag}/LICENSE"
+        "setup_dxvk.sh"
+        "install.sh")
+sha256sums=('17449ed21602377971289eb2984750699825ac1bac3bbfa2426b2bba0f355692'
+            'a5cb1a6ded7d2d7e92d550ba28edd21be2d1d4044662b399887351023e30ce64'
+            '2ca9ece1b6c36446e9f6955d3d03ab72b173c8f85539a2848febc51b38be705e'
+            '70e0cb20ee644f5f42fd698fd7d414ca9c5a5cb730215719e477f63d1cb9bd83')
+
+package() {
+    sh install.sh "${srcdir}/dxvk-${_tag#v}" setup_dxvk.sh "${pkgdir}"
+    install -Dm644 "LICENSE-${pkgver}" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}

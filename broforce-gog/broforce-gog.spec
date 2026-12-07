@@ -16,7 +16,7 @@
 
 Name:           broforce-gog
 Version:        3148
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Broforce (native Linux) with data via GOG
 License:        LicenseRef-Proprietary
 URL:            https://www.gog.com/game/broforce
@@ -42,6 +42,7 @@ Recommends:     (fex-emu-thunks if glibc(aarch-64))
 Recommends:     (muvm if glibc(aarch-64))
 Provides:       broforce
 Conflicts:      broforce-steam
+Conflicts:      broforce-wine-gog
 
 %description
 Broforce (native Linux) with data via GOG
@@ -61,8 +62,8 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/broforce.desktop
 %files -f work/files.list
 
 %changelog
-* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 3148-3
-- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
+* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 3148-4
 - Switch to gamelaunch; saves go to a per-user overlay instead of a world-writable /opt/broforce
 - Update to GOG's Forever HF Linux installer (build 71321, game 1.0.3148)
 - Declare glib2, which the Unity player links
+- Conflict with broforce-wine-gog (same /opt/broforce and broforce command)

@@ -1,7 +1,8 @@
-simcity-3000-gog (2.0-4) unstable; urgency=medium
+simcity-3000-gog (2.0-6) unstable; urgency=medium
 
   * Generated package; launcher via gamelaunch
   * Pin the liflg 2.0a patch archive to a commit instead of a branch
   * Update to GOG's 2.0.949(A) ddrawfix installer (build 77026)
+  * Conflict with simcity-3000-wine-gog (same /opt/simcity3000 and simcity3000 command)
 
  -- John-Michael Mulesa <jmulesa@gmail.com>  Mon, 02 Nov 2026 20:00:00 -0500

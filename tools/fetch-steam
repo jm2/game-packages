@@ -9,6 +9,13 @@ makepkg/rpmbuild/dpkg-buildpackage run is non-interactive and offline.
 steamcmd asks for the password and Steam Guard code; STEAM_USER or --user
 gives the account name. Only one fetch runs at a time, as the account allows
 just one Steam session: a second one waits for the first.
+
+Besides the app and any `depots` listed in [source.steam], Windows (wine-*)
+games get every DLC depot the account owns (English or language-neutral, for
+the download's platform), including optional DLC that app_update never
+installs; `dlc = false` turns that off, `dlc = true` turns it on for other
+families. A second steamcmd run fetches those depots after the first one has
+printed the app's depot list and the account's licenses.
 """
 import fcntl, os, re, shutil, subprocess, sys, tomllib
 from pathlib import Path
@@ -77,6 +84,81 @@ def collect_depot(app, depot, dest: Path, log: str, home: Path | None = None) ->
     return files > 0
 
 
+VDF_TOKEN = re.compile(r'"((?:[^"\\]|\\.)*)"|([{}])')
+
+
+def vdf_block(text: str, key: str) -> dict:
+    """Parse the KeyValues block that follows the token "key" in text (the
+    first such token followed by '{'). {} if there is none."""
+    toks = [(m.group(1), m.group(2)) for m in VDF_TOKEN.finditer(text)]
+    for i in range(len(toks) - 1):
+        if toks[i][0] == key and toks[i + 1][1] == "{":
+            break
+    else:
+        return {}
+    pos = i + 2
+
+    def block():
+        nonlocal pos
+        d = {}
+        while pos < len(toks):
+            k, brace = toks[pos]
+            pos += 1
+            if brace == "}":
+                return d
+            if k is None:
+                continue
+            if pos < len(toks) and toks[pos][1] == "{":
+                pos += 1
+                d[k] = block()
+            elif pos < len(toks):
+                d[k] = toks[pos][0]
+                pos += 1
+        return d
+    return block()
+
+
+def owned_licenses(log: str) -> tuple[set[int], set[int]]:
+    """Apps and depots the account holds licenses for, from licenses_print
+    (lines like ' - Apps    : 813780, 1039811,  (2 in total)'). Empty sets
+    if the output had no such lines."""
+    apps, depots = set(), set()
+    for m in re.finditer(r"^\s*-\s*(Apps|Depots)\s*:\s*([^\n(]*)", log, re.M):
+        ids = {int(x) for x in re.findall(r"\d+", m.group(2))}
+        (apps if m.group(1) == "Apps" else depots).update(ids)
+    return apps, depots
+
+
+def dlc_depots(info: dict, platform: str, skip: set[int]) -> list[tuple[int, int]]:
+    """(depot, dlc app) for every DLC depot of the app that a Steam client on
+    this platform with English selected would install, except those in skip."""
+    out = []
+    for k, d in (info.get("depots") or {}).items():
+        if not k.isdigit() or not isinstance(d, dict) or int(k) in skip:
+            continue
+        dlc, cfg = d.get("dlcappid"), d.get("config") or {}
+        if not (dlc and str(dlc).isdigit()) or not (d.get("manifests") or {}).get("public"):
+            continue
+        oslist = [o for o in cfg.get("oslist", "").split(",") if o]
+        if oslist and platform not in oslist:
+            continue
+        if cfg.get("language", "") not in ("", "english") or cfg.get("lowviolence") == "1":
+            continue
+        out.append((int(k), int(dlc)))
+    return sorted(out)
+
+
+def run_steamcmd(cmd: list[str]) -> tuple[int, str]:
+    """Run steamcmd, showing its output live, and return (exit code, output)."""
+    print("fetch-steam:", " ".join(cmd[:-1]), flush=True)
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
+    log = []
+    for line in proc.stdout:
+        sys.stdout.write(line); sys.stdout.flush()
+        log.append(line)
+    return proc.wait(), "".join(log)
+
+
 def main() -> int:
     args = sys.argv[1:]
     if not args or args[0] in ("-h", "--help"):
@@ -102,13 +184,18 @@ def main() -> int:
     platform = steam.get("platform", "windows" if wine else "linux")
     dest = cache / pkg / f"steam-{appid}"
     dest.mkdir(parents=True, exist_ok=True)
-    cmd = ["steamcmd", "+@sSteamCmdForcePlatformType", platform, "+@ShutdownOnFailedCommand", "1",
-           "+force_install_dir", str(dest), "+login", user, f"+app_update {appid} validate"]
+    # Owned DLC is included by default for Windows (Wine) games; `dlc` in
+    # [source.steam] overrides that either way.
+    want_dlc = steam.get("dlc", t["family"].startswith("wine"))
+    base = ["steamcmd", "+@sSteamCmdForcePlatformType", platform]
+    login = ["+force_install_dir", str(dest), "+login", user]
+    cmd = base + ["+@ShutdownOnFailedCommand", "1"] + login + [f"+app_update {appid} validate"]
     depots = steam.get("depots", [])
     for app, depot in depots:
         cmd.append(f"+download_depot {app} {depot}")
+    if want_dlc:
+        cmd += [f"+app_info_print {appid}", "+licenses_print"]
     cmd.append("+quit")
-    print("fetch-steam:", " ".join(cmd[:-1]), flush=True)
     # Under the home directory, not the cache: the limit is per account, and
     # fetches can use different caches.
     lock = (Path.home() / ".fetch-steam.lock").open("w")
@@ -116,18 +203,57 @@ def main() -> int:
     for app, depot in depots:
         clear_depot_state(app, depot, dest, Path.home())
     # Keep steamcmd's output (still shown live): it names where each depot went.
-    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
-    log = []
-    for line in proc.stdout:
-        sys.stdout.write(line); sys.stdout.flush()
-        log.append(line)
-    if proc.wait():
-        sys.exit(f"fetch-steam: steamcmd exited with {proc.returncode}")
+    rc, log = run_steamcmd(cmd)
+    if rc:
+        sys.exit(f"fetch-steam: steamcmd exited with {rc}")
     for app, depot in depots:
-        if not collect_depot(app, depot, dest, "".join(log)):
+        if not collect_depot(app, depot, dest, log):
             sys.exit(f"fetch-steam: depot {depot} of app {app} has no files after the download")
+    if want_dlc:
+        fetch_dlc(appid, platform, dest, base, login, log, {d for _, d in depots})
     print(f"fetch-steam: {pkg} cached in {dest}")
     return 0
+
+
+def fetch_dlc(appid: int, platform: str, dest: Path, base: list[str], login: list[str],
+              log: str, explicit: set[int]) -> None:
+    """Download every DLC depot of the app that the account owns and
+    app_update left out: optional DLC (Steam's "install this DLC" checkbox,
+    such as AoE2 DE's Enhanced Graphics Pack) never comes with app_update."""
+    info = vdf_block(log[max(log.find(f"AppID : {appid},"), 0):], str(appid))
+    if not info.get("depots"):
+        sys.exit(f"fetch-steam: app_info_print gave no depot list for app {appid}")
+    acf = dest / "steamapps" / f"appmanifest_{appid}.acf"
+    installed = set()
+    if acf.is_file():
+        installed = {int(k) for k in vdf_block(acf.read_text(errors="replace"), "InstalledDepots") if k.isdigit()}
+    todo = dlc_depots(info, platform, installed | explicit)
+    owned_apps, owned_depots = owned_licenses(log)
+    known = bool(owned_apps or owned_depots)
+    if known:
+        skipped = [d for d, dlc in todo if d not in owned_depots and dlc not in owned_apps]
+        if skipped:
+            print(f"fetch-steam: DLC depots not owned, left out: {' '.join(map(str, skipped))}", flush=True)
+        todo = [(d, dlc) for d, dlc in todo if d not in skipped]
+    if not todo:
+        print(f"fetch-steam: no further DLC to download (installed depots: {' '.join(map(str, sorted(installed))) or 'none'})")
+        return
+    for depot, _ in todo:
+        clear_depot_state(appid, depot, dest, Path.home())
+    # Without license information an unowned depot is only found out by
+    # trying, so a failed download must not stop the others.
+    cmd = base + ["+@ShutdownOnFailedCommand", "0"] + login
+    cmd += [f"+download_depot {appid} {d}" for d, _ in todo] + ["+quit"]
+    _, log2 = run_steamcmd(cmd)
+    got, missing = [], []
+    for depot, dlc in todo:
+        (got if collect_depot(appid, depot, dest, log2) else missing).append(depot)
+    if got:
+        print(f"fetch-steam: DLC depots added: {' '.join(map(str, got))}", flush=True)
+    if missing and known:
+        sys.exit(f"fetch-steam: owned DLC depots have no files after the download: {' '.join(map(str, missing))}")
+    if missing:
+        print(f"fetch-steam: DLC depots not downloaded (not owned?): {' '.join(map(str, missing))}", flush=True)
 
 if __name__ == "__main__":
     sys.exit(main())

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=SimCity 3000 Unlimited
+Comment=SimCity 3000 Unlimited (Wine)
+Exec=simcity3000
+Icon=simcity3000
+Terminal=false
+Categories=Game;Simulation;

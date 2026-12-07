@@ -3,7 +3,7 @@
 
 pkgname=minimetro-gog
 pkgver=57
-pkgrel=1
+pkgrel=3
 pkgdesc='Mini Metro (native Linux) with data via GOG'
 arch=('x86_64')
 url='https://www.gog.com/game/mini_metro'
@@ -11,7 +11,7 @@ license=('LicenseRef-Proprietary')
 depends=('gamelaunch' 'hicolor-icon-theme' 'libgl' 'libx11' 'libxext' 'glu')
 makedepends=('unzip')
 provides=('minimetro')
-conflicts=('minimetro' 'minimetro-hib' 'minimetro-steam')
+conflicts=('minimetro' 'minimetro-hib' 'minimetro-steam' 'minimetro-wine-gog')
 options=('!strip' '!debug' 'emptydirs')
 source=("build.sh"
         "minimetro.conf"

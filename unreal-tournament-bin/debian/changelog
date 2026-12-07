@@ -1,3 +1,10 @@
+unreal-tournament-bin (469f~rc7-2) unstable; urgency=medium
+
+  * Use the distribution's SDL3 and OpenAL: 469f moved from SDL2 to a bundled
+    SDL3, and its bundled OpenAL needs libatomic, which nothing required.
+
+ -- John-Michael Mulesa <jmulesa@gmail.com>  Sun, 06 Dec 2026 15:48:13 -0500
+
 unreal-tournament-bin (469f~rc7-1) unstable; urgency=medium
 
   * Update to OldUnreal 469f-rc7.

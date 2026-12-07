@@ -23,6 +23,10 @@ that need your own files (local or Humble sources) are skipped until those
 files are in $PT_CACHE/<package>/. After a build, downloads are deleted, but
 your own files are kept.
 
+Crossdock-only packages (CROSSDOCK_ONLY below) are never built: their upstream
+downloads are gone, so crossdock keeps the build it has. They are listed as
+skipped, named or not.
+
 Windows (goo) packages come from <package>/windows/goo.toml (tools/goo-build)
 and reuse the package's download. Their builds install gbe-fork-bin and
 xlln-bin from $OUT/<name>/fedora/, so build Fedora at least once first.
@@ -45,9 +49,11 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 TOOLS = REPO / "tools"
-RUNTIME = ["gamelaunch", "gbe-fork-bin", "xlln-bin", "wine-ipv6only", "agelanserver-bin", "agelanserver-companion-bin"]
-# Preinstalled in every build that isn't one of them (see docs/PACKAGING.md).
-LOCAL = ["gamelaunch", "xlln-bin", "gbe-fork-bin", "wine-ipv6only"]
+RUNTIME = ["dxvk-bin", "gamelaunch", "gbe-fork-bin", "xlln-bin", "wine-ipv6only", "agelanserver-bin", "agelanserver-companion-bin"]
+# Preinstalled in every build that isn't one of them (see docs/PACKAGING.md),
+# in this order: pacman -U takes them one at a time, and gamelaunch needs
+# dxvk-bin.
+LOCAL = ["dxvk-bin", "gamelaunch", "xlln-bin", "gbe-fork-bin", "wine-ipv6only"]
 # Imported from the AUR, as games depend on them. Those listed in AUR_LOCAL are
 # preinstalled to build the package named; they build first.
 AUR = ["gtk2", "lib32-portaudio", "xf86miscproto", "gconf", "lib32-gtk2", "lib32-libpng12", "lib32-libxxf86misc",
@@ -57,6 +63,13 @@ AUR_LOCAL = {"lib32-gtk2": ["gtk2"], "lib32-openal": ["lib32-portaudio"], "lib32
 GOO_LOCAL = ["gbe-fork-bin", "xlln-bin", "agelanserver-companion-bin"]
 KEEP = set(LOCAL) | set(GOO_LOCAL) | {d for deps in AUR_LOCAL.values() for d in deps}
 ORDER = {"runtime": 0, "aur": 1, "anonymous": 2, "gog": 3, "steam": 4}
+# Packages whose upstream release downloads no longer exist. Rebuilding one
+# would fail, or roll crossdock back to an older release, so build-all leaves
+# them out and crossdock keeps the build it has. To rebuild one by hand, point
+# its recipes at the release you have and put the files in $PT_CACHE/<package>/.
+CROSSDOCK_ONLY = {
+    "kisakcod-bin": "jm2/kisakcod was deleted; crossdock keeps 0.1.1, built from local copies of the release",
+}
 FETCHED = ".fetched"
 DEBUG = re.compile(r"-debug(info|source)?-")
 
@@ -436,9 +449,13 @@ def main() -> int:
     todo = [t for t in packages(wanted) if t[2] not in skip and any(has_format(t[2], f) for f in fmts)]
     if (only | skip) - {t[2] for t in packages(wanted | skip)}:
         ap.error("unknown package: " + ", ".join((only | skip) - {t[2] for t in packages(wanted | skip)}))
+    held = [t[2] for t in todo if t[2] in CROSSDOCK_ONLY]
+    todo = [t for t in todo if t[2] not in CROSSDOCK_ONLY]
     if args.plan:
         for _, _, name, group, manual, _ in todo:
             print(f"{group:10} {name}" + (f"  (needs {', '.join(manual)})" if manual else ""))
+        for name in held:
+            print(f"{'held':10} {name}  (crossdock-only: {CROSSDOCK_ONLY[name]})")
         return 0
     dests = {"arch": args.arch_dest, "fedora": args.rpm_dest, "goo": args.goo_dest, "munki": args.munki_dest}
     if any(not dests[f] for f in fmts):
@@ -468,6 +485,8 @@ def main() -> int:
             print(f"build-all: stopping: everything needs {name}", file=sys.stderr)
             results[name] = results[name] if results[name] != "ok" else "failed: no build output in $OUT"
             break
+    for name in held:
+        results[name] = f"skipped: crossdock-only: {CROSSDOCK_ONLY[name]}"
     bad = {n: r for n, r in results.items() if r != "ok"}
     print(f"\n{len(results) - len(bad)} of {len(results)} packages ok")
     for n, r in bad.items():

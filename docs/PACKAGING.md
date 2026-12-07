@@ -66,11 +66,27 @@ points to it.
   `~/.steam/sdk{32,64}` for the run and restores the user's files afterwards.
 - `xlln-bin`: GFWL games set `[xlln] enabled = true`; gamelaunch links
   XLiveLessNess into the per-user game directory.
+- `dxvk-bin`: upstream's DXVK release in `/usr/share/dxvk/{x64,x32}`, which
+  gamelaunch (≥ 1.6.0) links into the prefixes of the system wine backend
+  (Proton ships its own DXVK). gamelaunch depends on it on Arch (no repo
+  package), requires `(dxvk-bin if wine-core(x86-64))` on Fedora (Fedora's
+  `wine-dxvk` is 64-bit only and can only be switched on for every prefix,
+  with alternatives) and recommends `dxvk-bin | dxvk` on Debian (`dxvk-wine32`
+  needs the i386 architecture; neither pulls in wine). Games set
+  `[launcher] dxvk = false` only when they don't use Direct3D 8-11.
 - `wine-ipv6only`: `[launcher] preload = ["/opt/wine-ipv6only/lib64/ipv6only.so"]`
   (with `preload_variants` to leave out e.g. a dedicated server) forces
   IPV6_V6ONLY for games that bind `[::]` and `0.0.0.0` on the same port, which
   Linux otherwise refuses (Wreckfest hosting). x86_64 only; packages depend on
   it on x86 and gamelaunch skips it where it is missing.
+- Per-user settings a game needs, such as a fixed LAN port a firewall can
+  allow: `[launcher] settings_defaults = [{ file, match, line, encoding }]`
+  (gamelaunch ≥ 1.5.0, `SETTINGS_DEFAULTS` in gamelaunch.conf(5)). Before each
+  start gamelaunch leaves the file alone if a line matches `match` (our value
+  or one the user chose), otherwise `line` replaces the line with the same key
+  (e.g. the game's default) or is appended. `file` starts with `@data/` (XDG
+  data dir), `~/` or, for Wine games, `@userdata/` (shared Documents/AppData);
+  `encoding = "utf-16le"` for games that keep UTF-16 settings (Torchlight II).
 - Game data available from more than one source (`<app>-data-steam`,
   `-gog`, `-archiveorg`, ...): every source package declares the same
   relations. `provides` lists the virtual `<app>-data` name (plus any other
@@ -83,6 +99,21 @@ points to it.
   a store install themselves, suggest) `<app>-data`, never a source package. The
   Windows manifests expand the virtual conflicts into sibling names
   (see docs/GOOGET.md).
+
+## DLC of Steam packages
+
+Windows (wine-*) games include every DLC the Steam account owns.
+`steamcmd app_update` already installs owned DLC, except optional DLC (the
+"install this DLC" checkbox in the Steam client, e.g. AoE2 DE's Enhanced
+Graphics Pack). `tools/fetch-steam` therefore reads the app's depot list and
+the account's licenses after the download, and fetches every owned DLC depot
+that is still missing (English or language-neutral, for the download's
+platform) in a second steamcmd run. `[source.steam] dlc = false` leaves DLC
+beyond app_update's out, and `dlc = true` turns this on for other families.
+`depots` lists depots that must be present: the fetch fails without them.
+This needs `tools/fetch-steam`: a build that runs steamcmd itself
+(`pt_steam_fetch`, with no cached download) only gets app_update's DLC and
+`depots`.
 
 ## Versions of Steam packages
 
@@ -145,8 +176,10 @@ make exact.
 in clean podman containers and runs namcap / rpmlint / lintian. Game packages
 need their data: point `PT_CACHE` at a cache directory (real data from
 `tools/fetch-steam`, or a fake tree for build-logic tests), set
-`LOCAL="gamelaunch xlln-bin gbe-fork-bin wine-ipv6only"` to preinstall locally built
-dependencies, and `NODEPS=1` on Arch where makedepends are AUR-only (steamcmd).
+`LOCAL="dxvk-bin gamelaunch xlln-bin gbe-fork-bin wine-ipv6only"` to preinstall locally built
+dependencies (in that order: they are installed one at a time, and the Arch
+gamelaunch depends on dxvk-bin), and `NODEPS=1` on Arch where makedepends are
+AUR-only (steamcmd).
 
 ## Building the repos
 
@@ -157,6 +190,15 @@ A package rebuilds in a format when the files that format reads change: the
 spec doesn't rebuild the Arch package, the PKGBUILD doesn't rebuild the Fedora
 one, neither (nor `debian/`) rebuilds the goo package, and `windows/` only
 rebuilds the goo package.
+
+Packages in `CROSSDOCK_ONLY` (in `tools/build-all`) are never built, even when
+named: their upstream release downloads are gone, so a rebuild would fail or
+roll crossdock back, and crossdock keeps the build it has. `kisakcod-bin` is
+one: jm2/kisakcod was deleted, and crossdock carries 0.1.1, built from local
+copies of the release, while its recipes still name 0.1.0's GitHub downloads.
+To rebuild such a package by hand, point its recipes at the release you have
+and put the files in `$PT_CACHE/<package>/`, which `tools/container-build`
+copies next to the recipe so nothing is downloaded.
 
 `--repack` rebuilds a Fedora package from its RPM in `--rpm-dest`
 (`tools/rpm-repack`) instead of downloading it again: the files are the old

@@ -1,5 +1,6 @@
-trine-gog (2.0.0.2-2) unstable; urgency=medium
+trine-gog (2.0.0.2-4) unstable; urgency=medium
 
   * Switch to gamelaunch
+  * Conflict with trine-wine-gog (GOG's Windows build, which installs to the same place)
 
  -- John-Michael Mulesa <jmulesa@gmail.com>  Mon, 02 Nov 2026 20:00:00 -0500

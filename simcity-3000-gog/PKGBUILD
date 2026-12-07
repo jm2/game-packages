@@ -3,13 +3,14 @@
 
 pkgname=simcity-3000-gog
 pkgver=2.0
-pkgrel=4
+pkgrel=6
 pkgdesc='SimCity 3000 Unlimited (Loki Linux port) with data via GOG'
 arch=('x86_64')
 url='https://www.gog.com/game/simcity_3000'
 license=('LicenseRef-Proprietary')
 depends=('gamelaunch' 'hicolor-icon-theme' 'ossp')
 makedepends=('icoutils' 'innoextract' 'unzip' 'libarchive')
+conflicts=('simcity-3000-wine-gog')
 options=('!strip' '!debug' 'emptydirs')
 source=("build.sh"
         "simcity3000.conf"

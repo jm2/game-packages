@@ -1,18 +1,24 @@
 name = "ut3-wine-steam"
 family = "wine-steam"
 id = "ut3"
-release = 2
+release = 3
 summary = "Unreal Tournament 3 Black using Wine with data via Steam"
 url = "https://store.steampowered.com/app/13210/Unreal_Tournament_3_Black/"
 extra_files = ["ut3.png"]
 remove_files = ["ut3.sh"]
+notes = """
+Without the Steam client, the first start asks for the game's CD key: enter
+your own key for Unreal Tournament 3 Black."""
 deb = { parts = 2 }   # ~9.3 GiB of data, at the .deb size limit
-changelog = ["Switch to gamelaunch (umu/Proton default, system wine fallback)"]
+changelog = ["Replace Binaries/steam_api.dll with gbe-fork-bin: UMU-Proton 11 aborts when the game loads its bundled steamclient.dll without a running Steam client"]
 
 [source.steam]
 appid = 13210
 # Keeps the version above the AUR package's "2.1" (no epoch).
 version_base = "2.1"
+
+[gbe]
+libs = ["Binaries/steam_api.dll"]
 
 [icon]
 file = "ut3.png"

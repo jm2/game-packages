@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Torchlight II
+Comment=Torchlight II (Wine)
+Exec=torchlight2
+Icon=torchlight2
+Terminal=false
+Categories=Game;RolePlaying;

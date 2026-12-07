@@ -16,7 +16,7 @@
 
 Name:           knockoutcity-server
 Version:        10.0.269701
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Knockout City Private Server Edition dedicated server, using Wine
 License:        LicenseRef-Proprietary
 URL:            https://www.velanstudios.com/games?game=knockout-city
@@ -69,6 +69,5 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/knockoutcity-server.d
 %files -f work/files.list
 
 %changelog
-* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 10.0.269701-2
-- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
-- Initial package
+* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 10.0.269701-3
+- README: the Windows (GooGet) package and its koc.ps1 launcher

@@ -3,13 +3,13 @@
 
 pkgname=broforce-steam
 pkgver=0
-true && pkgrel=3
+true && pkgrel=5
 pkgdesc='Broforce (native Linux) with data via Steam'
 arch=('x86_64')
 url='https://store.steampowered.com/app/274190/Broforce/'
 license=('LicenseRef-Proprietary')
-depends=('gamelaunch' 'hicolor-icon-theme' 'glib2' 'libgl' 'libx11' 'libxext')
-makedepends=('steamcmd' 'python')
+depends=('gamelaunch' 'gbe-fork-bin' 'hicolor-icon-theme' 'glib2' 'libgl' 'libx11' 'libxext')
+makedepends=('gbe-fork-bin' 'steamcmd' 'python')
 provides=('broforce')
 conflicts=('broforce-gog')
 options=('!strip' '!debug' 'emptydirs')
@@ -17,10 +17,10 @@ source=("build.sh"
         "broforce.conf"
         "broforce.desktop"
         "README.md")
-sha256sums=('4eb9fea893b0a7ee55c3fb858b5c57577df8fdea918f63c53da58fe0dfd40d2f'
+sha256sums=('210bf5f92d46043bbf7923f356c68c441559345e5c74cb42eb661f94dd391291'
             '19e65990f69d8ccf7572c9abe08039d910cdcc5858e6b45c422a0d3ebc71833d'
             'c65e3ececb87ea4fbe44f78d427170e04c23926ab5492847ffa90fec1e2b60ae'
-            'c3918b726fe1cc66876779de55b9bae41d1a38845b56dc64285fbe35520e7578')
+            'b6d7e98f271d0000b8fd1abf7915f538c57b43b2dfe5e9eeffcd472b3fbae42d')
 
 # The version comes from the Steam download: <game version>.b<Steam build ID>.
 pkgver() {

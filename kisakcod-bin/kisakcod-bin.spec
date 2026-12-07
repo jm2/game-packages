@@ -1,3 +1,6 @@
+# Crossdock-only (CROSSDOCK_ONLY in tools/build-all): jm2/kisakcod was deleted, so
+# the downloads below are gone and crossdock keeps its 0.1.1 build, made from
+# local copies of the release. Rebuilding needs those files in $PT_CACHE/kisakcod-bin/.
 # Prebuilt upstream binaries: nothing to strip or extract debuginfo from.
 %global debug_package %{nil}
 %global __strip /bin/true

@@ -1,0 +1,18 @@
+Source: dxvk-bin
+Section: otherosfs
+Priority: optional
+Maintainer: John-Michael Mulesa <jmulesa@gmail.com>
+Build-Depends: debhelper-compat (= 13), curl, ca-certificates
+Standards-Version: 4.7.0
+Homepage: https://github.com/doitsujin/dxvk
+Rules-Requires-Root: no
+
+Package: dxvk-bin
+Architecture: all
+Depends: libvulkan1, ${misc:Depends}
+Description: Vulkan-based Direct3D 8/9/10/11 for Wine (upstream's prebuilt DLLs)
+ Upstream's release build of DXVK, which implements Direct3D 8, 9, 10 and 11
+ on Vulkan for Wine, with 64-bit and 32-bit DLLs in /usr/share/dxvk.
+ gamelaunch links them into the prefixes of its system wine backend, in
+ preference to Debian's dxvk: unlike dxvk-wine32, the 32-bit DLLs need no i386
+ architecture. setup_dxvk installs DXVK into any other Wine prefix.

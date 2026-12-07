@@ -1,0 +1,5 @@
+dungeondefenders-wine-steam (0-1) unstable; urgency=medium
+
+  * Initial package: the Windows build (Steam has no Linux depot), for Windows (GooGet) and Wine
+
+ -- John-Michael Mulesa <jmulesa@gmail.com>  Mon, 02 Nov 2026 20:00:00 -0500

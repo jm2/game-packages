@@ -3,14 +3,15 @@
 
 pkgname=torchlight2-gog
 pkgver=1.25.9.7
-pkgrel=3
+pkgrel=7
 pkgdesc='Torchlight II (native Linux) with data via GOG'
 arch=('x86_64')
 url='https://www.gog.com/game/torchlight_ii'
 license=('LicenseRef-Proprietary')
-depends=('gamelaunch' 'hicolor-icon-theme' 'libgl' 'libx11' 'libxext')
+depends=('gamelaunch>=1.5.0' 'hicolor-icon-theme' 'libgl' 'libx11' 'libxext' 'glu')
 makedepends=('unzip')
 provides=('torchlight2')
+conflicts=('torchlight2-wine-gog')
 options=('!strip' '!debug' 'emptydirs')
 source=("build.sh"
         "torchlight2.conf"
@@ -19,9 +20,9 @@ source=("build.sh"
         "gog_torchlight_2_2.0.0.2.sh::gogdownloader://torchlight_ii/en3installer2")
 noextract=("gog_torchlight_2_2.0.0.2.sh")
 sha256sums=('5dd3c7ce4b9c2c8d537f999b907d73406c4db0fe30ddf6f51c01d2ceaf52c2d5'
-            '96f3af91b01549cf71a8701cb551f0ca9fed8c4b0d2b54fda2130c6a94f4806d'
+            'd676124f9ce52caf53f94655c33349525b9dd4ed423de683232ca33fc4378c48'
             '1fb4197a3029889aadf403b8aef72a26be3bd04299f714ae048e61199f5bc3bb'
-            'e851d8dd35fc796ddbc12925e0747e81c6ba01e61d448f101775d010abcc60fa'
+            'dd8c227b8448b2e895ff4d102e16faba8f3dfa824b9edffa9c68ae3097981b6d'
             'ae50c7f6d423f59242cb7d6bf0b525880e94061a554fc3c37561db7a5568c998')
 
 # GOG installers: download them yourself (lgogdownloader or the website) and put

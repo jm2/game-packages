@@ -14,7 +14,7 @@
 
 Name:           unreal-tournament-bin
 Version:        %{upver}~%{preview}
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Unreal Tournament 99 (GOTY) native binaries (OldUnreal)
 License:        LicenseRef-OldUnreal
 URL:            https://github.com/OldUnreal/UnrealTournamentPatches
@@ -33,13 +33,10 @@ BuildRequires:  bzip2
 
 Requires:       unreal-tournament-data
 # By soname: the private libraries in /opt are excluded from automatic requires.
-Requires:       libSDL2-2.0.so.0()(64bit)
+Requires:       libSDL3.so.0()(64bit)
 Requires:       libopenal.so.1()(64bit)
-Requires:       libasound.so.2()(64bit)
 Requires:       libGL.so.1()(64bit)
-# libfmod and the bundled SDL2_ttf
 Requires:       libstdc++.so.6()(64bit)
-Requires:       libfreetype.so.6()(64bit)
 Requires:       hicolor-icon-theme
 Provides:       unreal-tournament = %{version}-%{release}
 Obsoletes:      unreal-tournament-goty-steam < 469f
@@ -82,6 +79,10 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/unreal-tournament.des
 %dir /opt/unreal-tournament
 
 %changelog
+* Sun Dec 06 2026 John-Michael Mulesa <jmulesa@gmail.com> - 469f~rc7-2
+- Use the distribution's SDL3 and OpenAL: 469f moved from SDL2 to a bundled
+  SDL3, and its bundled OpenAL needs libatomic, which nothing required
+
 * Thu Nov 26 2026 John-Michael Mulesa <jmulesa@gmail.com> - 469f~rc7-1
 - Update to OldUnreal 469f-rc7
 

@@ -10,5 +10,6 @@ Rules-Requires-Root: no
 Package: trine-gog
 Architecture: amd64
 Depends: gamelaunch, hicolor-icon-theme, ${pt:Depends}, ${misc:Depends}
+Conflicts: trine-wine-gog
 Description: Trine Enchanted Edition (native Linux) with data via GOG
  Trine Enchanted Edition (native Linux) with data via GOG

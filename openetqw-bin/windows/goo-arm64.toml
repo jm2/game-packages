@@ -26,9 +26,9 @@ name = "openETQW dedicated server"
 program = "etqw/openETQW-ded_arm64.exe"
 
 [[source]]
-name = "openetqw-0.1.0-windows-arm64.zip"
-url = "https://github.com/jm2/openETQW/releases/download/v0.1.0/openetqw-0.1.0-windows-arm64.zip"
-sha256 = "7f4439b00183db5ae9bd7bd1123ec2fcf0024079e183b67fb9e1da30e1f25d68"
+name = "openetqw-0.1.1-windows-arm64.zip"
+url = "https://github.com/jm2/openETQW/releases/download/v0.1.1/openetqw-0.1.1-windows-arm64.zip"
+sha256 = "1fdabd8c0072190e9b3b8e01049c88b9968d853cbe3887ce9f5f98f79086833c"
 
 [[source]]
 name = "ETQW-client-1.5-full.x86.run"
@@ -39,8 +39,8 @@ sha256 = "827395c5ad7bff36a8456f7f210ab43b8cc2b0d18e9f366d15ff4f11eacfc4c5"
 container = "fedora"
 deps = ["bsdtar", "unzip"]
 script = '''
-unzip -q -o "$SRC/openetqw-0.1.0-windows-arm64.zip" -d "$STAGE"
-mv "$STAGE/openetqw-0.1.0-windows-arm64" "$STAGE/etqw"
+unzip -q -o "$SRC/openetqw-0.1.1-windows-arm64.zip" -d "$STAGE"
+mv "$STAGE/openetqw-0.1.1-windows-arm64" "$STAGE/etqw"
 mkdir -p "$WORK/etqw-1.5"
 bsdtar -xf "$SRC/ETQW-client-1.5-full.x86.run" -C "$WORK/etqw-1.5" \
     'data/base/pak00[5-8].pk4' 'data/base/zpak_english00[1-3].pk4' data/EULA.txt

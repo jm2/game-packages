@@ -8,7 +8,7 @@
 # The payload is mostly already-compressed pk4 (zip) data.
 %global _binary_payload w3.zstdio
 
-%global commit a5c9841e34e3ef56848c239a2663203612bf8b5e
+%global commit e42dc2a193ba4fd773d20fac1474ece0e03c0a2d
 %global etqwver 1.5
 
 # Upstream names its binaries and modules by architecture tag.
@@ -20,8 +20,8 @@
 %endif
 
 Name:           openetqw-bin
-Version:        0.1.0
-Release:        3%{?dist}
+Version:        0.1.1
+Release:        1%{?dist}
 Summary:        Open-source Enemy Territory: QUAKE Wars engine (binary release)
 License:        GPL-3.0-or-later AND LicenseRef-ETQW-SDK-EULA AND LicenseRef-ETQW-EULA AND LicenseRef-ETQW-Retail AND Zlib AND MIT AND BSD-3-Clause AND BSD-2-Clause AND Apache-2.0
 URL:            https://github.com/jm2/openETQW
@@ -118,6 +118,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/openetqw.desktop
 
 
 %changelog
+* Sun Dec 06 2026 John-Michael Mulesa <jmulesa@gmail.com> - 0.1.1-1
+- openETQW 0.1.1
+
 * Sun Nov 29 2026 John-Michael Mulesa <jmulesa@gmail.com> - 0.1.0-3
 - Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
 

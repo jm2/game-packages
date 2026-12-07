@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Counter-Strike: Global Offensive
+Comment=Counter-Strike: Global Offensive (Wine)
+Exec=csgo
+Icon=csgo
+Terminal=false
+Categories=Game;ActionGame;Shooter;

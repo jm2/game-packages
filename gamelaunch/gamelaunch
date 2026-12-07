@@ -28,13 +28,19 @@
 #                                host name (see gl_gbe_account)
 #   PROTONPATH, GAMEID           passed through to umu-run
 #   WINE                         wine binary for the wine backend
+#   DXVK_DIR                     DXVK for the wine backend, with x64/ and x32/
+#                                (or x86_64-windows/ and i386-windows/)
 #   GAMELAUNCH_WRAPPER           command to wrap games in on non-x86 hosts
 #                                (default: muvm on 16K-page systems)
 
 set -o pipefail
 shopt -s nullglob
 
-readonly GL_VERSION=1
+# The package version, printed by --version; keep it equal to pkgver in the
+# PKGBUILD, Version in the spec and debian/changelog (CI checks).
+readonly GL_RELEASE=1.6.1
+# Bump only to make every Wine prefix and overlay set up again.
+readonly GL_SETUP_VERSION=1
 readonly GL_CONF_DIRS=("${GAMELAUNCH_CONF_DIR:-}" /etc/gamelaunch/games /usr/share/gamelaunch/games)
 readonly GL_DXVK_DLLS=(d3d8 d3d9 d3d10core d3d11 dxgi)
 
@@ -66,7 +72,7 @@ gl_load() {
     WRITABLE=0 WRITABLE_COPY=()
     DXVK=1 UMU_ID='' WINE_ARCH=win64 WINE_DLL_OVERRIDES='' WINE_ENV=() PREREQS=()
     XLLN=0 XLLN_DIR='' LEGACY_DIRS=() NATIVE_ENV=() NEEDS_X86_32=0 WINE_USER=''
-    GBE_STEAMCLIENT=0
+    GBE_STEAMCLIENT=0 SETTINGS_DEFAULTS=()
     BOOTSTRAP_URL='' BOOTSTRAP_FILE='' BOOTSTRAP_ARGS=()
     WINE_PRELOAD=() WINE_PRELOAD_VARIANTS=()
     # shellcheck source=/dev/null
@@ -100,7 +106,7 @@ gl_overlay_stamp() {
     # Changes whenever the game package (or xlln-bin, for XLLN games) is updated.
     stat -c '%Y:%i' "$GAME_DIR" "$GAME_DIR/.gamelaunch-stamp" 2>/dev/null | tr '\n' ' '
     [ "$XLLN" = 1 ] && stat -c '%Y:%i' "$GL_XLLN_ROOT" "$GL_XLLN_ROOT/xlive.dll" 2>/dev/null | tr '\n' ' '
-    printf 'v%s\n' "$GL_VERSION"
+    printf 'v%s\n' "$GL_SETUP_VERSION"
 }
 
 gl_xlln_overlay() {
@@ -287,6 +293,74 @@ gl_gbe_ini_set() {
         mv -f "$tmp" "$ini" || { rm -f "$tmp"; return 1; }
 }
 
+# SETTINGS_DEFAULTS: settings a game needs per user (e.g. a fixed LAN port, so
+# a firewall can allow it), written into the game's own settings file before
+# each start. Entries are "file|pattern|line|encoding":
+#   file      @data/<path> (XDG data dir), @userdata/<path> (a Wine game's
+#             shared Documents, AppData and Saved Games) or ~/<path>
+#   pattern   extended regex: a line matching it means the setting is already
+#             as wanted (our value, or one the user chose), and nothing changes
+#   line      "KEY = value" or "KEY : value"; otherwise it replaces the first
+#             line of the same KEY (e.g. the game's default) and drops any
+#             others, or is appended if the file has none
+#   encoding  utf-16le or empty (UTF-8), for a file gamelaunch creates; an
+#             existing file keeps its encoding (UTF-16LE is recognised by its
+#             byte-order mark), BOM and line endings
+gl_settings_defaults() {
+    local ent file pat line enc text eol bom key tmp new
+    for ent in "${SETTINGS_DEFAULTS[@]}"; do
+        IFS='|' read -r file pat line enc <<< "$ent"
+        case $file in
+            @data/*)     file=${XDG_DATA_HOME:-$HOME/.local/share}/${file#@data/} ;;
+            @userdata/*) file=$GL_DATA/userdata/${file#@userdata/} ;;
+            \~/*)       file=$HOME/${file#\~/} ;;
+            *) warn "SETTINGS_DEFAULTS: unsupported path '$file'"; continue ;;
+        esac
+        key=${line%%[:=]*}; key=${key%"${key##*[! ]}"}
+        # The line must satisfy its own pattern, or it would be rewritten on every start.
+        if [ -z "$key" ] || [ "$key" = "$line" ] || ! printf '%s\n' "$line" | grep -E -- "$pat" > /dev/null; then
+            warn "SETTINGS_DEFAULTS: bad entry '$ent'"; continue
+        fi
+        text='' eol=$'\n' bom=''
+        if [ -s "$file" ]; then
+            if [ "$(head -c2 "$file" | od -An -tx1 | tr -d ' \n')" = fffe ]; then
+                enc=utf-16le
+                text=$(iconv -f UTF-16LE -t UTF-8 < "$file") || { warn "couldn't read $file"; continue; }
+            else
+                enc=''
+                text=$(cat "$file") || continue
+            fi
+            [[ $text == $'\xef\xbb\xbf'* ]] && { bom=$'\xef\xbb\xbf'; text=${text#"$bom"}; }
+            [[ $text == *$'\r'* ]] && { eol=$'\r\n'; text=${text//$'\r'/}; }
+            printf '%s\n' "$text" | grep -E -- "$pat" > /dev/null && continue
+            new=$(printf '%s\n' "$text" | awk -v k="$key" -v l="$line" '
+                { s = $0; sub(/^[ \t]+/, "", s) }
+                index(s, k) == 1 { r = substr(s, length(k) + 1); sub(/^[ \t]+/, "", r)
+                                   if (r ~ /^[:=]/) { if (!done) print l; done = 1; next } }
+                { print }
+                END { if (!done) print l }') || continue
+        else
+            [ "$enc" = utf-16le ] && bom=$'\xef\xbb\xbf'   # becomes the UTF-16LE BOM
+            new=$line
+        fi
+        new=$bom${new//$'\n'/$eol}$eol
+        if ! mkdir -p "$(dirname "$file")" || ! tmp=$(mktemp "$file.XXXXXX"); then
+            warn "couldn't update $file"; continue
+        fi
+        [ -e "$file" ] && chmod --reference="$file" "$tmp" 2>/dev/null
+        if [ "$enc" = utf-16le ]; then
+            printf '%s' "$new" | iconv -f UTF-8 -t UTF-16LE > "$tmp"
+        else
+            printf '%s' "$new" > "$tmp"
+        fi
+        # shellcheck disable=SC2181  # the if/else above is the write
+        if [ $? -ne 0 ] || ! mv -f "$tmp" "$file"; then
+            rm -f "$tmp"; warn "couldn't update $file"; continue
+        fi
+        note "set '$line' in $file"
+    done
+}
+
 # Native games that link the Steam API statically (DiRT 4) never load the
 # packaged libsteam_api.so; they load ~/.steam/sdk{32,64}/steamclient.so once
 # ~/.steam/steam.pid names a live process. With GBE_STEAMCLIENT=1, gamelaunch
@@ -428,60 +502,159 @@ gl_link_userdata() {
     done
 }
 
-gl_dxvk_dirs() {
-    # Prints "<x64 dir> <x32 dir>" for the system DXVK, or nothing.
-    local base
-    for base in "${DXVK_DIR:-}" /usr/share/dxvk /usr/lib/dxvk /usr/local/share/dxvk; do
-        [ -n "$base" ] || continue
-        if [ -f "$base/x64/d3d11.dll" ]; then
-            printf '%s %s\n' "$base/x64" "$base/x32"; return 0
+# ------------------------------------------------------------------ DXVK ----
+# The wine backend links DXVK into the prefix (umu/Proton ships its own) and
+# loads d3d8, d3d9, d3d10core, d3d11 and dxgi native first. Each architecture
+# takes the first DXVK found here (@DLL@ stands for the DLL name):
+#   $DXVK_DIR/{x64,x32} or {x86_64,i386}-windows  your own copy
+#   /usr/share/dxvk/{x64,x32}                     dxvk-bin (jm2/game-packages, AUR)
+#   /usr/local/share/dxvk, /usr/lib/dxvk          the same layout, installed by hand
+#   /usr/lib/dxvk/wine{64,32}/@DLL@.dll.so        Debian dxvk-wine64/-wine32 (PE files)
+# Fedora's wine-dxvk can't be linked: its DLLs are marked as Wine builtins, so
+# Wine loads its own DLL from its lib directory instead. Its alternatives
+# switch Wine's DLLs for every prefix, and it is 64-bit only (Fedora 45).
+gl_dxvk_find() {
+    local b t
+    local -a c64=() c32=()
+    if [ -n "${DXVK_DIR:-}" ]; then
+        c64+=("$DXVK_DIR/x64/@DLL@.dll" "$DXVK_DIR/x86_64-windows/@DLL@.dll")
+        c32+=("$DXVK_DIR/x32/@DLL@.dll" "$DXVK_DIR/i386-windows/@DLL@.dll")
+    fi
+    for b in /usr/share/dxvk /usr/local/share/dxvk /usr/lib/dxvk; do
+        c64+=("$b/x64/@DLL@.dll"); c32+=("$b/x32/@DLL@.dll")
+    done
+    c64+=(/usr/lib/dxvk/wine64/@DLL@.dll.so); c32+=(/usr/lib/dxvk/wine32/@DLL@.dll.so)
+    GL_DXVK64='' GL_DXVK32=''
+    for t in "${c64[@]}"; do [ -f "${t//@DLL@/d3d11}" ] && { GL_DXVK64=$t; break; }; done
+    for t in "${c32[@]}"; do [ -f "${t//@DLL@/d3d11}" ] && { GL_DXVK32=$t; break; }; done
+}
+
+# Fedora's wine-dxvk for x86_64 or i386: "on" when alternatives select it,
+# "off <wine dir>" when Wine's own DLLs are selected, nothing if not installed.
+gl_dxvk_fedora() {
+    local w
+    for w in /usr/lib64/wine-wow64/wine /usr/lib64/wine /usr/lib/wine-wow64/wine /usr/lib/wine; do
+        [ -f "$w/$1-windows/dxvk-d3d11.dll" ] || continue
+        case $(readlink -f "$w/$1-windows/d3d11.dll") in
+            */dxvk-d3d11.dll) echo on ;;
+            *) echo "off $w" ;;
+        esac
+        return 0
+    done
+}
+
+# What to install for DXVK on this distribution (32: the 32-bit DLLs).
+gl_dxvk_pkg() {
+    case " $(sed -n 's/^ID\(_LIKE\)\{0,1\}=//p' /etc/os-release 2>/dev/null | tr -d '"' | tr '\n' ' ') " in
+        *" debian "*|*" ubuntu "*)
+            if [ "${1:-}" = 32 ]; then echo "dxvk-wine32 (needs dpkg --add-architecture i386) or dxvk-bin"
+            else echo dxvk; fi ;;
+        *" arch "*|*" fedora "*) echo dxvk-bin ;;
+        *) echo "dxvk-bin or your distribution's DXVK package" ;;
+    esac
+}
+
+# Machine type of a Windows program: x64, x86 or nothing.
+gl_pe_arch() {
+    local off
+    off=$(od -An -tu4 -j60 -N4 "$1" 2>/dev/null) || return 0
+    off=${off// /}
+    [ -n "$off" ] || return 0
+    case $(od -An -tx2 -j$((off + 4)) -N2 "$1" 2>/dev/null) in
+        *8664) echo x64 ;;
+        *14c)  echo x86 ;;
+    esac
+}
+
+# gl_dxvk_put <prefix DLL dir> <template>: link the DLLs; returns 0 if it
+# linked any. A link whose DXVK is gone is removed (GL_DXVK_GONE=1): Wine
+# can't load a DLL that system32 lacks, so wineboot then puts its own back.
+gl_dxvk_put() {
+    local dir=$1 t=$2 dll f rc=1
+    [ -n "$dir" ] && [ -d "$dir" ] || return 1
+    for dll in "${GL_DXVK_DLLS[@]}"; do
+        f=${t//@DLL@/$dll}
+        if [ -n "$t" ] && [ -f "$f" ]; then
+            ln -sfn "$f" "$dir/$dll.dll" && rc=0
+        elif [ -L "$dir/$dll.dll" ] && [ ! -e "$dir/$dll.dll" ]; then
+            rm -f "$dir/$dll.dll" && GL_DXVK_GONE=1
         fi
     done
-    # Debian: dxvk-wine64 / dxvk-wine32 install under the multiarch wine dirs.
-    local d64 d32
-    for d64 in /usr/lib/x86_64-linux-gnu/dxvk /usr/lib/dxvk/wine64; do
-        [ -f "$d64/d3d11.dll" ] && break; d64=
-    done
-    for d32 in /usr/lib/i386-linux-gnu/dxvk /usr/lib/dxvk/wine32; do
-        [ -f "$d32/d3d11.dll" ] && break; d32=
-    done
-    [ -n "$d64$d32" ] && printf '%s %s\n' "${d64:--}" "${d32:--}"
-    return 0
+    return $rc
 }
 
 gl_dxvk_link() {
-    # Wine backend only: umu/Proton ships its own DXVK.
     [ "$GL_RUNNER" = wine ] && [ "$DXVK" = 1 ] || return 0
-    local dirs x64 x32 dll w
-    dirs=$(gl_dxvk_dirs)
-    if [ -z "$dirs" ]; then
-        # Fedora's wine-dxvk is wired into Wine itself via alternatives. It
-        # only becomes the default if vulkaninfo worked when it was installed
-        # (not in image builds or chroots), and as builtin DLLs it can't be
-        # selected per prefix, so point out the system-wide switch.
-        for w in /usr/lib64/wine-wow64/wine /usr/lib64/wine; do
-            [ -f "$w/x86_64-windows/dxvk-d3d11.dll" ] || continue
-            case $(readlink -f "$w/x86_64-windows/d3d11.dll") in */wine-d3d11.dll)
-                warn "Wine is set to use wined3d, not DXVK, for Direct3D 10/11; to switch, run as root:"
-                warn "  for d in d3d11 dxgi d3d10core d3d9; do alternatives --set \"wine-\$d(x86-64)\" $w/x86_64-windows/dxvk-\$d.dll; done"
-            esac
-            break
-        done
-        return 0
+    case $(uname -m) in x86_64|i?86) ;; *) return 0 ;; esac   # system wine runs no x86 code there
+    local win=$WINEPREFIX/drive_c/windows d64 d32 linked=0 need='' have64 have32 bits='' fed exe=''
+    gl_dxvk_find
+    # A win32 prefix keeps its 32-bit DLLs in system32 and has no syswow64.
+    if grep -q '^#arch=win32' "$WINEPREFIX/system.reg" 2>/dev/null; then
+        d64='' d32=$win/system32 need=x86
+    else
+        d64=$win/system32 d32=$win/syswow64
     fi
-    read -r x64 x32 <<<"$dirs"
-    for dll in "${GL_DXVK_DLLS[@]}"; do
-        [ "$x64" != - ] && [ -f "$x64/$dll.dll" ] && [ -d "$WINEPREFIX/drive_c/windows/system32" ] &&
-            ln -sfn "$x64/$dll.dll" "$WINEPREFIX/drive_c/windows/system32/$dll.dll"
-        [ "$x32" != - ] && [ -f "$x32/$dll.dll" ] && [ -d "$WINEPREFIX/drive_c/windows/syswow64" ] &&
-            ln -sfn "$x32/$dll.dll" "$WINEPREFIX/drive_c/windows/syswow64/$dll.dll"
+    GL_DXVK_GONE=0
+    gl_dxvk_put "$d64" "$GL_DXVK64" && linked=1
+    gl_dxvk_put "$d32" "$GL_DXVK32" && linked=1
+    if [ "$GL_DXVK_GONE" = 1 ]; then
+        note "DXVK was removed; restoring Wine's own Direct3D DLLs in the prefix"
+        WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" gl_run "$GL_WINE" wineboot -u >/dev/null 2>&1
+        "${GL_WINE%/*}/wineserver" -w 2>/dev/null || wineserver -w 2>/dev/null
+        gl_dxvk_put "$d64" "$GL_DXVK64"; gl_dxvk_put "$d32" "$GL_DXVK32"   # in case wineboot replaced links
+    fi
+    [ "$linked" = 1 ] && GL_OVERRIDES+="${GL_OVERRIDES:+;}$(IFS=,; echo "${GL_DXVK_DLLS[*]}")=n,b"
+
+    # Warn when the game's architecture (both, if unknown) has no DXVK:
+    # Direct3D 8-11 then runs on WineD3D, which is slow and often renders badly.
+    if [ -z "$need" ] && [ -n "${GL_EXE:-}" ]; then
+        if [ "$GAME_DIR" = @prefix ]; then exe=$WINEPREFIX/drive_c/$GL_EXE; else exe=$GAME_DIR/$GL_EXE; fi
+        need=$(gl_pe_arch "$exe")
+    fi
+    have64=${GL_DXVK64:+linked} have32=${GL_DXVK32:+linked}
+    [ -n "$have64" ] || [ "$(gl_dxvk_fedora x86_64)" != on ] || have64=fedora
+    [ -n "$have32" ] || [ "$(gl_dxvk_fedora i386)" != on ] || have32=fedora
+    case $need in
+        x64) [ -n "$have64" ] && return 0; bits=64 ;;
+        x86) [ -n "$have32" ] && return 0; bits=32 ;;
+        *)   [ -n "$have64$have32" ] && return 0 ;;
+    esac
+    fed=$(gl_dxvk_fedora x86_64)
+    if [ "$bits" != 32 ] && [ "${fed%% *}" = off ]; then
+        warn "Fedora's wine-dxvk is installed, but alternatives select WineD3D; install dxvk-bin, or switch as root:"
+        warn "  for d in d3d11 dxgi d3d10core d3d9; do alternatives --set \"wine-\$d(x86-64)\" ${fed#off }/x86_64-windows/dxvk-\$d.dll; done"
+    else
+        warn "no ${bits:+$bits-bit }DXVK found, so Direct3D 8-11 runs on WineD3D (slow); install $(gl_dxvk_pkg "$bits")"
+    fi
+}
+
+# The --info line: what the backend uses for Direct3D 8-11.
+gl_dxvk_info() {
+    [ "$GL_RUNNER" = umu ] && { echo 'bundled with Proton'; return 0; }
+    [ "$DXVK" = 1 ] || { echo 'off (DXVK=0 in the config)'; return 0; }
+    gl_dxvk_find
+    local bits t f s out='' miss=()
+    for bits in 64 32; do
+        if [ "$bits" = 64 ]; then t=$GL_DXVK64 f=$(gl_dxvk_fedora x86_64); else t=$GL_DXVK32 f=$(gl_dxvk_fedora i386); fi
+        if [ -n "$t" ]; then s=${t%/*}
+        elif [ "$f" = on ]; then s='Fedora wine-dxvk (alternatives, every prefix)'
+        else
+            s='none, WineD3D'
+            [ -n "$f" ] && s='WineD3D (Fedora wine-dxvk is installed, but alternatives select WineD3D)'
+            miss+=("$bits")
+        fi
+        out+="${out:+; }$bits-bit: $s"
     done
-    GL_OVERRIDES+="${GL_OVERRIDES:+;}$(IFS=,; echo "${GL_DXVK_DLLS[*]}")=n,b"
+    case ${#miss[@]} in
+        2) out+="; install $(gl_dxvk_pkg)" ;;
+        1) out+="; install $(gl_dxvk_pkg "${miss[0]}")" ;;
+    esac
+    printf '%s\n' "$out"
 }
 
 gl_prefix_ready() {
     local stamp=$WINEPREFIX/.gamelaunch-setup
-    if [ ! -f "$stamp" ] || [ "$(cat "$stamp")" != "$GL_VERSION" ]; then
+    if [ ! -f "$stamp" ] || [ "$(cat "$stamp")" != "$GL_SETUP_VERSION" ]; then
         note "setting up Wine prefix for $GAME_NAME ($GL_RUNNER); the first start takes a while"
         mkdir -p "$WINEPREFIX"
         if [ "$GL_RUNNER" = wine ]; then
@@ -500,7 +673,7 @@ gl_prefix_ready() {
                 die "umu-run could not initialise $WINEPREFIX (run with GAMELAUNCH_DEBUG=1)"
         fi
         gl_link_userdata
-        printf '%s\n' "$GL_VERSION" > "$stamp"
+        printf '%s\n' "$GL_SETUP_VERSION" > "$stamp"
     fi
     if [ -n "${GL_WUSER:-}" ] && [ ! -d "$WINEPREFIX/drive_c/users/$GL_WUSER/Documents" ]; then
         # Pre-create the custom user's profile so saves land in userdata/.
@@ -635,6 +808,7 @@ gl_run_game() {
         for e in "${NATIVE_ENV[@]}"; do export "${e?}"; done
         cd "$workdir" || die "cannot enter $workdir"
         gl_gbe_account "$root" "${XDG_DATA_HOME:-$HOME/.local/share}"
+        gl_settings_defaults
         gl_emu_setup
         GL_ENV_NAMES=$(for e in "${NATIVE_ENV[@]}"; do printf '%s ' "${e%%=*}"; done)
         [ "$GBE_STEAMCLIENT" = 1 ] && gl_sc_run "$root/$GL_EXE" "${GAME_ARGS[@]}" "${GL_EXTRA[@]}" "$@"
@@ -654,6 +828,7 @@ gl_run_game() {
     for e in "${WINE_ENV[@]}"; do export "${e?}"; done
     gl_bootstrap "$root"
     gl_gbe_account "$root" "$GL_DATA/userdata/AppData/Roaming"
+    gl_settings_defaults
     gl_preload
     [ -n "$GL_OVERRIDES" ] && export WINEDLLOVERRIDES="$GL_OVERRIDES${WINEDLLOVERRIDES:+;$WINEDLLOVERRIDES}"
     [ -n "${GAMELAUNCH_DEBUG:-}" ] || export WINEDEBUG=${WINEDEBUG:--all}
@@ -691,8 +866,7 @@ gl_info() {
         gl_pick_runner
         printf 'user:      %s\n' "${GL_WUSER:-${USER:-?} (unchanged)}"
         printf 'backend:   %s\nprefix:    %s\numu id:    %s\ndxvk:      %s\n' \
-            "$GL_RUNNER" "$WINEPREFIX" "${UMU_ID:-umu-default}" \
-            "$([ "$GL_RUNNER" = umu ] && echo 'bundled with Proton' || { d=$(gl_dxvk_dirs); echo "${d:-wine builtin / distro alternatives}"; })"
+            "$GL_RUNNER" "$WINEPREFIX" "${UMU_ID:-umu-default}" "$(gl_dxvk_info)"
     fi
 }
 
@@ -710,7 +884,7 @@ gl_list() {
 
 case ${1:-} in
     ""|-h|--help) sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-    --version)    echo "gamelaunch $GL_VERSION" ;;
+    --version)    echo "gamelaunch $GL_RELEASE" ;;
     --list)       gl_list ;;
     --info)       [ -n "${2:-}" ] || die "usage: gamelaunch --info <id>"; gl_info "$2" ;;
     --run)        shift; [ -n "${1:-}" ] || die "usage: gamelaunch --run <id> <program> [args...]"; gl_run_program "$@" ;;

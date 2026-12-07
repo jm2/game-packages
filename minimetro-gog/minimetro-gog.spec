@@ -16,7 +16,7 @@
 
 Name:           minimetro-gog
 Version:        57
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Mini Metro (native Linux) with data via GOG
 License:        LicenseRef-Proprietary
 URL:            https://www.gog.com/game/mini_metro
@@ -44,6 +44,7 @@ Provides:       minimetro
 Conflicts:      minimetro
 Conflicts:      minimetro-hib
 Conflicts:      minimetro-steam
+Conflicts:      minimetro-wine-gog
 
 %description
 Mini Metro, the minimalist subway layout game by Dinosaur Polo Club, from the
@@ -64,6 +65,6 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/minimetro.desktop
 %files -f work/files.list
 
 %changelog
-* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 57-2
-- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
+* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 57-3
 - Initial package (GOG release-57, build 202609291145)
+- Conflict with minimetro-wine-gog (same /opt/minimetro and minimetro command)

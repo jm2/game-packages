@@ -16,7 +16,7 @@
 
 Name:           torchlight2-gog
 Version:        1.25.9.7
-Release:        4%{?dist}
+Release:        7%{?dist}
 Summary:        Torchlight II (native Linux) with data via GOG
 License:        LicenseRef-Proprietary
 URL:            https://www.gog.com/game/torchlight_ii
@@ -29,17 +29,19 @@ Source4:       gog_torchlight_2_2.0.0.2.sh
 BuildArch:      noarch
 BuildRequires:  desktop-file-utils
 BuildRequires:  unzip
-Requires:       gamelaunch
+Requires:       gamelaunch >= 1.5.0
 Requires:       hicolor-icon-theme
 Requires:       (fex-emu if glibc(aarch-64))
 Requires:       (mesa-libGL if glibc(x86-64))
 Requires:       (libX11 if glibc(x86-64))
 Requires:       (libXext if glibc(x86-64))
+Requires:       (mesa-libGLU if glibc(x86-64))
 # On aarch64: x86 userland, GL/Vulkan thunks, and the microVM for 16K-page systems
 Recommends:     (fex-emu-rootfs-fedora if glibc(aarch-64))
 Recommends:     (fex-emu-thunks if glibc(aarch-64))
 Recommends:     (muvm if glibc(aarch-64))
 Provides:       torchlight2
+Conflicts:      torchlight2-wine-gog
 
 %description
 Torchlight II (native Linux) with data via GOG
@@ -59,6 +61,5 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/torchlight2.desktop
 %files -f work/files.list
 
 %changelog
-* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.25.9.7-4
-- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
-- Switch to gamelaunch
+* Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.25.9.7-7
+- LAN games use UDP port 4560 (UDPORT in local_settings.txt), so a firewall can allow them

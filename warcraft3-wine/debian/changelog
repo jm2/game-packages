@@ -1,5 +1,5 @@
-warcraft3-wine (1.27-2) unstable; urgency=medium
+warcraft3-wine (1.29.2.9232-1) unstable; urgency=medium
 
-  * Switch to gamelaunch (umu/Proton default, system wine fallback)
+  * Update to 1.29.2.9232: one Warcraft III.exe for both games (Reign of Chaos with -classic), Direct3D 9 through DXVK instead of -opengl, intro movies no longer disabled, Battle.net launcher files left out; saves, replays and maps move to the Wine prefix's Documents and Saved Games
 
  -- John-Michael Mulesa <jmulesa@gmail.com>  Mon, 02 Nov 2026 20:00:00 -0500

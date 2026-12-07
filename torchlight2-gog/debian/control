@@ -9,7 +9,8 @@ Rules-Requires-Root: no
 
 Package: torchlight2-gog
 Architecture: all
-Depends: gamelaunch, hicolor-icon-theme, libc6 | libc6:arm64, libgl1 | libc6:arm64, libx11-6 | libc6:arm64, libxext6 | libc6:arm64, libc6:amd64 | fex-emu | box64, ${misc:Depends}
+Depends: gamelaunch (>= 1.5.0), hicolor-icon-theme, libc6 | libc6:arm64, libgl1 | libc6:arm64, libx11-6 | libc6:arm64, libxext6 | libc6:arm64, libglu1-mesa | libc6:arm64, libc6:amd64 | fex-emu | box64, ${misc:Depends}
 Provides: torchlight2
+Conflicts: torchlight2-wine-gog
 Description: Torchlight II (native Linux) with data via GOG
  Torchlight II (native Linux) with data via GOG

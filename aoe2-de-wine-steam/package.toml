@@ -1,7 +1,7 @@
 name = "aoe2-de-wine-steam"
 family = "wine-steam"
 id = "aoe2-de"
-release = 5
+release = 6
 summary = "Age of Empires II: DE using Wine with data via Steam, ageLANServer for LAN"
 description = """
 Age of Empires II: Definitive Edition (with the Enhanced Graphics Pack), run
@@ -10,7 +10,7 @@ from Steam and the Goldberg Steam emulator (gbe-fork-bin). ageLANServer and
 its launcher companion DLLs restore LAN multiplayer lobbies without the
 official servers."""
 url = "https://steamdb.info/app/813780/"
-changelog = ["Link Goldberg from /opt/gbe-fork and the companion DLLs from /opt/agelanserver-companion so the game starts under umu/Proton"]
+changelog = ["Include the Enhanced Graphics Pack (depot 1039811), which a since-fixed fetch-steam bug had left out of the previous build"]
 remove_files = ["lan.sh", "lan-client.sh", "lan-wine.sh", "aoe2-de-lan.conf", "aoe2-de.sh", "ColdClientLoader.ini", "configs.app.ini", "configs.user.ini",
                 "achievements.json", "supported_languages.txt"]
 extra_files = ["gbe.configs.app.ini", "gbe.configs.user.ini", "gbe.achievements.json",

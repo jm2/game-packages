@@ -2,10 +2,10 @@ name = "knockoutcity-server"
 family = "wine-local"
 id = "knockoutcity-server"
 version = "10.0.269701"
-release = 1
+release = 3
 summary = "Knockout City Private Server Edition dedicated server, using Wine"
 url = "https://www.velanstudios.com/games?game=knockout-city"
-changelog = ["Initial package"]
+changelog = ["README: the Windows (GooGet) package and its koc.ps1 launcher"]
 extra_files = ["koc", "knockoutcity-server.xml"]
 description = """
 Velan Studios' Private Hosted Server for Knockout City (version 10.0), run
@@ -29,7 +29,19 @@ open; on firewalld: `firewall-cmd --add-service=knockoutcity --permanent`.
 join a server found on the LAN; `--host`, `--join ADDR[:PORT]` and `--scan`
 skip the question. The player name defaults to the machine's short host name;
 `--name` and `--secret` are remembered in `~/.config/knockoutcity/launcher.conf`.
-Every server keeps its own player database, so use the same name each time."""
+Every server keeps its own player database, so use the same name each time.
+
+On Windows, the knockoutcity-server GooGet package (`googet install
+knockoutcity-server`, plus knockoutcity-steam for the game) installs Velan's
+server with its bundled PostgreSQL and Redis, and `koc.ps1`, this launcher for
+Windows PowerShell with the same options and LAN announcements, so Windows and
+Linux servers and players find each other. Start Menu: "Knockout City Server"
+runs a server in a console window (Ctrl+C stops it), "Knockout City (LAN)"
+hosts or joins a game. Settings are in `%APPDATA%\\knockoutcity\\launcher.conf`,
+the server's database and logs in `%LOCALAPPDATA%\\KnockoutCityServer\\`; don't
+run it as Administrator (its PostgreSQL refuses to start). The package opens
+the firewall for KnockoutCityServer.exe and UDP 23599 (the LAN list), to the
+local subnet only."""
 
 [[source.files]]
 name = "KnockoutCity-Server-10.0-269701.zip"
@@ -72,7 +84,3 @@ terminal = true
 arch = ["postgresql", "valkey", "python", "util-linux"]
 fedora = ["postgresql-server", "postgresql", "valkey", "python3", "util-linux"]
 debian = ["postgresql", "valkey-server | redis-server", "python3"]
-
-[rpm]
-release_offset = 1
-changelog = ["Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it"]

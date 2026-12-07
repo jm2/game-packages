@@ -1,0 +1,45 @@
+name = "minimetro-wine-gog"
+family = "wine-gog"
+id = "minimetro"
+version = "57"
+release = 1
+summary = "Mini Metro using Wine with data via GOG"
+url = "https://www.gog.com/game/mini_metro"
+provides = ["minimetro"]
+conflicts = ["minimetro", "minimetro-gog", "minimetro-hib", "minimetro-steam", "minimetro-wine-steam"]
+changelog = ["Initial package (GOG's Windows installer for release-57, build 202609291137)"]
+notes = """
+GOG's Windows installer for release-57 (build 202609291137, game version
+2.57.1), a 32-bit build (the only executable it ships).
+
+Settings and saves stay in the Wine prefix (its registry and
+`AppData/LocalLow/Dinosaur Polo Club/Mini Metro/`, under
+`~/.local/share/gamelaunch/minimetro/prefix-*/drive_c/users/`): gamelaunch's
+shared `userdata/` doesn't include LocalLow, so the umu and system-wine
+prefixes keep separate progress."""
+
+[[source.files]]
+name = "setup_mini_metro_202609291137_(release-57)_(94413).exe"
+url = "gogdownloader://mini_metro/en1installer0"
+sha256 = "095ecf915c6696285f93bdbef139c09e17f69aa17ad787a3f17d5ca96790233c"
+extract = "inno"
+
+[icon]
+ico = "goggame-*.ico"
+
+[hooks]
+post_prepare = """
+# The game is at the installer root; app/ holds GOG's icon.
+if [ -d app ]; then cp -a app/. .; rm -rf app; fi
+rm -rf __redist commonappdata tmp
+"""
+
+[launcher]
+exe = "Mini Metro.exe"
+legacy_dirs = []
+
+[desktop]
+name = "Mini Metro"
+comment = "Minimalist subway layout game (Wine)"
+categories = "Game;StrategyGame;Simulation;"
+keywords = "subway;metro;puzzle;strategy"

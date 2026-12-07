@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Counter-Strike: Source
+Comment=Counter-Strike: Source (Wine)
+Exec=css
+Icon=css
+Terminal=false
+Categories=Game;ActionGame;Shooter;

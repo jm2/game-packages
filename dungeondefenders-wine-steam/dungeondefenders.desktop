@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Dungeon Defenders
+Comment=Dungeon Defenders (Wine)
+Exec=dungeondefenders
+Icon=dungeondefenders
+Terminal=false
+Categories=Game;ActionGame;StrategyGame;

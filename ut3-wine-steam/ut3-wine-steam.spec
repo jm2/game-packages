@@ -17,7 +17,7 @@
 Name:           ut3-wine-steam
 # Version of the cached Steam download (tools/fetch-steam): <game version>.b<Steam build ID>.
 Version:        %(PT_SRCDIR=%{_sourcedir} PT_WORK=/nonexistent bash %{_sourcedir}/build.sh version 2>/dev/null || echo 0)
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Unreal Tournament 3 Black using Wine with data via Steam
 License:        LicenseRef-Proprietary
 URL:            https://store.steampowered.com/app/13210/Unreal_Tournament_3_Black/
@@ -29,8 +29,10 @@ Source4:       ut3.png
 
 BuildArch:      noarch
 BuildRequires:  desktop-file-utils
+BuildRequires:  gbe-fork-bin
 BuildRequires:  python3
 Requires:       gamelaunch
+Requires:       gbe-fork-bin >= 2026.09.27-2
 Requires:       hicolor-icon-theme
 Requires:       (umu-launcher if glibc(aarch-64))
 Requires:       (fex-emu if glibc(aarch-64))
@@ -62,4 +64,4 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/ut3.desktop
 %changelog
 * Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com>
 - Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
-- Switch to gamelaunch (umu/Proton default, system wine fallback)
+- Replace Binaries/steam_api.dll with gbe-fork-bin: UMU-Proton 11 aborts when the game loads its bundled steamclient.dll without a running Steam client

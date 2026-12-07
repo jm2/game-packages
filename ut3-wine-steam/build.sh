@@ -13,7 +13,9 @@ PT_NO_DATA=
 PT_VERSION_EXE=Binaries/UT3.exe
 PT_STEAM_VERSION_BASE=2.1
 PT_VERSION_STATIC=0
-PT_GBE_LIBS=()
+PT_GBE_LIBS=(Binaries/steam_api.dll)
+PT_GBE_FLAVOUR=regular
+PT_GBE_LINUX_ARCH=x64
 
 pt_fetch() {
     local dir; dir=$(pt_steam_fetch 13210 windows )

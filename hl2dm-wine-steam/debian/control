@@ -1,0 +1,15 @@
+Source: hl2dm-wine-steam
+Section: contrib/games
+Priority: optional
+Maintainer: John-Michael Mulesa <jmulesa@gmail.com>
+Build-Depends: debhelper-compat (= 13), curl, ca-certificates, gbe-fork-bin, python3
+Standards-Version: 4.7.0
+Homepage: https://store.steampowered.com/app/320/HalfLife_2_Deathmatch/
+Rules-Requires-Root: no
+
+Package: hl2dm-wine-steam
+Architecture: all
+Depends: gamelaunch, gbe-fork-bin (>= 2026.09.27-2), hicolor-icon-theme, umu-launcher | wine | libc6:arm64, libc6:amd64 | umu-launcher, libc6:amd64 | fex-emu | box64, ${misc:Depends}
+Conflicts: hl2dm-steam
+Description: Half-Life 2: Deathmatch using Wine with data via Steam
+ Half-Life 2: Deathmatch using Wine with data via Steam

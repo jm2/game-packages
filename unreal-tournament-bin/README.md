@@ -6,7 +6,8 @@ included: install one of
 
 - `unreal-tournament-data-gog` (GOG installer you download yourself),
 - `unreal-tournament-data-steam` (Steam, via steamcmd),
-- `unreal-tournament-data-archiveorg` (the GOTY CD 1 image from archive.org).
+- `unreal-tournament-data-archiveorg` (the GOTY CD images from archive.org, with the
+  ChaosUT and Rocket Arena mods).
 
 Start the game with `unreal-tournament` or from the desktop menu. Arguments
 are passed to the game, e.g. `unreal-tournament -log` or

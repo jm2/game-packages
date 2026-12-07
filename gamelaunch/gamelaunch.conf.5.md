@@ -16,7 +16,7 @@ A bash fragment of plain assignments, sourced by `gamelaunch`. A copy in
 | `WRITABLE` | `0` | `1`: run from a per-user overlay (real dirs + symlinks into `GAME_DIR`) so the game can create files next to its binaries. |
 | `WRITABLE_COPY=( globs )` | – | Files the game rewrites in place; copied (not linked) into the overlay on first use. |
 | `NATIVE_ENV=( "K=V" )` | – | Exported for native games. |
-| `DXVK` | `1` | Wine backend: link the distro DXVK into the prefix and override d3d8/9/10core/11/dxgi. Ignored under umu (Proton ships DXVK). |
+| `DXVK` | `1` | Wine backend: link DXVK into the prefix and load d3d8/9/10core/11/dxgi native first. Each architecture uses the first of `$DXVK_DIR`, dxvk-bin (`/usr/share/dxvk`) and Debian's `dxvk-wine64`/`dxvk-wine32`. Fedora's `wine-dxvk` can't be linked (builtin DLLs, 64-bit only); it counts where its alternatives select it. Without DXVK for the game's architecture, Direct3D runs on WineD3D and gamelaunch warns, naming the package to install. Ignored under umu (Proton ships DXVK). `0` for games that don't use Direct3D 8-11 (Vulkan or OpenGL). |
 | `UMU_ID` | `umu-default` | umu GAMEID (`umu-<steam appid>` picks up protonfixes). |
 | `WINE_ARCH` | `win64` | WINEARCH for new wine-backend prefixes. |
 | `WINE_DLL_OVERRIDES` | – | Extra `WINEDLLOVERRIDES` entries. |
@@ -32,6 +32,7 @@ A bash fragment of plain assignments, sourced by `gamelaunch`. A copy in
 | `BOOTSTRAP_FILE` | last URL component | File name to save the installer as. |
 | `BOOTSTRAP_ARGS=( )` | – | Arguments for the installer. |
 | `LEGACY_DIRS=( paths )` | – | Old prefix locations (e.g. `~/.dirt2/wine`) adopted once by the wine backend. |
+| `SETTINGS_DEFAULTS=( "file\|pattern\|line\|encoding" )` | – | Settings written into the game's own per-user settings file before each start (e.g. a fixed LAN port a firewall can allow). `file`: `@data/<path>` (XDG data dir), `@userdata/<path>` (a Wine game's shared Documents/AppData/Saved Games) or `~/<path>`. A line matching the extended regex `pattern` means the setting is already as wanted (this value or one the user chose) and nothing changes. Otherwise `line` (`KEY = value` or `KEY : value`, which must match `pattern`) replaces the first line with the same KEY, such as the game's default, drops any others, or is appended. `encoding`: `utf-16le` or empty (UTF-8), used when gamelaunch creates the file; an existing file keeps its encoding (a UTF-16LE byte-order mark is recognised), BOM and line endings. To opt out, set `SETTINGS_DEFAULTS=()` in a copy of the config under `/etc/gamelaunch/games/`. |
 
 Per-user state: `${XDG_DATA_HOME:-~/.local/share}/gamelaunch/<id>/` with
 `prefix-umu/`, `prefix-wine/`, `userdata/` (Documents, AppData, Saved Games

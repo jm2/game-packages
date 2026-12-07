@@ -1,12 +1,13 @@
 name = "unreal-tournament-data-archiveorg"
 family = "data-url"
 version = "436"
-release = 4
-summary = "Unreal Tournament 99 (GOTY) data from the archive.org CD image"
+release = 6
+summary = "Unreal Tournament 99 (GOTY) data from the archive.org CD images"
 description = """
-Game data for Unreal Tournament: Game of the Year Edition, unpacked from the
-GOTY CD 1 image on archive.org and installed to /opt/unreal-tournament. Play
-it with the native OldUnreal binaries from unreal-tournament-bin."""
+Game data for Unreal Tournament: Game of the Year Edition, unpacked from both
+GOTY CD images on archive.org and installed to /opt/unreal-tournament: the
+game, and the ChaosUT and Rocket Arena mods from CD 2. Play it with the
+native OldUnreal binaries from unreal-tournament-bin."""
 url = "https://archive.org/details/ut-goty"
 target = "/opt/unreal-tournament"
 provides = ["unreal-tournament-data"]
@@ -15,20 +16,41 @@ changelog = [
   "Generated package (tools/gen.py); builds for Arch, Fedora and Debian",
   "Decompress the CD's .unr.uz maps at build time with OldUnreal's ucc-bin (the game cannot load them from /opt)",
   "Drop the files unreal-tournament-bin ships in any letter case, the old Windows ini and localisation files",
+  "Add ChaosUT and Rocket Arena (21 maps) from the GOTY's CD 2",
 ]
 notes = """
-81 of the CD's maps are UZ-compressed. 469e would try to decompress them into
-the read-only /opt/unreal-tournament/Maps on first start and fail, so the
+81 of CD 1's maps and all 21 of CD 2's are UZ-compressed. 469e would try to
+decompress them into the read-only /opt/unreal-tournament/Maps on first start and fail, so the
 build decompresses them with ucc-bin from OldUnreal's 469e Linux patch (the
 same step OldUnreal's installer runs). That means the build runs an OldUnreal
 binary for the build machine's architecture (x86_64 or aarch64), and the
-patch tarballs are build sources of this package."""
+patch tarballs are build sources of this package.
+
+From CD 2 the package takes what its installer's ChaosUT and Rocket Arena
+options copy. The S3TC textures, which the installer leaves off by default and
+which would replace CD 1's, are left out.
+
+Rocket Arena and the ChaosUT maps can be hosted for other players as they are.
+To use ChaosUT's mutators on other maps, add these lines to
+`[Engine.GameEngine]` in the host's `~/.utpg/System/UnrealTournament.ini`
+(start the game once to create it), or the other players don't load the mod:
+
+    ServerPackages=ChaosUT
+    ServerPackages=UTChaosMap
+    ServerPackages=ChaosUTRHUD
+    ServerPackages=ChaosUTMiscMuts"""
 
 [[source.files]]
 name = "UT_GOTY_CD1.iso"
 url = "https://archive.org/download/ut-goty/UT_GOTY_CD1.iso"
 sha256 = "e184984ca88f001c5ddd52035d76cd64e266e26c74975161b5ed72366c74704f"
 extract = "iso"
+
+# Unpacked by the post_prepare hook: only its mods.
+[[source.files]]
+name = "UT_GOTY_CD2.iso"
+url = "https://archive.org/download/ut-goty/UT_GOTY_CD2.iso"
+sha256 = "d95d8ee1cf95562ee023fd54035ec8813d4275f63d1847423220986edc8d00d8"
 
 [[source.files]]
 name = "OldUnreal-UTPatch469e-Linux-amd64.tar.bz2"
@@ -49,6 +71,25 @@ recommends = ["unreal-tournament-bin"]
 
 [hooks]
 post_prepare = '''
+# ChaosUT and Rocket Arena from CD 2, as its installer lays them out (the
+# ChaosUTGroup and RAUTGroup in its System/Manifest.ini; CD 2 spells Maps
+# "maps"). The .int files, which list the mods' game types, mutators and menus,
+# go with 469's own: 469 reads System first, so from there Rocket Arena would
+# always be the first game type, the one a new profile has selected.
+c=$PT_WORK/cd2
+rm -rf "$c"; mkdir -p "$c"
+bsdtar -xf "$(pt_need_source UT_GOTY_CD2.iso)" -C "$c" \
+    maps Sounds Help/chaosut System Textures/chaostex.utx Textures/chaostex2.utx \
+    Textures/JezzTex.utx Textures/Jezztex2.utx Textures/SnowDog.utx
+cp -a "$c"/maps/*.unr.uz Maps/
+cp -a "$c"/Sounds/chaossounds*.uax Sounds/
+cp -a "$c"/Textures/*.utx Textures/
+cp -a "$c"/System/ChaosUT*.u "$c"/System/RocketArena*.u "$c"/System/UTChaosMap.u System/
+cp -a "$c"/Help/chaosut Help/
+install -Dm644 -t SystemLocalized/int "$c"/System/ChaosUT.int \
+    "$c"/System/ChaosUTMiscMuts.int "$c"/System/RocketArena.int
+rm -rf "$c"
+
 # Decompress Maps/*.unr.uz with ucc-bin from the 469e patch, in a scratch
 # game tree (System = patch System/ + System64/ or SystemARM64/).
 case $(uname -m) in
@@ -111,9 +152,9 @@ fi
 
 [goo]
 description = """
-Game data for Unreal Tournament: Game of the Year Edition, unpacked from the
-GOTY CD 1 image on archive.org (with UZ-compressed maps decompressed at build
-time) and installed to C:\\Program Files\\Games\\unreal-tournament. Play it
+Game data for Unreal Tournament: Game of the Year Edition, unpacked from both
+GOTY CD images on archive.org (with UZ-compressed maps decompressed at build
+time), including ChaosUT and Rocket Arena from CD 2, and installed to C:\\Program Files\\Games\\unreal-tournament. Play it
 with unreal-tournament-bin."""
 # Windows release 5 (= 4 + 1) adds the Unreal Tournament (OldUnreal) shortcut.
 release_offset = 1
@@ -124,7 +165,3 @@ target = "unreal-tournament/System/UnrealTournament.exe"
 args = "-SETHOMEDIR=\"%APPDATA%\\UnrealTournament\\System\""
 description = "Unreal Tournament: Game of the Year Edition"
 requires = "unreal-tournament/System/UnrealTournament.exe"
-
-[rpm]
-release_offset = 1
-changelog = ["Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it"]

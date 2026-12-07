@@ -1,5 +1,6 @@
-minimetro-gog (57-1) unstable; urgency=medium
+minimetro-gog (57-3) unstable; urgency=medium
 
   * Initial package (GOG release-57, build 202609291145)
+  * Conflict with minimetro-wine-gog (same /opt/minimetro and minimetro command)
 
  -- John-Michael Mulesa <jmulesa@gmail.com>  Mon, 02 Nov 2026 20:00:00 -0500

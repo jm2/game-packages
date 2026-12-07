@@ -48,8 +48,11 @@ fedora = ["knockoutcity-server"]
 debian = ["knockoutcity-server"]
 
 [goo]
-# Windows release 2 (= 1 + 1): drops the Linux-only knockoutcity-wine conflict.
-release_offset = 1
+# Windows release 3 (= 1 + 2): drops the Linux-only knockoutcity-wine conflict
+# (2), and depends on knockoutcity-server, which brings the host/join launcher
+# (koc.ps1, "Knockout City (LAN)") as on Linux (3).
+release_offset = 2
+deps = ["knockoutcity-server"]
 
 [rpm]
 release_offset = 1

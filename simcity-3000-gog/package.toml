@@ -3,14 +3,16 @@ family = "native-gog"
 id = "simcity3000"
 version = "2.0"
 native32 = true   # 32-bit x86: FEX on aarch64, box64 cannot run it
-release = 4
+release = 6
 summary = "SimCity 3000 Unlimited (Loki Linux port) with data via GOG"
 url = "https://www.gog.com/game/simcity_3000"
+conflicts = ["simcity-3000-wine-gog"]
 remove_files = ["simcity3000.sh", "simcity3000.install"]
 changelog = [
   "Generated package; launcher via gamelaunch",
   "Pin the liflg 2.0a patch archive to a commit instead of a branch",
   "Update to GOG's 2.0.949(A) ddrawfix installer (build 77026)",
+  "Conflict with simcity-3000-wine-gog (same /opt/simcity3000 and simcity3000 command)",
 ]
 notes = """
 Runs Loki's native SimCity 3000 Unlimited 2.0a with the GOG data. Sound uses
@@ -105,7 +107,3 @@ debian = ["osspd"]
 [desktop]
 name = "SimCity 3000 Unlimited"
 categories = "Game;Simulation;"
-
-[rpm]
-release_offset = 1
-changelog = ["Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it"]

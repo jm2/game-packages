@@ -1,0 +1,69 @@
+name = "torchlight2-wine-gog"
+family = "wine-gog"
+id = "torchlight2"
+version = "1.25.9.5b"
+release = 3
+summary = "Torchlight II using Wine with data via GOG"
+url = "https://www.gog.com/game/torchlight_ii"
+provides = ["torchlight2"]
+conflicts = ["torchlight2-gog"]
+changelog = ["LAN games use UDP port 4560 (UDPORT in local_settings.txt), so a firewall can allow them"]
+notes = """
+GOG's Windows build is Torchlight II 1.25.9.5 (installer 1.25.9.5b, build
+23102); torchlight2-gog, the native Linux build, is 1.25.9.7. They play LAN
+games together all the same (verified offline in both directions).
+
+`torchlight2` starts the game (Torchlight2.exe); `torchlight2 -m` starts GOG's
+mod launcher (ModLauncher.exe) instead.
+
+LAN play: games are found by UDP broadcast on port 4549 (from 4549 to 4549),
+and on Linux game traffic uses UDP port 4560, so a firewall needs UDP 4549 and
+4560 open. The game's own default is a random port (`UDPORT :0` in
+`local_settings.txt`, in `Documents/My Games/Runic Games/Torchlight 2/` under
+`~/.local/share/gamelaunch/torchlight2/userdata/`); `torchlight2` sets
+`UDPORT :4560` there before each start unless you chose another port yourself.
+The Windows package keeps the random port: its firewall rule allows the
+program. Offline LAN play with the native build was verified on 2026-12-04,
+either one hosting."""
+
+[[source.files]]
+name = "setup_torchlight_2_1.25.9.5b_(23102).exe"
+url = "gogdownloader://torchlight_ii/en1installer0"
+sha256 = "9a0f14e1f67b8f4706150427ae8da69b383a894fa3ddfa777d0d67dbe96bc0c1"
+extract = "inno"
+
+[icon]
+ico = "goggame-*.ico"
+
+[hooks]
+post_prepare = """
+# The game is at the installer root; app/ holds editor data and GOG's icon.
+if [ -d app ]; then cp -a app/. .; rm -rf app; fi
+# Keep the 32-bit VC++ 2008 and 2010 runtime installers (prereqs): the game
+# links msvcr90/msvcp90 (side-by-side) and its OpenSSL DLLs msvcr100.
+mkdir -p redist
+mv __redist/MSVC2008/vcredist_x86.exe redist/vcredist2008_x86.exe
+mv __redist/MSVC2010/vcredist_x86.exe redist/vcredist2010_x86.exe
+rm -rf __redist commonappdata tmp
+"""
+
+[launcher]
+exe = "Torchlight2.exe"
+legacy_dirs = []
+prereqs = [
+  "vcrun2008|redist/vcredist2008_x86.exe /q",
+  "vcrun2010|redist/vcredist2010_x86.exe /q /norestart",
+]
+variants = [
+  { flag = "g", exe = "Torchlight2.exe", description = "the game" },
+  { flag = "m", exe = "ModLauncher.exe", description = "GOG's mod launcher" },
+]
+default_variant = "g"
+settings_defaults = [
+  { file = "@userdata/Documents/My Games/Runic Games/Torchlight 2/local_settings.txt", match = '^UDPORT *: *[1-9]', line = "UDPORT :4560", encoding = "utf-16le" },
+]
+
+[desktop]
+name = "Torchlight II"
+comment = "Torchlight II (Wine)"
+categories = "Game;RolePlaying;"

@@ -18,6 +18,14 @@ jobs:
         run: |
           python tools/munkipack.py --check
           python -m unittest discover -s tools -p 'test_*.py'
+      - name: gamelaunch --version matches its packages
+        run: |
+          v=$(bash gamelaunch/gamelaunch --version | cut -d' ' -f2)
+          a=$(sed -n 's/^pkgver=//p' gamelaunch/PKGBUILD)
+          r=$(sed -n 's/^Version: *//p' gamelaunch/gamelaunch.spec)
+          d=$(sed -n '1s/^gamelaunch (\([^-]*\)-.*/\1/p' gamelaunch/debian/changelog)
+          echo "script $v, PKGBUILD $a, spec $r, debian $d"
+          [ "$v" = "$a" ] && [ "$v" = "$r" ] && [ "$v" = "$d" ]
       - name: shellcheck
         run: |
           sudo apt-get -qq update && sudo apt-get -qq install -y shellcheck desktop-file-utils
@@ -64,11 +72,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pkg: [gamelaunch, gbe-fork-bin, xlln-bin, agelanserver-companion-bin]
+        pkg: [dxvk-bin, gamelaunch, gbe-fork-bin, xlln-bin, agelanserver-companion-bin]
     steps:
       - uses: actions/checkout@v4
       - name: Build ${{ matrix.pkg }}
-        run: OUT="$RUNNER_TEMP/out" tools/container-build "${{ matrix.pkg }}" all
+        # NODEPS as in tools/build-all: Arch builds don't install AUR-only or
+        # jm2 dependencies (gamelaunch depends on dxvk-bin).
+        run: NODEPS=1 OUT="$RUNNER_TEMP/out" tools/container-build "${{ matrix.pkg }}" all
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.pkg }}

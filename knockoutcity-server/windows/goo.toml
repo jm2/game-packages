@@ -1,0 +1,89 @@
+# GooGet (Windows) package; built by tools/goo-build.
+# Hand-written: knockoutcity-server is a wine-local package, for which
+# tools/gen.py writes no Windows manifest (and leaves this one alone).
+name = "knockoutcity-server"
+version = "10.0.269701"
+release = 1
+arch = "x86_64"
+description = """
+Velan Studios' Private Hosted Server for Knockout City (version 10.0), with
+the PostgreSQL and Redis it bundles, plus koc.ps1: the Linux package's
+launcher ported to PowerShell, which announces the server on the LAN and
+lets players host a game or join one announced there. Windows and Linux
+servers and players find each other.
+
+Start Menu: "Knockout City Server" runs a dedicated server in a console
+window; "Knockout City (LAN)" hosts a game on this PC or joins a LAN server
+(it needs the game: knockoutcity-steam). The player name defaults to the
+computer name; settings go to %APPDATA%\\knockoutcity\\launcher.conf. Each
+user's server keeps its player database in
+%LOCALAPPDATA%\\KnockoutCityServer\\vonline_postgresql. Don't run the server
+as Administrator: its PostgreSQL refuses to start then."""
+license = "LicenseRef-Proprietary"
+url = "https://www.velanstudios.com/games?game=knockout-city"
+release_notes = ["Initial GooGet package (Velan's KnockoutCity-Server-10.0-269701.zip with its bundled PostgreSQL and Redis, and koc.ps1)"]
+
+# The zip's own layout (readme.txt, eula.txt, KnockoutCityServer\ with the
+# exe, data.zip and tools\), plus koc.ps1. The server opens data.zip and
+# tools\ relative to its working directory, which koc.ps1 sets.
+[files]
+"knockoutcity-server" = "<ProgramFiles>/Games/knockoutcity-server"
+
+# The server: TCP 23600 and UDP 23600-23699 by default (other ports with
+# koc.ps1 --port). Its PostgreSQL and Redis listen on 127.0.0.1 only.
+[[firewall]]
+name = "Knockout City Server (KnockoutCityServer.exe)"
+program = "knockoutcity-server/KnockoutCityServer/KnockoutCityServer.exe"
+
+# LAN announcements, which koc.ps1 (Windows PowerShell) listens for when it
+# looks for servers: a port rule, so powershell.exe isn't opened as a whole.
+[[firewall]]
+name = "Knockout City LAN server list (UDP 23599)"
+protocol = "UDP"
+ports = "23599"
+
+# The Start Menu entries run koc.ps1 through Windows PowerShell, which
+# [[shortcut]] can't do (its targets must be files in the package); $menu is
+# set by goopack. The server's exe provides the icon.
+[script]
+install = '''
+$dir = Join-Path $env:ProgramFiles 'Games\knockoutcity-server'
+$ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+$run = '-NoProfile -ExecutionPolicy Bypass -File "' + (Join-Path $dir 'koc.ps1') + '"'
+$icon = (Join-Path $dir 'KnockoutCityServer\KnockoutCityServer.exe') + ',0'
+New-Item -ItemType Directory -Force -Path $menu | Out-Null
+$sh = New-Object -ComObject WScript.Shell
+foreach ($s in @(
+    @('Knockout City Server', 'server --pause', 'Run a Knockout City server, announced on the LAN'),
+    @('Knockout City (LAN)', 'client --pause', 'Knockout City: host a game on this PC or join a LAN server'))) {
+    $l = $sh.CreateShortcut((Join-Path $menu ($s[0] + '.lnk')))
+    $l.TargetPath = $ps
+    $l.Arguments = $run + ' ' + $s[1]
+    $l.WorkingDirectory = $dir
+    $l.IconLocation = $icon
+    $l.Description = $s[2]
+    $l.Save()
+}
+'''
+uninstall = '''
+foreach ($n in 'Knockout City Server', 'Knockout City (LAN)') {
+    Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $menu ($n + '.lnk'))
+}
+if ((Test-Path $menu) -and -not (Get-ChildItem $menu)) { Remove-Item $menu }
+'''
+
+# Velan no longer hosts the zip; this is the Internet Archive's byte-identical
+# capture that the Linux package uses (same file, same cache directory).
+[[source]]
+name = "KnockoutCity-Server-10.0-269701.zip"
+url = "https://web.archive.org/web/20230630034555id_/https://chonky-delivery-network.akamaized.net/KnockoutCity-Server-10.0-269701.zip"
+sha256 = "edbbf6a2a1ff57f3583ee3aed0214d80340b9afe36c97eff6af8759a8431bda5"
+
+[stage]
+# $SRC: downloaded sources; $STAGE: the tree [files] maps from.
+source_dir = "knockoutcity-server"
+script = '''
+mkdir -p "$STAGE/knockoutcity-server"
+unzip -q -o "$SRC/KnockoutCity-Server-10.0-269701.zip" -d "$STAGE/knockoutcity-server"
+cp "$PKGDIR/windows/koc.ps1" "$STAGE/knockoutcity-server/"
+'''

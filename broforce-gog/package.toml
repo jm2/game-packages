@@ -2,16 +2,17 @@ name = "broforce-gog"
 family = "native-gog"
 id = "broforce"
 version = "3148"
-release = 2
+release = 4
 summary = "Broforce (native Linux) with data via GOG"
 url = "https://www.gog.com/game/broforce"
 provides = ["broforce"]
-conflicts = ["broforce-steam"]
+conflicts = ["broforce-steam", "broforce-wine-gog"]
 remove_files = ["broforce.sh"]
 changelog = [
   "Switch to gamelaunch; saves go to a per-user overlay instead of a world-writable /opt/broforce",
   "Update to GOG's Forever HF Linux installer (build 71321, game 1.0.3148)",
   "Declare glib2, which the Unity player links",
+  "Conflict with broforce-wine-gog (same /opt/broforce and broforce command)",
 ]
 
 [[source.files]]
@@ -36,7 +37,3 @@ categories = "Game;ActionGame;"
 arch = ["glib2", "libgl", "libx11", "libxext"]
 fedora = ["glib2", "mesa-libGL", "libX11", "libXext"]
 debian = ["libglib2.0-0t64", "libgl1", "libx11-6", "libxext6"]
-
-[rpm]
-release_offset = 1
-changelog = ["Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it"]

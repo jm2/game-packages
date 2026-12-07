@@ -1,6 +1,6 @@
 #!/usr/bin/make -f
 DEB_HOST_ARCH ?= $(shell dpkg-architecture -qDEB_HOST_ARCH)
-VER := 0.1.0
+VER := 0.1.1
 ETQWVER := 1.5
 OEARCH := $(if $(filter arm64,$(DEB_HOST_ARCH)),arm64,x64)
 D := $(CURDIR)/debian/openetqw-bin

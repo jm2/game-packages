@@ -31,3 +31,15 @@ join a server found on the LAN; `--host`, `--join ADDR[:PORT]` and `--scan`
 skip the question. The player name defaults to the machine's short host name;
 `--name` and `--secret` are remembered in `~/.config/knockoutcity/launcher.conf`.
 Every server keeps its own player database, so use the same name each time.
+
+On Windows, the knockoutcity-server GooGet package (`googet install
+knockoutcity-server`, plus knockoutcity-steam for the game) installs Velan's
+server with its bundled PostgreSQL and Redis, and `koc.ps1`, this launcher for
+Windows PowerShell with the same options and LAN announcements, so Windows and
+Linux servers and players find each other. Start Menu: "Knockout City Server"
+runs a server in a console window (Ctrl+C stops it), "Knockout City (LAN)"
+hosts or joins a game. Settings are in `%APPDATA%\knockoutcity\launcher.conf`,
+the server's database and logs in `%LOCALAPPDATA%\KnockoutCityServer\`; don't
+run it as Administrator (its PostgreSQL refuses to start). The package opens
+the firewall for KnockoutCityServer.exe and UDP 23599 (the LAN list), to the
+local subnet only.

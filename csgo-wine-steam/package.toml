@@ -1,0 +1,62 @@
+name = "csgo-wine-steam"
+family = "wine-steam"
+id = "csgo"
+release = 1
+summary = "Counter-Strike: Global Offensive (2023) using Wine with data via Steam"
+url = "https://store.steampowered.com/app/4465480/"
+extra_files = ["csgo.png"]
+conflicts = ["csgo-steam"]
+changelog = ["Initial package: the Windows build with Goldberg (gbe-fork) for offline LAN play"]
+notes = """
+The final 2023 release of CS:GO (1.38.8.1), from Steam app 4465480, with
+Goldberg (gbe-fork) in place of Steam: LAN games need no Steam client and no
+internet. Goldberg reports CS:GO's own app ID, 730. The Windows build is
+32-bit only; `-insecure` lets it start without a Steam client. On Fedora and
+Debian, which can't run the native build, this is the package to use;
+elsewhere csgo-steam is the native Linux build. Windows and Linux players can
+play together.
+
+Without Valve's game coordinator the main menu keeps showing "Connecting to
+the CS:GO network"; ignore it. There is no inventory and no progression.
+
+LAN play: the launcher passes `-insecure -console +sv_lan 1`. One player
+starts a map from the console (`game_type 0; game_mode 1; map de_dust2`); the
+others type `connect <host IP>` in the console. Games started this way don't
+appear in the LAN server list. Ports: UDP and TCP 27015 (game) on the host;
+UDP 47584 (broadcast) and TCP 47584 (Goldberg's LAN discovery) on every
+machine.
+
+Your player name is this computer's host name (gamelaunch sets it). To choose
+another, set account_name under [user::general] in
+`~/.local/share/gamelaunch/csgo/userdata/AppData/Roaming/GSE Saves/settings/configs.user.ini`."""
+deb = { parts = 4 }
+
+[source.steam]
+appid = 4465480
+
+[gbe]
+libs = ["bin/steam_api.dll"]
+
+[icon]
+file = "csgo.png"
+
+[install]
+remove = ["*.vdf"]
+
+[hooks]
+post_install = """
+# Goldberg must report CS:GO's own app ID (steam.inf: appID=730), not that of
+# the 2026 app (4465480) that distributes this build.
+for f in bin/steam_appid.txt bin/steam_settings/steam_appid.txt; do echo 730 > "$f"; done
+"""
+
+[launcher]
+exe = "csgo.exe"
+args = ["-insecure", "-console", "+sv_lan", "1"]
+# Source writes cfg/, downloads and logs into the game directory.
+writable = true
+
+[desktop]
+name = "Counter-Strike: Global Offensive"
+comment = "Counter-Strike: Global Offensive (Wine)"
+categories = "Game;ActionGame;Shooter;"

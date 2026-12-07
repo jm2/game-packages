@@ -1,5 +1,5 @@
 Name:           gamelaunch
-Version:        1.4.0
+Version:        1.6.1
 Release:        1%{?dist}
 Summary:        Shared launcher for wine/Proton and native game packages
 License:        0BSD
@@ -14,14 +14,18 @@ Requires:       coreutils
 Requires:       findutils
 Recommends:     umu-launcher
 Suggests:       wine
-Suggests:       wine-dxvk
+# DXVK for the system wine backend (Proton ships its own), wherever x86 wine
+# is installed. Not Fedora's wine-dxvk: it has no 32-bit DLLs, and its
+# builtin DLLs can't be linked into a prefix, only switched for every prefix
+# with alternatives.
+Requires:       (dxvk-bin if wine-core(x86-64))
 
 %description
 gamelaunch runs the Windows and native games packaged in jm2/game-packages
 from a per-game config in /usr/share/gamelaunch/games. Windows games run
 through umu-launcher (Proton) when it is installed, or through system wine
-with the distribution's DXVK. Prefixes, saves and a writable per-user copy of
-the game directory live under ~/.local/share/gamelaunch.
+with DXVK (dxvk-bin or the distribution's). Prefixes, saves and a writable
+per-user copy of the game directory live under ~/.local/share/gamelaunch.
 
 %prep
 %setup -q -c -T
@@ -43,6 +47,22 @@ install -dm755 %{buildroot}%{_datadir}/gamelaunch/games %{buildroot}%{_sysconfdi
 %dir %{_sysconfdir}/gamelaunch/games
 
 %changelog
+* Fri Dec 04 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.6.1-1
+- --version prints the package version (it printed the prefix setup version, 1)
+
+* Fri Dec 04 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.6.0-1
+- wine backend: DXVK per architecture from dxvk-bin, Debian's dxvk-wine64/32
+  (missed before) or DXVK_DIR; Fedora's wine-dxvk when alternatives select it
+- Warn, naming the package, when the game's architecture has no DXVK
+- --info shows the DXVK in use for 64-bit and 32-bit programs
+- 32-bit DXVK goes into system32 of win32 prefixes; links to a removed DXVK
+  are replaced by Wine's own DLLs
+- Requires dxvk-bin when wine-core(x86-64) is installed
+
+* Fri Dec 04 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.5.0-1
+- SETTINGS_DEFAULTS: settings written into a game's own per-user settings file
+  before each start (e.g. a fixed LAN port), keeping a value the user chose
+
 * Sat Nov 14 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.4.0-1
 - GBE_STEAMCLIENT=1: gbe steamclient.so in ~/.steam for native games that
   link the Steam API statically

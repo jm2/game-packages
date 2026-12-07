@@ -1,42 +1,70 @@
 name = "warcraft3-wine"
 family = "wine-local"
 id = "warcraft3"
-version = "1.27"
-release = 2
-summary = "Warcraft III Classic (1.27) using Wine"
+version = "1.29.2.9232"
+release = 1
+summary = "Warcraft III Classic (1.29.2) using Wine"
 url = "https://us.forums.blizzard.com/en/warcraft3/t/classic-warcraft-iii-official-installers-official-patches/21415"
-extra_files = ["warcraft3.png"]
+extra_files = ["warcraft3.png", "warcraft3-roc.cmd"]
 remove_files = ["warcraft3.sh"]
-changelog = ["Switch to gamelaunch (umu/Proton default, system wine fallback)"]
+changelog = ["Update to 1.29.2.9232: one Warcraft III.exe for both games (Reign of Chaos with -classic), Direct3D 9 through DXVK instead of -opengl, intro movies no longer disabled, Battle.net launcher files left out; saves, replays and maps move to the Wine prefix's Documents and Saved Games"]
 notes = """
-Build from your own installed copy: zip the patched (1.27) `Warcraft III`
-folder as `warcraft3.zip`. The Movies folder is disabled because the intro
-movies crash the game under Wine."""
+Build from the Warcraft III 1.29.2 (build 9232) legacy download: the zip
+`wc3-legacy-1.29.2.9232.zip`, whose top folder is `Warcraft III (Legacy)`.
+
+`warcraft3` starts The Frozen Throne, `warcraft3 -o` Reign of Chaos and
+`warcraft3 -e` the World Editor. Warcraft III remembers that it was started
+with `-classic` (Reign of Chaos) and opens Reign of Chaos from then on, even
+without it. `warcraft3 -o` therefore runs a small batch file that resets this
+when the game exits.
+
+The package leaves out the Battle.net launcher and agent (`Warcraft III
+Launcher.exe`, `.battle.net`, `Data`, `Launcher.db`, `.product.db`,
+`.build.info`, `.patch.result`) and `War3LegacyInstaller.exe`.
+`Warcraft III.exe` starts without them.
+
+1.29 doesn't write to its install folder. Replays, your own and downloaded
+maps and logs go to `Documents/Warcraft III`, and profiles,
+campaign progress and saved games to `Saved Games/Warcraft III`. Both are under
+`~/.local/share/gamelaunch/warcraft3/userdata/`. The 1.27 package kept these
+in the per-user copy of the game folder, `~/.local/share/gamelaunch/warcraft3/game/`.
+Nothing is moved from there: copy any maps and replays you want to keep
+yourself.
+
+Known issue: in testing under umu (Proton 10), the first Frozen Throne
+campaign map (Night Elf chapter one) stopped with ERROR #131. Reign of Chaos
+campaigns, custom games and LAN games worked."""
 
 [[source.files]]
-name = "warcraft3.zip"
+name = "wc3-legacy-1.29.2.9232.zip"
 url = "local"
-sha256 = "6711eaec43f800f8647226a23287f4d450074a2940e1d8c4ce554cdd7a53a113"
+sha256 = "3cd84d16bc541abbf67b93a20169f4b201b249cc02a4662835121f3905fda56c"
 extract = "zip"
-subdir = "Warcraft III"
-hint = "Zip your patched 'Warcraft III' folder as warcraft3.zip; see README.md."
+subdir = "Warcraft III (Legacy)"
+hint = "Warcraft III 1.29.2.9232 legacy download, a zip of its 'Warcraft III (Legacy)' folder"
 
 [icon]
 file = "warcraft3.png"
 
+# Battle.net launcher/agent bits; Warcraft III.exe runs without them.
+# Globs: '?' stands for the spaces in names.
+[install]
+remove = [
+  "Warcraft?III?Launcher.exe", "War3LegacyInstaller.exe", ".battle.net", "Data",
+  "Launcher.db", ".product.db", ".build.info", ".patch.result",
+]
+
 [hooks]
 post_install = """
-[ -d Movies ] && mv Movies Movies.orig
+install -m644 "$PT_SRCDIR/warcraft3-roc.cmd" "Reign of Chaos.cmd"
 """
 
 [launcher]
-exe = "Frozen Throne.exe"
-args = ["-opengl"]
-dxvk = false
-writable = true
+exe = "Warcraft III.exe"
 variants = [
-  { flag = "x", exe = "Frozen Throne.exe", description = "The Frozen Throne" },
-  { flag = "o", exe = "Warcraft III.exe", description = "Reign of Chaos" },
+  { flag = "x", exe = "Warcraft III.exe", description = "The Frozen Throne" },
+  { flag = "o", exe = "Reign of Chaos.cmd", description = "Reign of Chaos" },
+  { flag = "e", exe = "World Editor.exe", description = "World Editor" },
 ]
 default_variant = "x"
 

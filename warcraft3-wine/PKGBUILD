@@ -2,9 +2,9 @@
 # Maintainer: John-Michael Mulesa <jmulesa at gmail dot com>
 
 pkgname=warcraft3-wine
-pkgver=1.27
-pkgrel=2
-pkgdesc='Warcraft III Classic (1.27) using Wine'
+pkgver=1.29.2.9232
+pkgrel=1
+pkgdesc='Warcraft III Classic (1.29.2) using Wine'
 arch=('x86_64')
 url='https://us.forums.blizzard.com/en/warcraft3/t/classic-warcraft-iii-official-installers-official-patches/21415'
 license=('LicenseRef-Proprietary')
@@ -17,14 +17,16 @@ source=("build.sh"
         "warcraft3.desktop"
         "README.md"
         "warcraft3.png"
-        "warcraft3.zip")
-noextract=("warcraft3.zip")
-sha256sums=('88e75aec2e8c01163c9ad38cf827b942c16403cb278f38c9404c1a09e340b6fd'
-            'd06e064d01ceffed6b7ee51e5e1aa0f071912dccc1f8c1b6a460b8514550215d'
+        "warcraft3-roc.cmd"
+        "wc3-legacy-1.29.2.9232.zip")
+noextract=("wc3-legacy-1.29.2.9232.zip")
+sha256sums=('9825cb448ffa11883c7ef06b62b84eeb6ec62cfe36d17985c1c390cc3c1bd2e9'
+            '452b36a82c1d334c5d6ef2c0a31f2352d09a9d5d3885efe6ffda1b9969b95683'
             '299575a321271336c89fcd68acaf15719208630bb617871fe956015ebb89ca44'
-            '4eac4f29f8c6d7c073dd6a094b9e52b9455332058f9e6cdd31bdfdfefde211fd'
+            'effb7d75a8381f6ae4eb847997690337152dbe9c5c214f127be6335e8dfff6ba'
             'e1751a52300032a7b6b5180be2c0a24e9ea4213e42b0f1e80b1d95b64b4e5a0f'
-            '6711eaec43f800f8647226a23287f4d450074a2940e1d8c4ce554cdd7a53a113')
+            'da30472382549d2e86bde59c1df7593e4f17f392f49b868f5bef5bc59ee69e72'
+            '3cd84d16bc541abbf67b93a20169f4b201b249cc02a4662835121f3905fda56c')
 
 prepare() {
     PT_SRCDIR="${srcdir}" PT_WORK="${srcdir}/work" bash build.sh prepare

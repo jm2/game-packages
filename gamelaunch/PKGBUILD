@@ -1,19 +1,18 @@
 # Maintainer: John-Michael Mulesa <jmulesa at gmail dot com>
 
 pkgname=gamelaunch
-pkgver=1.4.0
+pkgver=1.6.1
 pkgrel=1
 pkgdesc="Shared launcher for wine (umu/Proton or system wine + DXVK) and native game packages"
 arch=('any')
 url="https://github.com/jm2/game-packages"
 license=('0BSD')
-depends=('bash')
+depends=('bash' 'dxvk-bin')
 optdepends=('umu-launcher: run Windows games through Proton (default backend)'
-            'wine: system wine backend (GAMELAUNCH_RUNNER=wine)'
-            'dxvk-bin: Direct3D 8-11 over Vulkan for the system wine backend')
+            'wine: system wine backend (GAMELAUNCH_RUNNER=wine)')
 source=("gamelaunch" "gamelaunch.conf.5.md" "LICENSE")
-sha256sums=('33747baf123d80335312c50da3c02e74dfb1315033ab5578b6f25058353330d7'
-            '32e1f81b99c65435b0efee56f5314df38488a165f6b69e4d9aafe360b14f1adb'
+sha256sums=('865a6ebce9400b2d5e739939becdfb679da6e56ec037ea95ea55fdbbf40c9bf2'
+            '6ece788d78d34801d9eec180f698743456b47462e5014b5b4c327fa82df57650'
             '6d3b473b559ad3816a3ca62bd6f59dc66a06eb89a0b237e79f3f8217a8a6a467')
 
 package() {
