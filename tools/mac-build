@@ -376,7 +376,7 @@ def runtime(name: str, cache: Path) -> Path:
 def build_stub(dest: Path, arch: str, min_os: str) -> None:
     dest.parent.mkdir(parents=True, exist_ok=True)
     run("clang", "-arch", arch, f"-mmacosx-version-min={min_os}", "-O2", "-Wall", "-framework", "CoreFoundation",
-        "-o", dest, TOOLS / "gamelaunch-stub" / "stub.c")
+        "-o", dest, TOOLS / "macos" / "gamelaunch-stub.c")
 
 
 def make_icns(src: Path, dest: Path, work: Path) -> None:

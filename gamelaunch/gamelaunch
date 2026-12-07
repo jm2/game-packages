@@ -19,7 +19,7 @@
 #   game/                       writable overlay of GAME_DIR (WRITABLE=1)
 #
 # On macOS the game, its config and this script are in one app bundle, whose
-# executable (tools/gamelaunch-stub) sets GAMELAUNCH_BUNDLE. Per-user state is
+# executable (tools/macos/gamelaunch-stub.c) sets GAMELAUNCH_BUNDLE. Per-user state is
 # in ~/Library/Application Support/gamelaunch/<id>/, and Windows games run in
 # the bundle's own Wine (the sikarugir backend).
 #
