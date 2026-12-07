@@ -1,0 +1,21 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "aoe2-de"
+display_name = "Age of Empires II: Definitive Edition"
+release = 1
+description = "The real-time strategy classic, remastered. The Windows version, in Wine."
+developer = "Forgotten Empires"
+license = "LicenseRef-Proprietary"
+url = "https://steamdb.info/app/813780/"
+enabled = false   # until it's been playtested
+
+[app]
+name = "Age of Empires II DE.app"
+id = "aoe2-de"
+icon = "game:AoE2DE_s.exe"
+
+[[payload]]
+package = "aoe2-de-steam"
+
+[wine]
+runtime = "2026.11"
+settings = ["D3DMETAL=1"]

@@ -293,6 +293,7 @@ def merge(src: Path, dest: Path, exclude: list[str]) -> None:
     install does: in any case)."""
     for dirpath, dirs, files in os.walk(src):
         rel = Path(dirpath).relative_to(src)
+        dirs[:] = [d for d in dirs if not any(g.lower() == (rel / d / "*").as_posix().lower() for g in exclude)]
         for d in dirs:
             (dest / rel / d).mkdir(parents=True, exist_ok=True)
         for f in files:
@@ -470,6 +471,14 @@ def assemble(m: dict, pkgdir: Path, cache: Path, stage: Path, work: Path) -> lis
         contents.mkdir(parents=True)
         # A clone, where the cache and TMPDIR share an APFS volume.
         run("cp", "-Rc", f"{runtime(wine['runtime'], cache.parent / 'macos-runtimes')}/", contents)
+        # Anything else the game needs, such as a DLL.
+        for i, src in enumerate(m.get("source", [])):
+            unpack_source(fetch(src, cache), work / "src" / str(i), work)
+        for src, to in spec["game"].items():
+            found = next(iter(sorted((work / "src").glob(f"*/{src}"))), None) or die(f"no {src} in the sources")
+            to = contents / "Resources" / "game" / to
+            to.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(found, to)
     else:
         for i, src in enumerate(m["source"]):
             unpack_source(fetch(src, cache), work / "src" / str(i), work)

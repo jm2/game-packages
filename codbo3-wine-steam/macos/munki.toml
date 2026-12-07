@@ -1,0 +1,21 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "codbo3"
+display_name = "Call of Duty: Black Ops III"
+release = 1
+description = "The 2015 shooter, with BOIII for LAN play. The Windows version, in Wine."
+developer = "Treyarch"
+license = "LicenseRef-Proprietary"
+url = "https://store.steampowered.com/app/311210/Call_of_Duty_Black_Ops_III/"
+enabled = false   # until it's been playtested
+
+[app]
+name = "Call of Duty Black Ops III.app"
+id = "codbo3"
+icon = "game:BlackOps3.exe"
+
+[[payload]]
+package = "codbo3-steam"
+
+[wine]
+runtime = "2026.11"
+settings = ["D3DMETAL=1"]

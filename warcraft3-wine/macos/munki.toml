@@ -1,0 +1,28 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "warcraft3"
+display_name = "Warcraft III"
+release = 1
+description = "Real-time strategy, with The Frozen Throne. The Windows version, in Wine."
+developer = "Blizzard Entertainment"
+license = "LicenseRef-Proprietary"
+url = "https://us.forums.blizzard.com/en/warcraft3/t/classic-warcraft-iii-official-installers-official-patches/21415"
+enabled = false   # until it's been playtested
+
+[app]
+name = "Warcraft III.app"
+id = "warcraft3"
+icon = "warcraft3.png"
+
+[[payload]]
+package = "warcraft3"
+
+[[stub]]
+name = "Warcraft III Reign of Chaos.app"
+variant = "o"
+
+[[stub]]
+name = "Warcraft III World Editor.app"
+variant = "e"
+
+[wine]
+runtime = "2026.11"

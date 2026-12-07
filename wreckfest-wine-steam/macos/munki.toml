@@ -1,0 +1,21 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "wreckfest"
+display_name = "Wreckfest"
+release = 1
+description = "Banger racing and demolition derbies. The Windows version, in Wine."
+developer = "Bugbear Entertainment"
+license = "LicenseRef-Proprietary"
+url = "https://store.steampowered.com/app/228380/Wreckfest/"
+enabled = false   # until it's been playtested
+
+[app]
+name = "Wreckfest.app"
+id = "wreckfest"
+icon = "game:Wreckfest.exe"
+
+[[payload]]
+package = "wreckfest-steam"
+
+[wine]
+runtime = "2026.11"
+settings = ["D3DMETAL=1"]

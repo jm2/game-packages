@@ -1,0 +1,20 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "dirt2"
+display_name = "DiRT 2"
+release = 1
+description = "Off-road racing, with XLiveLessNess for LAN play. The Windows version, in Wine."
+developer = "Codemasters"
+license = "LicenseRef-Proprietary"
+url = "https://steamdb.info/app/12840/"
+enabled = false   # until it's been playtested
+
+[app]
+name = "DiRT 2.app"
+id = "dirt2"
+icon = "game:dirt2.ico"
+
+[[payload]]
+package = "dirt2-steam"
+
+[wine]
+runtime = "2026.11"

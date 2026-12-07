@@ -1,0 +1,20 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "trine"
+display_name = "Trine Enchanted Edition"
+release = 1
+description = "Cooperative puzzle platforming. The Windows version, in Wine."
+developer = "Frozenbyte"
+license = "LicenseRef-Proprietary"
+url = "https://www.gog.com/game/trine_enchanted_edition"
+enabled = false   # until it's been playtested
+
+[app]
+name = "Trine.app"
+id = "trine"
+icon = "game:goggame-*.ico"
+
+[[payload]]
+package = "trine-gog"
+
+[wine]
+runtime = "2026.11"

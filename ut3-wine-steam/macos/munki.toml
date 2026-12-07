@@ -1,0 +1,20 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "ut3"
+display_name = "Unreal Tournament 3"
+release = 1
+description = "The 2007 arena shooter. The Windows version, in Wine."
+developer = "Epic Games"
+license = "LicenseRef-Proprietary"
+url = "https://store.steampowered.com/app/13210/Unreal_Tournament_3_Black/"
+enabled = false   # until it's been playtested
+
+[app]
+name = "Unreal Tournament 3.app"
+id = "ut3"
+icon = "ut3.png"
+
+[[payload]]
+package = "ut3-steam"
+
+[wine]
+runtime = "2026.11"

@@ -1,0 +1,20 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "trine3"
+display_name = "Trine 3: The Artifacts of Power"
+release = 1
+description = "Cooperative puzzle platforming. The Windows version, in Wine."
+developer = "Frozenbyte"
+license = "LicenseRef-Proprietary"
+url = "https://www.gog.com/game/trine_3_the_artifacts_of_power"
+enabled = false   # until it's been playtested
+
+[app]
+name = "Trine 3.app"
+id = "trine3"
+icon = "game:goggame-*.ico"
+
+[[payload]]
+package = "trine3-gog"
+
+[wine]
+runtime = "2026.11"

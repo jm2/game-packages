@@ -1,0 +1,20 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "simcity4"
+display_name = "SimCity 4"
+release = 1
+description = "The 2003 city builder, with Rush Hour. The Windows version, in Wine."
+developer = "Maxis"
+license = "LicenseRef-Proprietary"
+url = "https://www.gog.com/game/simcity_4_deluxe_edition"
+enabled = false   # until it's been playtested
+
+[app]
+name = "SimCity 4.app"
+id = "simcity4"
+icon = "game:goggame-*.ico"
+
+[[payload]]
+package = "simcity4-gog"
+
+[wine]
+runtime = "2026.11"

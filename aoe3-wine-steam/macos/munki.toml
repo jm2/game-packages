@@ -1,0 +1,28 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "aoe3"
+display_name = "Age of Empires III"
+release = 1
+description = "Real-time strategy in the colonial age (the 2005 game), with The WarChiefs and The Asian Dynasties. The Windows version, in Wine."
+developer = "Ensemble Studios"
+license = "LicenseRef-Proprietary"
+url = "https://store.steampowered.com/app/105450/Age_of_Empires_III_2007/"
+enabled = false   # until it's been playtested
+
+[app]
+name = "Age of Empires III.app"
+id = "aoe3"
+icon = "aoe3.png"
+
+[[payload]]
+package = "aoe3-steam"
+
+[[stub]]
+name = "Age of Empires III The WarChiefs.app"
+variant = "x"
+
+[[stub]]
+name = "Age of Empires III (original game).app"
+variant = "o"
+
+[wine]
+runtime = "2026.11"

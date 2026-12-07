@@ -615,13 +615,17 @@ gl_legacy_migrate() {
     done
 }
 
-# Point the per-user folders of a prefix at the shared userdata/ tree.
+# Point the per-user folders of a prefix at the shared userdata/ tree. Unity
+# games save in LocalLow. On Linux that has always stayed in the prefix; on
+# macOS a new Wine means a new prefix, which would lose it.
+GL_LOCALLOW=()
+[ "$GL_OS" != Darwin ] || GL_LOCALLOW=("AppData/LocalLow")
 gl_link_userdata() {
     local udir ud=$GL_DATA/userdata sub
     for udir in "$WINEPREFIX"/drive_c/users/*; do
         [ "${udir##*/}" = Public ] && continue
         [ -d "$udir" ] && [ ! -L "$udir" ] || continue
-        for sub in Documents "AppData/Roaming" "AppData/Local" "Saved Games"; do
+        for sub in Documents "AppData/Roaming" "AppData/Local" "Saved Games" "${GL_LOCALLOW[@]}"; do
             mkdir -p "$(dirname "$ud/$sub")"
             if [ -L "$udir/$sub" ]; then
                 local tgt

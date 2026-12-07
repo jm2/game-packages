@@ -1,0 +1,20 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "tf2"
+display_name = "Team Fortress 2"
+release = 1
+description = "The team shooter, for LAN play. The Windows version, in Wine."
+developer = "Valve"
+license = "LicenseRef-Proprietary"
+url = "https://store.steampowered.com/app/440/Team_Fortress_2/"
+enabled = false   # until it's been playtested
+
+[app]
+name = "Team Fortress 2.app"
+id = "tf2"
+icon = "tf2.png"
+
+[[payload]]
+package = "tf2-steam"
+
+[wine]
+runtime = "2026.11"

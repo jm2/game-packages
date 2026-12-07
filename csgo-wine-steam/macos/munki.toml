@@ -1,0 +1,20 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "csgo"
+display_name = "Counter-Strike: Global Offensive"
+release = 1
+description = "The final 2023 release, for LAN play. The Windows version, in Wine."
+developer = "Valve"
+license = "LicenseRef-Proprietary"
+url = "https://store.steampowered.com/app/4465480/"
+enabled = false   # until it's been playtested
+
+[app]
+name = "Counter-Strike Global Offensive.app"
+id = "csgo"
+icon = "csgo.png"
+
+[[payload]]
+package = "csgo-steam"
+
+[wine]
+runtime = "2026.11"

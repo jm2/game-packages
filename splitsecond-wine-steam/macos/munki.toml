@@ -1,0 +1,20 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "splitsecond"
+display_name = "Split/Second"
+release = 1
+description = "Racing through exploding film sets. The Windows version, in Wine."
+developer = "Black Rock Studio"
+license = "LicenseRef-Proprietary"
+url = "https://store.steampowered.com/app/297860/SplitSecond/"
+enabled = false   # until it's been playtested
+
+[app]
+name = "Split Second.app"
+id = "splitsecond"
+icon = "splitsecond.png"
+
+[[payload]]
+package = "splitsecond-steam"
+
+[wine]
+runtime = "2026.11"

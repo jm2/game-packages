@@ -1,0 +1,21 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "grid2019"
+display_name = "GRID (2019)"
+release = 1
+description = "The 2019 circuit racer. The Windows version, in Wine."
+developer = "Codemasters"
+license = "LicenseRef-Proprietary"
+url = "https://store.steampowered.com/app/703860/GRID/"
+enabled = false   # until it's been playtested
+
+[app]
+name = "GRID (2019).app"
+id = "grid2019"
+icon = "game:Grid_dx12.exe"
+
+[[payload]]
+package = "grid2019-steam"
+
+[wine]
+runtime = "2026.11"
+settings = ["D3DMETAL=1"]

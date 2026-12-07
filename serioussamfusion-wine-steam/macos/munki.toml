@@ -1,0 +1,20 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "serioussamfusion"
+display_name = "Serious Sam Fusion 2017"
+release = 1
+description = "The First and Second Encounter and BFE in one. The Windows version, in Wine."
+developer = "Croteam"
+license = "LicenseRef-Proprietary"
+url = "https://store.steampowered.com/app/564310/Serious_Sam_Fusion_2017_beta/"
+enabled = false   # until it's been playtested
+
+[app]
+name = "Serious Sam Fusion 2017.app"
+id = "serioussamfusion"
+icon = "game:Bin/x64/Sam2017_Unrestricted.exe"
+
+[[payload]]
+package = "serioussamfusion-steam"
+
+[wine]
+runtime = "2026.11"
