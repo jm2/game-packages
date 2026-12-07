@@ -108,7 +108,7 @@ class Pkginfo(unittest.TestCase):
             self.m = munkipack.load(p)
 
     def test_fields(self):
-        info = munkipack.pkginfo(self.m, APP, "ab" * 32, 56_385_078)
+        info = munkipack.pkginfo(self.m, [APP], "1.3.4.1", "ab" * 32, 56_385_078)
         self.assertEqual(info["version"], "1.3.4.1")
         self.assertEqual(info["installer_type"], "copy_from_dmg")
         self.assertEqual(info["items_to_copy"][0]["source_item"], "Bugdom.app")
@@ -124,10 +124,10 @@ class Pkginfo(unittest.TestCase):
 
     def test_min_os_override(self):
         self.m["min_os"] = "26.0"
-        self.assertEqual(munkipack.pkginfo(self.m, APP, SHA, 1)["minimum_os_version"], "26.0")
+        self.assertEqual(munkipack.pkginfo(self.m, [APP], "1.3.4.1", SHA, 1)["minimum_os_version"], "26.0")
 
     def test_check_pkginfo(self):
-        info = munkipack.pkginfo(self.m, APP, SHA, 1)
+        info = munkipack.pkginfo(self.m, [APP], "1.3.4.1", SHA, 1)
         self.assertEqual(munkipack.check_pkginfo(info), [])
         for k, v in [("PackageURL", "http://x"), ("installer_type", "nopkg"), ("installed_size", 0),
                      ("preinstall_script", "#!/bin/sh"), ("items_to_copy", [{"source_item": "/abs"}])]:
@@ -137,7 +137,7 @@ class Pkginfo(unittest.TestCase):
         self.assertTrue(munkipack.check_pkginfo({k: v for k, v in info.items() if k != "installs"}))
 
     def test_reproducible(self):
-        info = munkipack.pkginfo(self.m, APP, SHA, 1)
+        info = munkipack.pkginfo(self.m, [APP], "1.3.4.1", SHA, 1)
         with tempfile.TemporaryDirectory() as d:
             a, b = Path(d) / "a", Path(d) / "b"
             munkipack.write_pkginfo(info, a)

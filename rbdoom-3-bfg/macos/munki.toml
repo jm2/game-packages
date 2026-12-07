@@ -1,0 +1,27 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "doom3bfg"
+display_name = "Doom 3 BFG Edition"
+version = "1.6.0"
+release = 1
+description = "Doom 3 with Resurrection of Evil and The Lost Mission, running on RBDOOM-3-BFG."
+developer = "id Software"
+license = "GPL-3.0-or-later AND LicenseRef-Proprietary"
+url = "https://github.com/RobertBeckebans/RBDOOM-3-BFG"
+min_os = "13.0"
+enabled = false   # until it's been playtested
+
+# Mac Source Ports' signed build. It brings the engine's own data, the baked
+# lighting included, so rbdoom-3-bfg-gi-data isn't needed.
+[[source]]
+name = "RBDoom3BFG-1.6.0.dmg"
+url = "https://github.com/MacSourcePorts/MSPBuildSystem/releases/download/RBDOOM-3-BFG_1.6.0-2025-05-16/RBDoom3BFG-1.6.0.dmg"
+sha256 = "b1f524ba56545953d43fba4a5a5a9b831560216a5eb163e844602a744e9f19b3"
+
+[app]
+name = "Doom 3 BFG Edition.app"
+id = "doom3bfg"
+base = "RBDoom3BFG.app"
+game = {"RBDoom3BFG.app/Contents/Resources/base" = "base"}
+
+[[payload]]
+package = "doom3bfg-data-gog"

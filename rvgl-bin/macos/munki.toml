@@ -1,0 +1,33 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "revolt"
+display_name = "Re-Volt"
+version = "23.1030a1"
+release = 1
+description = "Radio-controlled car racing, with the Dreamcast tracks and cars and the soundtrack, running on RVGL. Profiles and settings are in ~/Library/Application Support/RVGL."
+developer = "Acclaim, RVGL team"
+license = "LicenseRef-Proprietary"
+url = "https://rvgl.org/"
+min_os = "13.0"
+enabled = false   # until it's been playtested
+
+# The release that the Linux and Windows packages use.
+[[source]]
+name = "rvgl_23.1030a1_macos.dmg"
+url = "https://rvgl.org/downloads/rvgl_23.1030a1_macos.dmg"
+sha256 = "b558bfeacf1e1c05b4ff722d77dd276607784f8aef12228e842cdd84fe3fc2c4"
+
+[app]
+name = "Re-Volt.app"
+id = "revolt"
+base = "RVGL.app"
+icon = "game:packs/rvgl_assets/rvgl.icns"
+game = {"RVGL.app/Contents/Resources" = "packs/rvgl_assets"}
+
+[[payload]]
+package = "revolt-data-revoltio"
+
+[[payload]]
+package = "rvgl-dcpack"
+
+[[payload]]
+package = "rvgl-soundtrack"

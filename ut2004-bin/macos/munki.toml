@@ -1,0 +1,26 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "ut2004"
+display_name = "Unreal Tournament 2004"
+version = "3374.3"
+release = 1
+description = "The arena shooter, running on OldUnreal's build. Settings, and maps you add, are in ~/Library/Application Support/UT2004."
+developer = "Epic Games"
+license = "LicenseRef-Proprietary"
+url = "https://github.com/OldUnreal/UT2004Patches"
+min_os = "13.0"
+enabled = false   # until it's been playtested
+
+# 3374-rc3, as ut2004-bin. SHA-256 from lan-ipxe's macOS manifest.
+[[source]]
+name = "OldUnreal-UT2004Patch3374-macOS.dmg"
+url = "https://github.com/OldUnreal/UT2004Patches/releases/download/3374-rc3/OldUnreal-UT2004Patch3374-macOS.dmg"
+sha256 = "8c9bd030127c2fd37c2565aad59cb5f4dbb696909e01c1cb975aecf7e38b8e7c"
+
+[app]
+name = "Unreal Tournament 2004.app"
+id = "ut2004"
+base = "UT2004.app"
+
+[[payload]]   # the patch has its own System
+package = "ut2004-data-gog"
+exclude = ["System/*", "Benchmark/*", "GOG/*", "Manual/*", "ForceFeedback/*"]

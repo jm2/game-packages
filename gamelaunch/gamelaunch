@@ -18,8 +18,14 @@
 #                               prefixes, so switching backend keeps saves
 #   game/                       writable overlay of GAME_DIR (WRITABLE=1)
 #
+# On macOS the game, its config and this script are in one app bundle, whose
+# executable (tools/gamelaunch-stub) sets GAMELAUNCH_BUNDLE. Per-user state is
+# in ~/Library/Application Support/gamelaunch/<id>/, and Windows games run in
+# the bundle's own Wine (the sikarugir backend).
+#
 # Environment overrides:
-#   GAMELAUNCH_RUNNER=umu|wine   force a backend (default: umu if installed)
+#   GAMELAUNCH_RUNNER=umu|wine   force a backend (default: umu if installed;
+#                                on macOS always sikarugir)
 #   GAMELAUNCH_USER=<name>       Windows username for this run (wine backend
 #                                only: Proton always reports "steamuser")
 #   GAMELAUNCH_DEBUG=1           trace and keep wine/umu logging
@@ -38,17 +44,71 @@ shopt -s nullglob
 
 # The package version, printed by --version; keep it equal to pkgver in the
 # PKGBUILD, Version in the spec and debian/changelog (CI checks).
-readonly GL_RELEASE=1.6.1
+readonly GL_RELEASE=1.7.0
 # Bump only to make every Wine prefix and overlay set up again.
 readonly GL_SETUP_VERSION=1
-readonly GL_CONF_DIRS=("${GAMELAUNCH_CONF_DIR:-}" /etc/gamelaunch/games /usr/share/gamelaunch/games)
+GL_OS=$(uname -s)
+GL_BUNDLE=${GAMELAUNCH_BUNDLE:-}
+readonly GL_OS GL_BUNDLE
+if [ "$GL_OS" = Darwin ]; then
+    # /bin/bash is 3.2 here, and the tools are BSD's.
+    readonly GL_DATA_HOME="$HOME/Library/Application Support"
+    readonly GL_CONF_DIRS=("${GAMELAUNCH_CONF_DIR:-}" '/Library/Application Support/gamelaunch/games'
+                           "${GL_BUNDLE:+$GL_BUNDLE/Contents/Resources/gamelaunch}")
+else
+    readonly GL_DATA_HOME=${XDG_DATA_HOME:-$HOME/.local/share}
+    readonly GL_CONF_DIRS=("${GAMELAUNCH_CONF_DIR:-}" /etc/gamelaunch/games /usr/share/gamelaunch/games)
+fi
 readonly GL_DXVK_DLLS=(d3d8 d3d9 d3d10core d3d11 dxgi)
 
-die()  { printf 'gamelaunch: %s\n' "$*" >&2; exit 1; }
+die() {
+    printf 'gamelaunch: %s\n' "$*" >&2
+    # Started from the Finder, nobody sees stderr (the stub sends it to a log).
+    [ -z "${GAMELAUNCH_ALERTS:-}" ] ||
+        /usr/bin/osascript -e 'on run argv' -e 'display alert (item 1 of argv) message (item 2 of argv)' \
+            -e 'end run' "${GAME_NAME:-gamelaunch}" "$*" >/dev/null 2>&1
+    exit 1
+}
 warn() { printf 'gamelaunch: %s\n' "$*" >&2; }
 note() { [ -n "${GAMELAUNCH_QUIET:-}" ] || printf 'gamelaunch: %s\n' "$*" >&2; }
 
 [ -n "${GAMELAUNCH_DEBUG:-}" ] && set -x
+
+# ----------------------------------------------------------- portability ----
+
+# <mtime>:<inode> of each file
+gl_stat() {
+    if [ "$GL_OS" = Darwin ]; then stat -f '%m:%i' "$@"; else stat -c '%Y:%i' "$@"; fi
+}
+
+gl_lower() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]'; }
+
+# gl_link_tree <from> <to>: real directories, and links to everything else.
+# What is already there stays.
+gl_link_tree() {
+    if [ "$GL_OS" != Darwin ]; then cp -asn "$1/." "$2/"; return; fi
+    local d f
+    find "$1" -type d -print | while IFS= read -r d; do
+        d=${d#"$1"}
+        mkdir -p "$2$d" || exit 1
+        set --  "$1" "$2"
+        for f in "$1$d"/* "$1$d"/.[!.]* "$1$d"/..?*; do
+            if [ -d "$f" ] && [ ! -L "$f" ]; then continue; fi
+            if [ -e "$2$d/${f##*/}" ] || [ -L "$2$d/${f##*/}" ]; then continue; fi
+            set -- "$@" "$f"
+            # Not more than one command line takes.
+            if [ $# -gt 500 ]; then ln -s "${@:3}" "$2$d/" || exit 1; set -- "$1" "$2"; fi
+        done
+        if [ $# -gt 2 ]; then ln -s "${@:3}" "$2$d/" || exit 1; fi
+    done
+}
+
+# Remove links that no longer point anywhere.
+gl_drop_dangling() {
+    if [ "$GL_OS" = Darwin ]; then find -L "$1" -type l -print0 2>/dev/null | xargs -0 rm -f
+    else find "$1" -xtype l -delete 2>/dev/null
+    fi
+}
 
 # ---------------------------------------------------------------- config ----
 
@@ -75,6 +135,7 @@ gl_load() {
     GBE_STEAMCLIENT=0 SETTINGS_DEFAULTS=()
     BOOTSTRAP_URL='' BOOTSTRAP_FILE='' BOOTSTRAP_ARGS=()
     WINE_PRELOAD=() WINE_PRELOAD_VARIANTS=()
+    EXE_DIR='' OVERLAY_DIR='' MAC_SIKARUGIR=()
     # shellcheck source=/dev/null
     . "$conf" || die "failed to read $conf"
 
@@ -83,9 +144,19 @@ gl_load() {
         [ "$GAME_TYPE" = wine ] || die "$GAME_NAME: GAME_DIR=@prefix needs GAME_TYPE=wine"
         WRITABLE=0 XLLN=0
     else
+        # An app bundle holds what the Linux packages install in GAME_DIR.
+        [ -z "$GL_BUNDLE" ] || GAME_DIR=$GL_BUNDLE/Contents/Resources/game
         [ -n "$GAME_DIR" ] && [ -d "$GAME_DIR" ] || die "$GAME_NAME: game directory '$GAME_DIR' is missing"
     fi
-    GL_DATA=${XDG_DATA_HOME:-$HOME/.local/share}/gamelaunch/$GL_ID
+    if [ "$GL_OS" = Darwin ] && [ "$XLLN" = 1 ]; then
+        # The bundle's game files already include XLiveLessNess.
+        WRITABLE=1 XLLN=0
+        WRITABLE_COPY+=("${XLLN_DIR:-$(dirname "$GAME_EXE")}/XLiveLessNess/*.ini")
+        WINE_DLL_OVERRIDES+="${WINE_DLL_OVERRIDES:+;}xlive=n"
+    fi
+    GL_DATA=$GL_DATA_HOME/gamelaunch/$GL_ID
+    # Where an engine looks for its files by itself, instead of game/.
+    GL_OVERLAY=${OVERLAY_DIR:-$GL_DATA/game}
     mkdir -p "$GL_DATA" || die "cannot create $GL_DATA"
 }
 
@@ -104,8 +175,8 @@ fi
 
 gl_overlay_stamp() {
     # Changes whenever the game package (or xlln-bin, for XLLN games) is updated.
-    stat -c '%Y:%i' "$GAME_DIR" "$GAME_DIR/.gamelaunch-stamp" 2>/dev/null | tr '\n' ' '
-    [ "$XLLN" = 1 ] && stat -c '%Y:%i' "$GL_XLLN_ROOT" "$GL_XLLN_ROOT/xlive.dll" 2>/dev/null | tr '\n' ' '
+    gl_stat "$GAME_DIR" "$GAME_DIR/.gamelaunch-stamp" 2>/dev/null | tr '\n' ' '
+    [ "$XLLN" = 1 ] && gl_stat "$GL_XLLN_ROOT" "$GL_XLLN_ROOT/xlive.dll" 2>/dev/null | tr '\n' ' '
     printf 'v%s\n' "$GL_SETUP_VERSION"
 }
 
@@ -133,7 +204,7 @@ gl_xlln_overlay() {
 }
 
 gl_overlay_sync() {
-    local ov=$GL_DATA/game want have
+    local ov=$GL_OVERLAY want have
     want=$(gl_overlay_stamp)
     have=$(cat "$GL_DATA/.overlay-stamp" 2>/dev/null)
     if [ -d "$ov" ] && [ "$want" = "$have" ]; then
@@ -142,10 +213,10 @@ gl_overlay_sync() {
     note "preparing per-user game directory (first run or package update)"
     mkdir -p "$ov"
     # Drop links that no longer point anywhere (files removed by an update).
-    find "$ov" -xtype l -delete 2>/dev/null
+    gl_drop_dangling "$ov"
     # Add links for everything new; existing entries (links or the user's own
     # files) are left alone.
-    cp -asn "$GAME_DIR/." "$ov/" || die "failed to build overlay in $ov"
+    gl_link_tree "$GAME_DIR" "$ov" || die "failed to build overlay in $ov"
     # cp copies directory modes; the overlay's directories must be ours to write.
     find "$ov" -type d ! -perm -u+w -exec chmod u+w {} +
     local pat f rel
@@ -155,7 +226,9 @@ gl_overlay_sync() {
             if [ -L "$ov/$rel" ] || [ ! -e "$ov/$rel" ]; then
                 rm -f "$ov/$rel"
                 mkdir -p "$(dirname "$ov/$rel")"
-                cp -a --no-preserve=ownership "$f" "$ov/$rel"
+                if [ "$GL_OS" = Darwin ]; then cp -pR "$f" "$ov/$rel"
+                else cp -a --no-preserve=ownership "$f" "$ov/$rel"
+                fi
                 chmod -R u+w "$ov/$rel"
             fi
         done
@@ -169,7 +242,7 @@ gl_game_root() {
         printf '%s\n' "$WINEPREFIX/drive_c"
     elif [ "$WRITABLE" = 1 ] || [ "$XLLN" = 1 ]; then
         gl_overlay_sync
-        printf '%s\n' "$GL_DATA/game"
+        printf '%s\n' "$GL_OVERLAY"
     else
         printf '%s\n' "$GAME_DIR"
     fi
@@ -183,6 +256,7 @@ gl_game_root() {
 GL_WRAP=()
 gl_emu_setup() {
     GL_WRAP=()
+    [ "$GL_OS" != Darwin ] || return 0      # Rosetta needs no wrapper
     case $(uname -m) in x86_64|i?86) return 0 ;; esac
     if [ -n "${GAMELAUNCH_WRAPPER:-}" ]; then
         read -ra GL_WRAP <<<"$GAMELAUNCH_WRAPPER"; return 0
@@ -233,7 +307,7 @@ gl_wine_user() {
     GL_WUSER=${GAMELAUNCH_USER:-}
     if [ -z "$GL_WUSER" ] && [ "$WINE_USER" = hostname ]; then
         GL_WUSER=$(uname -n); GL_WUSER=${GL_WUSER%%.*}
-        case ${GL_WUSER,,} in
+        case $(gl_lower "$GL_WUSER") in
             ''|localhost*|archiso)   # generic names collide between machines
                 [ -s "$GL_DATA/user-suffix" ] ||
                     od -An -N2 -tx1 /dev/urandom | tr -d ' \n' > "$GL_DATA/user-suffix"
@@ -256,7 +330,7 @@ gl_gbe_account() {
     [ -n "${GAMELAUNCH_NO_GBE_NAME:-}" ] && return 0
     local root=$1 dir="$2/GSE Saves/settings" ini state name cur last
     [ -n "$(find -L "$root" -maxdepth 4 -type d -name steam_settings -print -quit 2>/dev/null)" ] || return 0
-    name=$(uname -n); name=${name%%.*}; name=${name,,}
+    name=$(uname -n); name=$(gl_lower "${name%%.*}")
     name=$(printf '%s' "$name" | tr -cd 'a-z0-9._-' | cut -c1-32)
     case $name in ''|localhost*|archiso) return 0 ;; esac
     ini=$dir/configs.user.ini state=$dir/account_name.gamelaunch
@@ -296,7 +370,8 @@ gl_gbe_ini_set() {
 # SETTINGS_DEFAULTS: settings a game needs per user (e.g. a fixed LAN port, so
 # a firewall can allow it), written into the game's own settings file before
 # each start. Entries are "file|pattern|line|encoding":
-#   file      @data/<path> (XDG data dir), @userdata/<path> (a Wine game's
+#   file      @data/<path> (XDG data dir; ~/Library/Application Support on
+#             macOS), @userdata/<path> (a Wine game's
 #             shared Documents, AppData and Saved Games) or ~/<path>
 #   pattern   extended regex: a line matching it means the setting is already
 #             as wanted (our value, or one the user chose), and nothing changes
@@ -311,7 +386,7 @@ gl_settings_defaults() {
     for ent in "${SETTINGS_DEFAULTS[@]}"; do
         IFS='|' read -r file pat line enc <<< "$ent"
         case $file in
-            @data/*)     file=${XDG_DATA_HOME:-$HOME/.local/share}/${file#@data/} ;;
+            @data/*)     file=$GL_DATA_HOME/${file#@data/} ;;
             @userdata/*) file=$GL_DATA/userdata/${file#@userdata/} ;;
             \~/*)       file=$HOME/${file#\~/} ;;
             *) warn "SETTINGS_DEFAULTS: unsupported path '$file'"; continue ;;
@@ -347,7 +422,10 @@ gl_settings_defaults() {
         if ! mkdir -p "$(dirname "$file")" || ! tmp=$(mktemp "$file.XXXXXX"); then
             warn "couldn't update $file"; continue
         fi
-        [ -e "$file" ] && chmod --reference="$file" "$tmp" 2>/dev/null
+        if [ ! -e "$file" ]; then :
+        elif [ "$GL_OS" = Darwin ]; then chmod "$(stat -f %Lp "$file")" "$tmp"
+        else chmod --reference="$file" "$tmp" 2>/dev/null
+        fi
         if [ "$enc" = utf-16le ]; then
             printf '%s' "$new" | iconv -f UTF-8 -t UTF-16LE > "$tmp"
         else
@@ -416,7 +494,9 @@ gl_sc_run() {
 gl_pick_runner() {
     local r=${GAMELAUNCH_RUNNER:-}
     gl_wine_user
-    if [ -z "$r" ]; then
+    if [ "$GL_OS" = Darwin ]; then
+        r=sikarugir
+    elif [ -z "$r" ]; then
         if [ -n "$GL_WUSER" ] && command -v "${WINE:-wine}" >/dev/null 2>&1; then r=wine
         elif command -v umu-run >/dev/null 2>&1; then r=umu; else r=wine; fi
     fi
@@ -424,10 +504,13 @@ gl_pick_runner() {
         umu)  command -v umu-run >/dev/null 2>&1 || die "GAMELAUNCH_RUNNER=umu but umu-run is not installed" ;;
         wine) GL_WINE=${WINE:-$(command -v wine)} || true
               [ -n "$GL_WINE" ] || die "neither umu-run nor wine is installed" ;;
+        sikarugir) gl_sikarugir ;;
         *)    die "unknown GAMELAUNCH_RUNNER '$r' (use umu or wine)" ;;
     esac
     GL_RUNNER=$r
-    export WINEPREFIX=$GL_DATA/prefix-$r
+    # One prefix per backend; on macOS, per Wine version too, since a newer
+    # Wine upgrades a prefix for good.
+    export WINEPREFIX=$GL_DATA/prefix-$r${GL_ENGINE:+-$GL_ENGINE}
     if [ -n "$GL_WUSER" ]; then
         if [ "$r" = umu ]; then
             warn "umu/Proton always runs as \"steamuser\"; install wine (or set GAMELAUNCH_RUNNER=wine) to run as \"$GL_WUSER\""
@@ -438,11 +521,73 @@ gl_pick_runner() {
     fi
     if [ "$r" = umu ]; then
         export GAMEID=${GAMEID:-${UMU_ID:-umu-default}}
-    else
+    elif [ "$r" = wine ]; then
         case $(uname -m) in x86_64|i?86) ;; *)
             warn "system wine on $(uname -m) only runs native programs; x86 Windows games need umu-launcher" ;;
         esac
     fi
+}
+
+# The sikarugir backend (macOS): the Wine engine and Direct3D renderers of a
+# Sikarugir wrapper, from the app bundle, with the environment that Sikarugir's
+# launcher (template 1.0.27) gives them. Nothing goes into the prefix: Wine
+# finds the renderers through WINEDLLPATH*. The config's MAC_SIKARUGIR sets the
+# wrapper's options (defaults as in the template):
+#   D3DMETAL=0   Direct3D 11 and 12 through Apple's D3DMetal, else 11 through DXMT
+#   DXVK=0       Direct3D 9 to 11 through DXVK on Vulkan
+#   D9VK=1       Direct3D 8 and 9 through DXVK on Vulkan
+#   CNC_DDRAW=1  DirectDraw through cnc-ddraw
+#   MOLTENVK=0   Vulkan through MoltenVK, else KosmicKrisp
+#   WINEMSYNC=1  faster synchronization
+#   FASTMATH=0, METAL_HUD=0
+gl_sikarugir() {
+    local c=$GL_BUNDLE/Contents kv r
+    local d3dmetal=0 dxvk=0 d9vk=1 cnc=1 mvk=0 msync=1 fast=0 hud=0 icd=kosmickrisp_mesa_icd
+    [ -n "$GL_BUNDLE" ] || die "$GAME_NAME is a Windows game: start it from its app"
+    GL_WINE=$c/SharedSupport/wine/bin/wine
+    [ -x "$GL_WINE" ] || die "$GL_BUNDLE holds no Wine"
+    /usr/bin/arch -x86_64 /usr/bin/true 2>/dev/null ||
+        die "$GAME_NAME needs Rosetta. Install it with: softwareupdate --install-rosetta"
+    GL_ENGINE=$(head -n1 "$c/SharedSupport/wine/version" 2>/dev/null | tr -cs 'A-Za-z0-9._\n' - | sed 's/-*$//; s/^wine-sikarugir-//')
+    for kv in "${MAC_SIKARUGIR[@]}"; do
+        case $kv in
+            D3DMETAL=*)  d3dmetal=${kv#*=} ;;
+            DXVK=*)      dxvk=${kv#*=} ;;
+            D9VK=*)      d9vk=${kv#*=} ;;
+            CNC_DDRAW=*) cnc=${kv#*=} ;;
+            MOLTENVK=*)  mvk=${kv#*=} ;;
+            WINEMSYNC=*) msync=${kv#*=} ;;
+            FASTMATH=*)  fast=${kv#*=} ;;
+            METAL_HUD=*) hud=${kv#*=} ;;
+            *) warn "MAC_SIKARUGIR: unknown setting '$kv'" ;;
+        esac
+    done
+    # Whatever another Wine left in the environment isn't ours.
+    unset WINELOADER WINESERVER "${!WINEDLLPATH@}" "${!CX_@}" "${!DYLD_@}"
+    r=$c/SharedSupport/renderer
+    export CX_ROOT=$c/SharedSupport/wine
+    # These are lists, so a bundle's path can't have a colon in it.
+    export WINEDLLPATH=$CX_ROOT/lib/x86_64-windows:$CX_ROOT/lib/i386-windows:$CX_ROOT/lib/x86_64-unix \
+        CX_FWD_COMPAT_GL_CTX=1 CX_APPLEGPTK_LIBD3DSHARED_PATH=$r/d3dmetal/external/libd3dshared.dylib \
+        CX_APPLEGPT_LIBD3DSHARED_PATH=$r/d3dmetal/external/libd3dshared.dylib \
+        WINEDLLPATH_DXMT=$r/dxmt/wine WINEDLLPATH_PREPEND=$r/dxmt/wine \
+        WINEBOOT_HIDE_DIALOG=1 WINEMSYNC=$msync SikarugirAppWine11=1 \
+        DXVK_ASYNC=1 DXVK_SHADER_CACHE_PATH=$HOME/Library/Caches/gamelaunch/$GL_ID \
+        GST_PLUGIN_PATH=$c/Frameworks/GStreamer.framework/Libraries/gstreamer-1.0 \
+        MTL_HUD_ENABLED=$hud MVK_CONFIG_FAST_MATH_ENABLED=$fast MVK_CONFIG_RESUME_LOST_DEVICE=1 \
+        ROSETTA_ADVERTISE_AVX=1 SDL_JOYSTICK_MFI=0 DOTNET_EnableWriteXorExecute=0
+    [ "$cnc" = 1 ] && export WINEDLLPATH_CNCD=$r/cnc_ddraw/wine
+    if [ "$dxvk" = 1 ]; then export WINEDLLPATH_DXVK=$r/dxvk3/wine WINEDLLPATH_PREPEND=$r/dxvk/wine
+    elif [ "$d9vk" = 1 ]; then export WINEDLLPATH_D9VK=$r/d9vk/wine
+    fi
+    [ "$d3dmetal" = 1 ] && export CX_D3DMETALPATH=$r/d3dmetal \
+        WINEDLLPATH_D3DMETAL=$r/d3dmetal/wine WINEDLLPATH_PREPEND=$r/d3dmetal/wine
+    [ "$mvk" = 1 ] && icd=MoltenVK_icd
+    export VK_DRIVER_FILES=$c/Resources/vulkan/icd.d/$icd.json PATH=$CX_ROOT/bin:$PATH
+    # macOS drops DYLD_* when it starts a system program such as bash, so this
+    # has to be set here, and Wine started directly.
+    export DYLD_FALLBACK_LIBRARY_PATH=$CX_ROOT/lib:$c/Frameworks:$c/Frameworks/GStreamer.framework/Libraries:/usr/lib:/usr/libexec:/usr/lib/system
+    mkdir -p "$DXVK_SHADER_CACHE_PATH"
 }
 
 # Run a program through the selected backend (no exec).
@@ -485,7 +630,8 @@ gl_link_userdata() {
                 # Wine links Documents to the host ~/Documents (where older
                 # packages' saves already are). Adopt that target for the
                 # shared tree if nothing claimed it yet, so every backend agrees.
-                if [ ! -e "$ud/$sub" ] && [ ! -L "$ud/$sub" ]; then
+                # Not on macOS, which asks before an app may read ~/Documents.
+                if [ "$GL_OS" != Darwin ] && [ ! -e "$ud/$sub" ] && [ ! -L "$ud/$sub" ]; then
                     ln -s "$tgt" "$ud/$sub"
                 fi
                 rm -f "$udir/$sub"
@@ -631,6 +777,7 @@ gl_dxvk_link() {
 # The --info line: what the backend uses for Direct3D 8-11.
 gl_dxvk_info() {
     [ "$GL_RUNNER" = umu ] && { echo 'bundled with Proton'; return 0; }
+    [ "$GL_RUNNER" = sikarugir ] && { echo "not used (MAC_SIKARUGIR: ${MAC_SIKARUGIR[*]:-defaults})"; return 0; }
     [ "$DXVK" = 1 ] || { echo 'off (DXVK=0 in the config)'; return 0; }
     gl_dxvk_find
     local bits t f s out='' miss=()
@@ -657,7 +804,7 @@ gl_prefix_ready() {
     if [ ! -f "$stamp" ] || [ "$(cat "$stamp")" != "$GL_SETUP_VERSION" ]; then
         note "setting up Wine prefix for $GAME_NAME ($GL_RUNNER); the first start takes a while"
         mkdir -p "$WINEPREFIX"
-        if [ "$GL_RUNNER" = wine ]; then
+        if [ "$GL_RUNNER" != umu ]; then
             # Skip the wine-mono/gecko download prompts: games do not need them.
             WINEARCH=$WINE_ARCH WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" \
                 gl_run "$GL_WINE" wineboot -u >/dev/null 2>&1 ||
@@ -777,7 +924,7 @@ gl_select_variant() {
 # umu's container can see), for the variants in WINE_PRELOAD_VARIANTS (all if
 # empty). A missing library is skipped: such packages only depend on it on x86.
 gl_preload() {
-    [ ${#WINE_PRELOAD[@]} -gt 0 ] && [ -z "${GAMELAUNCH_NO_PRELOAD:-}" ] || return 0
+    [ "$GL_OS" != Darwin ] && [ ${#WINE_PRELOAD[@]} -gt 0 ] && [ -z "${GAMELAUNCH_NO_PRELOAD:-}" ] || return 0
     if [ ${#WINE_PRELOAD_VARIANTS[@]} -gt 0 ]; then
         [[ " ${WINE_PRELOAD_VARIANTS[*]} " == *" $GL_VARIANT "* ]] || return 0
     fi
@@ -803,16 +950,20 @@ gl_run_game() {
 
     if [ "$GAME_TYPE" = native ]; then
         root=$(gl_game_root) || exit 1
-        workdir=$root/${GAME_WORKDIR:-$(dirname "$GL_EXE")}
+        # EXE_DIR: the program isn't among the game files (an app bundle keeps
+        # programs in Contents/MacOS).
+        if [ -n "$EXE_DIR" ]; then workdir=$root/${GAME_WORKDIR:-.}
+        else workdir=$root/${GAME_WORKDIR:-$(dirname "$GL_EXE")}
+        fi
         local e
         for e in "${NATIVE_ENV[@]}"; do export "${e?}"; done
         cd "$workdir" || die "cannot enter $workdir"
-        gl_gbe_account "$root" "${XDG_DATA_HOME:-$HOME/.local/share}"
+        gl_gbe_account "$root" "$GL_DATA_HOME"
         gl_settings_defaults
         gl_emu_setup
         GL_ENV_NAMES=$(for e in "${NATIVE_ENV[@]}"; do printf '%s ' "${e%%=*}"; done)
         [ "$GBE_STEAMCLIENT" = 1 ] && gl_sc_run "$root/$GL_EXE" "${GAME_ARGS[@]}" "${GL_EXTRA[@]}" "$@"
-        gl_exec "$root/$GL_EXE" "${GAME_ARGS[@]}" "${GL_EXTRA[@]}" "$@"
+        gl_exec "${EXE_DIR:-$root}/$GL_EXE" "${GAME_ARGS[@]}" "${GL_EXTRA[@]}" "$@"
     fi
 
     gl_pick_runner

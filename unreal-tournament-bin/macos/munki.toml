@@ -1,0 +1,26 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "unreal-tournament"
+display_name = "Unreal Tournament"
+version = "469f.7"
+release = 1
+description = "The 1999 arena shooter, running on OldUnreal's build. Settings, and maps you add, are in ~/Library/Application Support/Unreal Tournament."
+developer = "Epic Games"
+license = "LicenseRef-Proprietary"
+url = "https://github.com/OldUnreal/UnrealTournamentPatches"
+min_os = "13.0"
+enabled = false   # until it's been playtested
+
+# 469f-rc7, as unreal-tournament-bin. SHA-256 from lan-ipxe's macOS manifest.
+[[source]]
+name = "OldUnreal-UTPatch469f-macOS.dmg"
+url = "https://github.com/OldUnreal/UnrealTournamentPatches/releases/download/v469f-rc7/OldUnreal-UTPatch469f-macOS.dmg"
+sha256 = "4c436702bddc82f973c1a7f8b37d52ba4eb773eee594441ce6aa2e94e4bc5d7c"
+
+[app]
+name = "Unreal Tournament.app"
+id = "unreal-tournament"
+base = "UnrealTournament.app"
+
+[[payload]]   # the patch has its own System and fonts
+package = "unreal-tournament-data-gog"
+exclude = ["System/*", "Help/*", "GOG/*", "Manual/*", "NetGamesUSA*", "Textures/LadderFonts.utx", "Textures/UWindowFonts.utx"]

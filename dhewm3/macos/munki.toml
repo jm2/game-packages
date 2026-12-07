@@ -1,0 +1,29 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "doom3"
+display_name = "Doom 3"
+version = "1.5.5"
+release = 1
+description = "The shooter with its expansion, Resurrection of Evil, running on dhewm3. Saves and settings are in ~/Library/Application Support/dhewm3."
+developer = "id Software"
+license = "GPL-3.0-or-later AND LicenseRef-Proprietary"
+url = "https://dhewm3.org/"
+min_os = "13.0"
+enabled = false   # until it's been playtested
+
+# Mac Source Ports' signed build, with the expansion's game library.
+[[source]]
+name = "dhewm3-1.5.5.dmg"
+url = "https://github.com/MacSourcePorts/MSPBuildSystem/releases/download/dhewm3_1.5.5/dhewm3-1.5.5.dmg"
+sha256 = "bb0467388df26ab2404b2f78eece09d89dac57f6ab137b64925f2f73613bcd68"
+
+[app]
+name = "Doom 3.app"
+id = "doom3"
+base = "dhewm3.app"
+
+[[payload]]
+package = "doom3-data-gog"
+
+[[stub]]
+name = "Doom 3 Resurrection of Evil.app"
+variant = "roe"

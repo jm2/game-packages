@@ -1,0 +1,26 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "enemy-territory"
+display_name = "Wolfenstein: Enemy Territory"
+version = "2.86.2"
+release = 1
+description = "The team shooter, running on ET: Legacy. Settings and downloaded mods are in ~/Library/Application Support/etlegacy."
+developer = "Splash Damage"
+license = "GPL-3.0-or-later AND LicenseRef-Proprietary"
+url = "https://www.etlegacy.com/"
+min_os = "13.0"
+enabled = false   # until it's been playtested
+
+# SHA-256 as listed on https://www.etlegacy.com/download.
+[[source]]
+name = "etlegacy-v2.86.2-macOS.tar.gz"
+url = "https://www.etlegacy.com/download/file/789"
+sha256 = "cabde9456d9bec7f75b458725f5741316828b0b81b1f329da1759efd0f14a9cc"
+
+[app]
+name = "Wolfenstein Enemy Territory.app"
+id = "enemy-territory"
+base = "ET Legacy.app"
+game = {"etmain" = "etmain", "legacy" = "legacy", "librenderer_opengl1_mac" = "librenderer_opengl1_mac"}
+
+[[payload]]
+package = "enemy-territory-data-etlegacy"

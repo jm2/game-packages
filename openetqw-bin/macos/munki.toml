@@ -1,0 +1,31 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "etqw"
+display_name = "Enemy Territory: Quake Wars"
+version = "0.1.1"
+release = 1
+description = "The team shooter, running on openETQW. Settings are in ~/Library/Application Support/openETQW."
+developer = "Splash Damage"
+license = "GPL-3.0-or-later AND LicenseRef-Proprietary"
+url = "https://github.com/jm2/openETQW"
+min_os = "13.0"
+enabled = false   # until it's been playtested
+
+# SHA-256 from lan-ipxe's macOS manifest.
+[[source]]
+name = "openetqw-0.1.1-macos-arm64-unsigned.tar.gz"
+url = "https://github.com/jm2/openETQW/releases/download/v0.1.1/openetqw-0.1.1-macos-arm64-unsigned.tar.gz"
+sha256 = "8cbb3aceda33cb330bde7d22a6e75f5c20efd5c39185def90b1d0c4cd98d4a18"
+
+[app]
+name = "Enemy Territory Quake Wars.app"
+id = "etqw"
+base = "openETQW.app"
+
+[[payload]]
+package = "etqw-data-steam"
+
+[[payload]]   # ET:QW's 1.5 patch
+package = "openetqw-bin"
+dir = "etqw/base"
+to = "base"
+exclude = ["glprogs/*", "vkprogs/*"]
