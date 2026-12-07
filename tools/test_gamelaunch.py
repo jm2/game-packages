@@ -2,6 +2,7 @@
 environment it gives an app bundle's Wine."""
 import os
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -103,7 +104,7 @@ class Native(Game):
         (self.game / "steam_settings").mkdir()
         self.launch("GAME_TYPE=native\nGAME_EXE=play")
         ini = self.data / "GSE Saves/settings/configs.user.ini"
-        host = platform.node().split(".")[0].lower()
+        host = re.sub(r"[^a-z0-9._-]", "", platform.node().split(".")[0].lower())[:32]
         if host and not host.startswith("localhost"):
             self.assertIn(f"account_name={host}", ini.read_text())
 
