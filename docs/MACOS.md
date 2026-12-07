@@ -84,12 +84,26 @@ there.
 
 When it plays, delete the `enabled = false` line. Then publish it.
 
-Not worth trying yet:
+### What to try first
 
-- `knockoutcity-wine-steam` needs a server's address and a player name, which
+Each was launched from its app on Dec 7, 2026 (macOS 27.2, M1 Max) and left
+for a minute or more, with nobody playing and the screen locked.
+
+| Result | Games |
+| --- | --- |
+| Native, runs | `doom3`, `doom3bfg`, `eliteforce`, `enemy-territory`, `etqw`, `prey`, `quake2`, `quake3`, `quake4`, `revolt`, `unreal-tournament`, `ut2004` |
+| Windows, runs | `blur`, `broforce`, `cod4`, `codmw2` (unpacks its maps first), `codwaw`, `csgo`, `css`, `dirt4`, `dirtshowdown`, `distance`, `dungeondefenders`, `flatout2` (opens its settings first), `grid`, `hl2dm`, `knockoutcity` (but see below), `l4d1`, `l4d2`, `minimetro`, `serioussam2`, `serioussam3`, `serioussamfusion`, `simcity3000`, `tf2`, `torchlight2`, `trine`, `trine2`, `trine3`, `ut3`, `warcraft3`, `wreckfest2` |
+| Starts, but stops at a small window or sits idle | `aoe3`, `dirt3`, `simcity4`, `splitsecond`, `wreckfest` (its music fails to start) |
+| Crashes (illegal instruction) | `aoe2-de`, `aoe3-de`, `aom-retold`, `dirt2`. The code there is scrambled in the file, so probably copy protection that doesn't work in Rosetta. |
+| Not launched: over 60 GB | `codbo3`, `codiw`, `codmwr`, `codww2`, `doom-eternal`, `doom2016`, `grid2019` |
+
+`l4d1`, `l4d2` and `dungeondefenders` were run in a window: full screen fails
+while the screen is locked.
+
+- `knockoutcity` needs a server's address and a player name, which
   `knockoutcity-server` gives it on Linux and Windows. The Mac app can't yet.
-- `doom2016-wine-gog` may need `mfc140.dll`, which Linux installs with
-  winetricks.
+- `doom2016` may need `mfc140.dll`, which Linux installs with winetricks.
+- A Windows game's window belongs to "wine", so the Dock may call it that.
 
 ## Versions
 
