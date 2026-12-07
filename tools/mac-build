@@ -478,7 +478,10 @@ def assemble(m: dict, pkgdir: Path, cache: Path, stage: Path, work: Path) -> lis
             found = next(iter(sorted((work / "src").glob(f"*/{src}"))), None) or die(f"no {src} in the sources")
             to = contents / "Resources" / "game" / to
             to.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy(found, to)
+            if found.is_dir():
+                shutil.copytree(found, to, dirs_exist_ok=True)
+            else:
+                shutil.copy(found, to)
     else:
         for i, src in enumerate(m["source"]):
             unpack_source(fetch(src, cache), work / "src" / str(i), work)
@@ -538,9 +541,12 @@ def assemble(m: dict, pkgdir: Path, cache: Path, stage: Path, work: Path) -> lis
         with open(contents / "Info.plist", "rb") as f:
             icns = plistlib.load(f).get("CFBundleIconFile", "")
         icns += "" if icns.endswith(".icns") else ".icns"
-        shutil.copy(contents / "Resources" / icns, extra / "Contents" / "Resources" / "AppIcon.icns")
+        has_icon = (contents / "Resources" / icns).is_file()
+        if has_icon:
+            shutil.copy(contents / "Resources" / icns, extra / "Contents" / "Resources" / "AppIcon.icns")
         info_plist(extra, m, version, min_os, {
-            "CFBundleIdentifier": f"{munkipack.ID_PREFIX}{m['name']}-{st['variant']}", "CFBundleIconFile": "AppIcon",
+            "CFBundleIdentifier": f"{munkipack.ID_PREFIX}{m['name']}-{st['variant']}",
+            **({"CFBundleIconFile": "AppIcon"} if has_icon else {}),
             "GamelaunchID": spec["id"], "GamelaunchVariant": st["variant"], "GamelaunchBundle": spec["name"]})
         build_stub(extra / "Contents" / "MacOS" / "gamelaunch-stub", arch, min_os)
         sign(extra)

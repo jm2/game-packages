@@ -3,6 +3,7 @@
 
     python3 -m unittest discover -s tools -p 'test_*.py'
 """
+import hashlib
 import os, plistlib, subprocess, sys, tempfile, textwrap, unittest
 from pathlib import Path
 
@@ -170,6 +171,22 @@ class Apps(unittest.TestCase):
         for why, text in bad.items():
             with self.assertRaises(munkipack.ManifestError, msg=why):
                 self.load(text)
+
+    def test_staging(self):
+        want = [munkipack.load(p)["name"] for p in munkipack.manifests() if munkipack.load(p)["enabled"]]
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            for name in want + ["tf2"]:
+                (d / f"{name}.dmg").write_bytes(name.encode())
+                info = munkipack.pkginfo(dict(self.load(APP_MANIFEST), name=name), [APP], "1", hashlib.sha256(name.encode()).hexdigest(), 1)
+                munkipack.write_pkginfo(info, d / f"{name}.dmg.pkginfo")
+            self.assertEqual(munkipack.check_staging(d), 1, "tf2 isn't enabled")
+            (d / "tf2.dmg.pkginfo").unlink()
+            self.assertEqual(munkipack.check_staging(d), 0)
+            (d / f"{want[0]}.dmg").write_bytes(b"another image")
+            self.assertEqual(munkipack.check_staging(d), 1, "not the image described")
+            (d / f"{want[0]}.dmg.pkginfo").unlink()
+            self.assertEqual(munkipack.check_staging(d), 1, "missing")
 
     def test_pkginfo_lists_every_app(self):
         m = self.load(APP_MANIFEST)

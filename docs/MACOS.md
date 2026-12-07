@@ -84,6 +84,13 @@ there.
 
 When it plays, delete the `enabled = false` line. Then publish it.
 
+Not worth trying yet:
+
+- `knockoutcity-wine-steam` needs a server's address and a player name, which
+  `knockoutcity-server` gives it on Linux and Windows. The Mac app can't yet.
+- `doom2016-wine-gog` may need `mfc140.dll`, which Linux installs with
+  winetricks.
+
 ## Versions
 
 A Munki version is the upstream version's numbers plus the release
@@ -113,7 +120,7 @@ S=~/crossdock-staging/munki
 export PT_CACHE=~/Library/Caches/game-packages/sources OUT=~/Library/Caches/game-packages/out
 mkdir -p $S
 tools/build-all --formats munki --munki-dest $S &&
-[ "$(ls $S/*.dmg.pkginfo | wc -l)" -ge "$(tools/munkipack.py --list | wc -l)" ] &&
+tools/munkipack.py --check-staging $S &&
 rsync -a --no-g --chmod=D2775,F664 --omit-dir-times --delay-updates --delete-after \
   --include='*.dmg' --include='*.dmg.pkginfo' --include='*.dmg.png' --exclude='*' \
   $S/ crossdock-incoming:
@@ -121,8 +128,9 @@ rsync -a --no-g --chmod=D2775,F664 --omit-dir-times --delay-updates --delete-aft
 
 The staging directory has to hold every item, because the rsync mirrors it.
 `build-all` skips by its stamps, not by what's in the destination, so a
-fresh staging directory would stay partly empty. The `[ ... ]` test refuses
-to sync one that holds fewer items than are enabled. After switching
+fresh staging directory would stay partly empty. `--check-staging` refuses
+one that lacks an enabled item, holds one that isn't enabled, or holds an
+image that isn't the one its sidecar describes. After switching
 to a new staging directory, run `build-all` with `--force` once.
 
 `crossdock-incoming` is an `~/.ssh/config` entry for enthoo with its own

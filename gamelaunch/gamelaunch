@@ -177,6 +177,8 @@ gl_overlay_stamp() {
     # Changes whenever the game package (or xlln-bin, for XLLN games) is updated.
     gl_stat "$GAME_DIR" "$GAME_DIR/.gamelaunch-stamp" 2>/dev/null | tr '\n' ' '
     [ "$XLLN" = 1 ] && gl_stat "$GL_XLLN_ROOT" "$GL_XLLN_ROOT/xlive.dll" 2>/dev/null | tr '\n' ' '
+    # An app can be moved, and then the links have to follow it.
+    [ "$GL_OS" != Darwin ] || printf '%s ' "$GAME_DIR"
     printf 'v%s\n' "$GL_SETUP_VERSION"
 }
 
@@ -966,7 +968,7 @@ gl_run_game() {
         gl_settings_defaults
         gl_emu_setup
         GL_ENV_NAMES=$(for e in "${NATIVE_ENV[@]}"; do printf '%s ' "${e%%=*}"; done)
-        [ "$GBE_STEAMCLIENT" = 1 ] && gl_sc_run "$root/$GL_EXE" "${GAME_ARGS[@]}" "${GL_EXTRA[@]}" "$@"
+        [ "$GBE_STEAMCLIENT" = 1 ] && gl_sc_run "${EXE_DIR:-$root}/$GL_EXE" "${GAME_ARGS[@]}" "${GL_EXTRA[@]}" "$@"
         gl_exec "${EXE_DIR:-$root}/$GL_EXE" "${GAME_ARGS[@]}" "${GL_EXTRA[@]}" "$@"
     fi
 

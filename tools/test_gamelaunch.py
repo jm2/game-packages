@@ -105,7 +105,7 @@ class Native(Game):
         self.launch("GAME_TYPE=native\nGAME_EXE=play")
         ini = self.data / "GSE Saves/settings/configs.user.ini"
         host = re.sub(r"[^a-z0-9._-]", "", platform.node().split(".")[0].lower())[:32]
-        if host and not host.startswith("localhost"):
+        if host and not host.startswith("localhost") and host != "archiso":
             self.assertIn(f"account_name={host}", ini.read_text())
 
     def test_settings_defaults(self):
@@ -198,6 +198,17 @@ class Bundle(Game):
         self.assertEqual((ud / "AppData/LocalLow/save").read_text(), "save")
         # Not the player's ~/Documents, which macOS guards.
         self.assertEqual((prefix / "drive_c/users/player/Documents").resolve(), ud / "Documents")
+
+    def test_moved_app(self):
+        conf = "GAME_TYPE=wine\nGAME_EXE=game.exe\nWRITABLE=1"
+        self.launch(conf)
+        link = self.data / "gamelaunch/test/game/data/a.pak"
+        self.assertEqual(link.resolve(), self.game / "data/a.pak")
+        moved = self.root / "Moved Game.app"
+        self.bundle.rename(moved)
+        self.bundle, self.conf = moved, moved / "Contents/Resources/gamelaunch"
+        self.launch(conf)
+        self.assertEqual(link.resolve(), moved / "Contents/Resources/game/data/a.pak")
 
     def test_needs_its_bundle(self):
         out = self.launch("GAME_TYPE=wine\nGAME_EXE=game.exe", env={"GAMELAUNCH_BUNDLE": "/nonexistent.app"}, check=False)

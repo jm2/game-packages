@@ -5,6 +5,8 @@ crossdock publishes them with.
     tools/munkipack.py --check [pkgdir ...]       validate macos/munki.toml (default: all)
     tools/munkipack.py --check-pkginfo FILE ...   validate a .dmg.pkginfo as crossdock will
     tools/munkipack.py --list                     package directories that build-all publishes
+    tools/munkipack.py --check-staging DIR        check that DIR holds every published item, whole, and
+                                                  nothing else (before mirroring it to crossdock)
 
 tools/mac-build imports this module to write the sidecar. A Munki item is a
 disk image (installer_type copy_from_dmg) that Munki, or a person, copies to
@@ -77,11 +79,13 @@ published item can only copy an app into place.
 """
 from __future__ import annotations
 
+import hashlib
 import plistlib
 import re
 import sys
 import tomllib
 from pathlib import Path
+from xml.parsers.expat import ExpatError
 
 REPO = Path(__file__).resolve().parent.parent
 DESTINATION = "/Applications/Games"
@@ -209,7 +213,7 @@ def _load_app(m: dict, need) -> None:
     for i, pl in enumerate(payloads):
         need(isinstance(pl, dict) and not set(pl) - PAYLOAD_KEYS, f"payload[{i}]: keys are {sorted(PAYLOAD_KEYS)}")
         need(isinstance(pl.get("package"), str) and NAME_RE.match(pl["package"]), f"payload[{i}]: package is required")
-        need(all(k not in pl or pl[k] and _inside(pl[k]) for k in ("dir", "to")), f"payload[{i}]: bad path")
+        need(all(k not in pl or _inside(pl[k]) for k in ("dir", "to")), f"payload[{i}]: bad path")
         need(_strings(pl.setdefault("exclude", [])), f"payload[{i}]: exclude is a list of globs")
     stubs = m.setdefault("stub", [])
     need(isinstance(stubs, list), "[[stub]] must be an array of tables")
@@ -308,8 +312,8 @@ def check_files(path: Path, m: dict) -> str | None:
     conf = config(pkgdir, m)
     if not conf.exists():
         return f"no gamelaunch config {conf.name}"
-    flags = set(re.findall(r"^\s*'?([A-Za-z0-9]+)\|", conf.read_text(), re.M)) | \
-        set(re.findall(r"VARIANTS=\('([A-Za-z0-9]+)\|", conf.read_text()))
+    flags = {f for block in re.findall(r"^VARIANTS=\((.*?)\)$", conf.read_text(), re.M | re.S)
+             for f in re.findall(r"""['"]([A-Za-z0-9]+)\|""", block)}
     for st in m["stub"]:
         if st["variant"] not in flags:
             return f"{conf.name} has no variant {st['variant']!r}"
@@ -346,6 +350,36 @@ def check(dirs=None) -> int:
             print(f"munkipack: {path}: {problem}", file=sys.stderr)
             bad += 1
     print(f"munkipack: {len(seen)} manifest(s) ok" + (f", {bad} bad" if bad else ""))
+    return 1 if bad else 0
+
+
+def check_staging(d: Path) -> int:
+    """Mirroring a directory to crossdock deletes what it lacks and publishes
+    what it holds, so it must hold the enabled items, all of them."""
+    want = {m["name"] for m in map(load, manifests()) if m["enabled"]}
+    bad, have = 0, {}
+    for side in sorted(d.glob("*.dmg.pkginfo")):
+        dmg = side.with_name(side.name[:-len(".pkginfo")])
+        try:
+            with open(side, "rb") as f:
+                info = plistlib.load(f)
+            check_pkginfo(info)
+            with open(dmg, "rb") as f:
+                digest = hashlib.file_digest(f, "sha256").hexdigest()
+            if digest != info.get("installer_item_hash"):
+                raise ManifestError(f"{dmg.name} isn't the image it describes")
+            if info["name"] in have:
+                raise ManifestError(f"{info['name']} is there twice")
+            have[info["name"]] = side
+        except (OSError, ValueError, ExpatError, ManifestError) as e:
+            print(f"munkipack: {side.name}: {e}", file=sys.stderr)
+            bad += 1
+    for name in sorted(want - set(have)):
+        print(f"munkipack: {d}: {name} is missing", file=sys.stderr)
+    for name in sorted(set(have) - want):
+        print(f"munkipack: {d}: {name} isn't enabled", file=sys.stderr)
+    bad += len(want ^ set(have))
+    print(f"munkipack: {len(have)} item(s) in {d}" + (f", {bad} problem(s)" if bad else ", ready to publish"))
     return 1 if bad else 0
 
 
@@ -463,6 +497,8 @@ def main(argv: list[str]) -> int:
             if load(path)["enabled"]:
                 print(path.parent.parent.name)
         return 0
+    if argv[0] == "--check-staging" and len(argv) == 2:
+        return check_staging(Path(argv[1]))
     if argv[0] == "--check-pkginfo":
         bad = 0
         for f in argv[1:]:
