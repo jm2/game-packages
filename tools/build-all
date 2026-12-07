@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Build every package for Arch, Fedora and Windows and promote it into crossdock.
+"""Build every package for Arch, Fedora, Windows and macOS and promote it into crossdock.
 
-    tools/build-all --arch-dest DIR --rpm-dest DIR [--goo-dest DIR] [options] [package...]
+    tools/build-all --arch-dest DIR --rpm-dest DIR [--goo-dest DIR] [--munki-dest DIR] [options] [package...]
 
     --plan            print the build order and stop
-    --formats LIST    comma-separated: arch,fedora,goo (default arch,fedora)
+    --formats LIST    comma-separated: arch,fedora,goo,munki (default arch,fedora)
     --keep-cache      keep each package's download after building it
     --force           rebuild packages already marked as done
     --skip LIST       comma-separated packages to leave out
@@ -30,6 +30,10 @@ skipped, named or not.
 Windows (goo) packages come from <package>/windows/goo.toml (tools/goo-build)
 and reuse the package's download. Their builds install gbe-fork-bin and
 xlln-bin from $OUT/<name>/fedora/, so build Fedora at least once first.
+
+macOS (munki) items come from <package>/macos/munki.toml (tools/mac-build)
+and build on macOS only: run `tools/build-all --formats munki --munki-dest DIR`
+on a Mac. They download their own sources (see docs/MACOS.md).
 
 With --target-arch aarch64 only Fedora packages of native software build
 (noarch packages already serve both; the Arch repo is x86_64 only); results
@@ -89,10 +93,12 @@ def classify(d: Path):
 
 def packages(only):
     out = []
-    # Packages without a PKGBUILD count too: Windows-only ones (windows/goo.toml)
-    # and RPM-only ones (an Arch repo has the package, as with umu-launcher).
+    # Packages without a PKGBUILD count too: Windows-only ones (windows/goo.toml),
+    # RPM-only ones (an Arch repo has the package, as with umu-launcher) and
+    # macOS-only ones (macos/munki.toml).
     dirs = ({p.parent for p in REPO.glob("*/PKGBUILD")} | {p.parent for p in REPO.glob("*/*.spec")}
-            | {p.parent.parent for p in REPO.glob("*/windows/goo.toml")})
+            | {p.parent.parent for p in REPO.glob("*/windows/goo.toml")}
+            | {p.parent.parent for p in REPO.glob("*/macos/munki.toml")})
     for d in sorted(dirs):
         if only and d.name not in only:
             continue
@@ -124,6 +130,8 @@ def has_format(name: str, fmt: str) -> bool:
     d = REPO / name
     if fmt == "goo":
         return TARGET == "x86_64" and (d / "windows" / "goo.toml").exists()
+    if fmt == "munki":
+        return TARGET == "x86_64" and (d / "macos" / "munki.toml").exists()
     found = (d / "PKGBUILD").exists() if fmt == "arch" else any(d.glob("*.spec"))
     return found and (TARGET == "x86_64" or lists_aarch64(name, fmt))
 
@@ -140,10 +148,12 @@ def tree_ids(name: str, rev: str = "HEAD"):
     """Source ids of the package at rev, or None: "whole" (the whole tree) and
     "linux" (without windows/), which older stamps hold, and one per format:
     "goo" leaves out the Linux-only files (PKGBUILD, specs, debian/); "arch"
-    and "fedora" leave out windows/, debian/ and the other format's files.
+    and "fedora" leave out windows/, debian/ and the other format's files;
+    "munki" is macos/ alone. Nothing but munki reads macos/.
 
     So a Windows-only change (windows/goo.toml) doesn't rebuild the Arch and
-    Fedora packages, and a spec-only change rebuilds only the Fedora one."""
+    Fedora packages, a spec-only change rebuilds only the Fedora one, and a
+    macOS-only change rebuilds only the Munki item."""
     r = subprocess.run(GIT + ["rev-parse", f"{rev}:{name}"], capture_output=True, text=True)
     if r.returncode:
         return None
@@ -157,8 +167,9 @@ def tree_ids(name: str, rev: str = "HEAD"):
     def toml_line(drop):
         return "package.toml " + hashlib.sha1(strip_tables(toml, drop).encode()).hexdigest()
     linux_only = [g for globs in ONLY.values() for g in globs] + ["debian"]
+    entries = [l for l in ls.splitlines() if not l.endswith("\tmacos")]
     goo = []
-    for l in ls.splitlines():
+    for l in entries:
         if any(fnmatch.fnmatch(l.split("\t", 1)[-1], g) for g in linux_only):
             continue
         if l.endswith("\tpackage.toml") and (before := without_rpm(toml)) is not None:
@@ -166,7 +177,7 @@ def tree_ids(name: str, rev: str = "HEAD"):
             l = re.sub(r" [0-9a-f]{40,}\t", f" {hash_object(before)}\t", l)
         goo.append(l)
     lines = []
-    for l in ls.splitlines():
+    for l in entries:
         if l.endswith("\twindows"):
             continue
         if l.endswith("\tpackage.toml"):
@@ -174,7 +185,8 @@ def tree_ids(name: str, rev: str = "HEAD"):
         lines.append(l)
     def hashed(ls):
         return hash_object("".join(l + "\n" for l in ls))
-    ids = {"whole": r.stdout.strip(), "linux": "linux:" + hashed(lines), "goo": "goo:" + hashed(goo)}
+    ids = {"whole": r.stdout.strip(), "linux": "linux:" + hashed(lines), "goo": "goo:" + hashed(goo),
+           "munki": "munki:" + hashed([l for l in ls.splitlines() if l.endswith("\tmacos")])}
     for fmt in ONLY:
         skip = [g for f, globs in ONLY.items() if f != fmt for g in globs] + ["debian"]
         mine = [l for l in lines if not any(fnmatch.fnmatch(l.split("\t", 1)[-1], g) for g in skip)]
@@ -228,7 +240,13 @@ def legacy_stamp_ok(name: str, fmt: str, stamp: str, sid: str) -> bool:
     return False
 
 def built(fmt: str, out: Path):
-    return sorted(out.glob({"arch": "*.pkg.tar*", "fedora": "*.rpm", "goo": "*.goo"}[fmt]))
+    return sorted(out.glob({"arch": "*.pkg.tar*", "fedora": "*.rpm", "goo": "*.goo", "munki": "*.dmg"}[fmt]))
+
+def with_sidecars(fmt: str, pkgs):
+    """A Munki disk image's .pkginfo and .png travel with it."""
+    if fmt != "munki":
+        return list(pkgs)
+    return [f for p in pkgs for f in (p, p.with_name(p.name + ".pkginfo"), p.with_name(p.name + ".png")) if f.exists()]
 
 def clear_download(cache: Path, gog) -> None:
     """Remove what fetch-* downloaded. Files the user supplied are kept."""
@@ -320,7 +338,7 @@ def build(name, group, manual, gog, fmts, args, cache: Path, out: Path, state: P
     sids = {f: source_id(name, f) for f in fmts}
     def done(fmt):
         stamp, sid = state / f"{name}.{fmt_dir(fmt)}", sids[fmt]
-        if name in KEEP and fmt != "goo" and TARGET == "x86_64" and not built(fmt, out / name / fmt):
+        if name in KEEP and fmt in ("arch", "fedora") and TARGET == "x86_64" and not built(fmt, out / name / fmt):
             return False  # other builds preinstall it, so it must be in $OUT
         if args.force or not sid or not stamp.exists():
             return False
@@ -342,7 +360,8 @@ def build(name, group, manual, gog, fmts, args, cache: Path, out: Path, state: P
             repack["fedora"] = old
     # The marker is only written once a download has finished: a directory
     # alone may hold a partial download, or just the user's files.
-    if group in ("steam", "gog") and not (cache / name / FETCHED).exists() and set(todo) - set(repack):
+    # Munki items fetch their own sources.
+    if group in ("steam", "gog") and not (cache / name / FETCHED).exists() and set(todo) - set(repack) - {"munki"}:
         if not run([TOOLS / f"fetch-{group}", name]):
             return "failed: download"
         (cache / name).mkdir(parents=True, exist_ok=True)
@@ -360,17 +379,21 @@ def build(name, group, manual, gog, fmts, args, cache: Path, out: Path, state: P
             fmt_env["NODEPS"] = "1"  # some makedepends are AUR-only
         fmt_out = out / name / fmt_dir(fmt)
         # Anything left here is an older build, which must not be promoted.
-        for old in built(fmt, fmt_out):
+        for old in with_sidecars(fmt, built(fmt, fmt_out)):
             old.unlink()
         if fmt in repack:
             cmd = [TOOLS / "rpm-repack", REPO / name, repack[fmt], fmt_out]
         elif fmt == "goo":
             cmd = [TOOLS / "goo-build", REPO / name, fmt_out]
+        elif fmt == "munki":
+            cmd = [TOOLS / "mac-build", REPO / name, fmt_out]
         else:
             cmd = [TOOLS / "container-build", REPO / name, fmt]
         if not run(cmd, env=fmt_env):
             if fmt in repack:
                 return f"failed: repacking {repack[fmt].name}; rerun without --repack to build it from the download"
+            if fmt in ("goo", "munki"):
+                return f"failed: {fmt} build, see its output above"
             return f"failed: {fmt} build, see {fmt_out / 'build.log'}"
         # Debug packages stay out of the repo, and out of $OUT.
         pkgs = []
@@ -381,11 +404,11 @@ def build(name, group, manual, gog, fmts, args, cache: Path, out: Path, state: P
                 pkgs.append(p)
         if not pkgs:
             return f"failed: {fmt} build produced no packages"
-        dest = {"arch": args.arch_dest, "fedora": args.rpm_dest, "goo": args.goo_dest}[fmt]
+        dest = {"arch": args.arch_dest, "fedora": args.rpm_dest, "goo": args.goo_dest, "munki": args.munki_dest}[fmt]
         if not run([TOOLS / "promote", dest, *pkgs]):
             return f"failed: promoting {fmt}"
         if name not in KEEP or TARGET != "x86_64":  # x86 builds preinstall these from $OUT
-            for p in pkgs:
+            for p in with_sidecars(fmt, pkgs):
                 p.unlink()
         if sids[fmt]:
             (state / f"{name}.{fmt_dir(fmt)}").write_text(sids[fmt])
@@ -398,6 +421,7 @@ def main() -> int:
     ap.add_argument("--arch-dest", type=Path)
     ap.add_argument("--rpm-dest", type=Path)
     ap.add_argument("--goo-dest", type=Path)
+    ap.add_argument("--munki-dest", type=Path)
     ap.add_argument("--formats", default="arch,fedora")
     ap.add_argument("--plan", action="store_true")
     ap.add_argument("--keep-cache", action="store_true")
@@ -408,8 +432,10 @@ def main() -> int:
     ap.add_argument("packages", nargs="*")
     args = ap.parse_args()
     fmts = args.formats.split(",")
-    if set(fmts) - {"arch", "fedora", "goo"}:
-        ap.error("--formats takes arch, fedora and goo")
+    if set(fmts) - {"arch", "fedora", "goo", "munki"}:
+        ap.error("--formats takes arch, fedora, goo and munki")
+    if "munki" in fmts and sys.platform != "darwin":
+        ap.error("munki items build on macOS only (hdiutil, sips, codesign); run --formats munki on a Mac")
     global TARGET
     TARGET = args.target_arch
     if TARGET != "x86_64" and set(fmts) != {"fedora"}:
@@ -431,9 +457,9 @@ def main() -> int:
         for name in held:
             print(f"{'held':10} {name}  (crossdock-only: {CROSSDOCK_ONLY[name]})")
         return 0
-    dests = {"arch": args.arch_dest, "fedora": args.rpm_dest, "goo": args.goo_dest}
+    dests = {"arch": args.arch_dest, "fedora": args.rpm_dest, "goo": args.goo_dest, "munki": args.munki_dest}
     if any(not dests[f] for f in fmts):
-        ap.error("--arch-dest, --rpm-dest and --goo-dest are required for the formats being built")
+        ap.error("--arch-dest, --rpm-dest, --goo-dest and --munki-dest are required for the formats being built")
     for var in ("TMPDIR", "PT_CACHE", "OUT"):
         if not os.environ.get(var):
             sys.exit(f"build-all: set {var}; the default is on the system disk, too small for these builds")

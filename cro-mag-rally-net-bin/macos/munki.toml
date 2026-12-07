@@ -1,0 +1,20 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "cro-mag-rally-net"
+display_name = "Cro-Mag Rally"
+version = "3.2.0"
+release = 1
+description = "The wildest racing game since man invented the wheel, with LAN multiplayer: jm2's build of Iliyas Jorio's Cro-Mag Rally."
+developer = "Pangea Software, Iliyas Jorio, jm2"
+license = "CC-BY-NC-SA-4.0 AND Zlib AND MIT"
+url = "https://github.com/jm2/CroMagRally"
+
+# SHA-256 from GitHub's recorded asset digest.
+[[source]]
+name = "CroMagRally-3.2.0-mac-unsigned.dmg"
+url = "https://github.com/jm2/CroMagRally/releases/download/v3.2.0/CroMagRally-3.2.0-mac-unsigned.dmg"
+sha256 = "cdbdcfe71174bc8399c40f6dff21799a76cbd563838aa283386a3d9ffa4a36ca"
+
+# Upstream's own disk image, published unchanged.
+[repack]
+source = "CroMagRally-3.2.0-mac-unsigned.dmg"
+app = "Cro-Mag Rally.app"

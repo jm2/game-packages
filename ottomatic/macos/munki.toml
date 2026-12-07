@@ -1,0 +1,20 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "ottomatic"
+display_name = "Otto Matic"
+version = "4.0.1"
+release = 1
+description = "Save Earth from the clutches of The Giant Brain from Planet X, Pangea Software's classic updated for modern systems by Iliyas Jorio."
+developer = "Pangea Software, Iliyas Jorio"
+license = "CC-BY-NC-SA-4.0 AND MIT"
+url = "https://github.com/jorio/OttoMatic"
+
+# SHA-256 from lan-ipxe's macOS manifest (computed from the asset).
+[[source]]
+name = "OttoMatic-4.0.1-mac.dmg"
+url = "https://github.com/jorio/OttoMatic/releases/download/4.0.1/OttoMatic-4.0.1-mac.dmg"
+sha256 = "2936a98e6f7d44c31cd08be7ecd11c817a83feaf80c307f77863812083c477ca"
+
+# Upstream's own disk image, published unchanged.
+[repack]
+source = "OttoMatic-4.0.1-mac.dmg"
+app = "Otto Matic.app"

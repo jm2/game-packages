@@ -8,8 +8,16 @@ renamed into place, so publishing never reads a half-written file and a
 source can be hardlinked into crossdock's store. It's left group-writable,
 which crossdock needs to hardlink it. Afterwards, every other version of
 that package in <dest> is removed: a repo holds one version per package.
+
+Munki disk images (tools/mac-build) are passed as the .dmg; its
+<file>.dmg.pkginfo sidecar, and <file>.dmg.png icon if there is one, come
+along. Their name and version come from the sidecar, since a DMG's file name
+can't be split reliably. The icon goes first, then the sidecar, then the
+image, so crossdock never publishes an image with an older sidecar (it only
+catalogs a sidecar whose installer_item_hash matches the image beside it).
+Older versions are removed image first.
 """
-import os, re, shutil, sys
+import os, plistlib, re, shutil, sys
 from pathlib import Path
 
 ARCH = re.compile(r"^(?P<name>.+)-[^-]+-[^-]+-[^-]+\.pkg\.tar(\.\w+)?$")
@@ -27,11 +35,49 @@ def identity(filename: str):
         return m["name"], m["arch"]
     return None
 
+def munki_identity(dmg: Path):
+    """(item name, "munki") from a disk image's sidecar, or None."""
+    try:
+        with open(dmg.with_name(dmg.name + ".pkginfo"), "rb") as f:
+            info = plistlib.load(f)
+    except (OSError, plistlib.InvalidFileException):
+        return None
+    name = info.get("name") if isinstance(info, dict) else None
+    return (name, "munki") if isinstance(name, str) and name else None
+
 def same_package(a, b) -> bool:
     """A package can become, or stop being, architecture-independent."""
     return a[0] == b[0] and (a[1] == b[1] or {a[1], b[1]} & {"any", "noarch"} != set())
 
+def place(dest: Path, src: Path) -> Path:
+    final, tmp = dest / src.name, dest / f".{src.name}.part"
+    shutil.copyfile(src, tmp)
+    os.chmod(tmp, 0o664)
+    os.rename(tmp, final)
+    return final
+
+def promote_dmg(dest: Path, dmg: Path) -> None:
+    ident = munki_identity(dmg)
+    if ident is None:
+        sys.exit(f"promote: {dmg.name} needs a {dmg.name}.pkginfo sidecar beside it, with a name")
+    icon = dmg.with_name(dmg.name + ".png")
+    for src in ([icon] if icon.exists() else []) + [dmg.with_name(dmg.name + ".pkginfo"), dmg]:
+        place(dest, src)
+    for side in sorted(dest.glob("*.dmg.pkginfo")):
+        other = side.with_name(side.name[:-len(".pkginfo")])
+        if other.name == dmg.name or other.name.startswith(".") or munki_identity(other) != ident:
+            continue
+        for f in (other, side, other.with_name(other.name + ".png")):
+            if f.exists():
+                f.unlink()
+                print(f"promote: removed {f.name}")
+    print(f"promote: {dmg.name}")
+
 def promote(dest: Path, pkg: Path) -> None:
+    if pkg.name.endswith((".dmg.pkginfo", ".dmg.png")):
+        sys.exit(f"promote: pass the .dmg; {pkg.name} comes along with it")
+    if pkg.name.endswith(".dmg"):
+        return promote_dmg(dest, pkg)
     ident = identity(pkg.name)
     if ident is None:
         sys.exit(f"promote: {pkg.name} isn't a package file")

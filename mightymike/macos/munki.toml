@@ -1,0 +1,20 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "mightymike"
+display_name = "Mighty Mike"
+version = "3.0.2"
+release = 1
+description = "High-powered action rescue in a toy store gone mad, Pangea Software's classic updated for modern systems by Iliyas Jorio."
+developer = "Pangea Software, Iliyas Jorio"
+license = "CC-BY-NC-SA-4.0 AND MIT"
+url = "https://github.com/jorio/MightyMike"
+
+# SHA-256 from lan-ipxe's macOS manifest (computed from the asset).
+[[source]]
+name = "MightyMike-3.0.2-mac.dmg"
+url = "https://github.com/jorio/MightyMike/releases/download/v3.0.2/MightyMike-3.0.2-mac.dmg"
+sha256 = "7643e45f480ef148655ab76790b8fa5b7688f041bf174244f8741e285e6092d9"
+
+# Upstream's own disk image, published unchanged.
+[repack]
+source = "MightyMike-3.0.2-mac.dmg"
+app = "Mighty Mike.app"

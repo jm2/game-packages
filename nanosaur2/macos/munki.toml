@@ -1,0 +1,20 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "nanosaur2"
+display_name = "Nanosaur 2"
+version = "2.1.0"
+release = 1
+description = "The sequel to Nanosaur: a flying, egg-rescuing action game, updated for modern systems by Iliyas Jorio."
+developer = "Pangea Software, Iliyas Jorio"
+license = "CC-BY-NC-SA-4.0 AND MIT"
+url = "https://github.com/jorio/Nanosaur2"
+
+# SHA-256 from lan-ipxe's macOS manifest (computed from the asset).
+[[source]]
+name = "Nanosaur2-2.1.0-mac.dmg"
+url = "https://github.com/jorio/Nanosaur2/releases/download/v2.1.0/Nanosaur2-2.1.0-mac.dmg"
+sha256 = "c2f81e0ac2b73f845d92a13d19b7fc6b83da8761d6453c2b8a34e2e2cfe1674b"
+
+# Upstream's own disk image, published unchanged.
+[repack]
+source = "Nanosaur2-2.1.0-mac.dmg"
+app = "Nanosaur 2.app"
