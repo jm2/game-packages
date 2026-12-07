@@ -1,6 +1,6 @@
 # GooGet (Windows) package; built by tools/goo-build.
 name = "crossdock"
-version = "0.3.1"
+version = "0.4.0"
 release = 1
 arch = "x86_64"
 description = """
@@ -10,19 +10,19 @@ signed static apt, pacman, RPM, GooGet and Munki repositories, from a single Go 
 crossdock.exe is added to the system PATH; nothing runs at install."""
 license = "GPL-3.0-or-later"
 url = "https://github.com/jm2/crossdock"
-release_notes = ["Upstream 0.3.1: the landing page's GooGet and Munki snippets install their client where it's missing, and work in Constrained Language Mode"]
+release_notes = ["Upstream 0.4.0: crossdock verify checks a signed SHA256SUMS, which lists a Munki repo's catalogs, manifests and icons too"]
 path = ["crossdock"]
 
 [files]
 "crossdock" = "<ProgramFiles>/crossdock"
 
 [[source]]
-name = "crossdock-v0.3.1-windows-amd64.zip"
-url = "https://github.com/jm2/crossdock/releases/download/v0.3.1/crossdock-v0.3.1-windows-amd64.zip"
-sha256 = "86860a0a3f71b31097dc40fd88eac9143d1d7ebe57f8dcdf71a0e50e68933fc5"
+name = "crossdock-v0.4.0-windows-amd64.zip"
+url = "https://github.com/jm2/crossdock/releases/download/v0.4.0/crossdock-v0.4.0-windows-amd64.zip"
+sha256 = "4e72e4847546ff9a04653f86c4e6ebe401acf75c3b20493d9261015d4b9ca568"
 
 [stage]
 script = '''
-unzip -q -o "$SRC/crossdock-v0.3.1-windows-amd64.zip" -d "$STAGE"
-mv "$STAGE/crossdock-v0.3.1-windows-amd64" "$STAGE/crossdock"
+unzip -q -o "$SRC/crossdock-v0.4.0-windows-amd64.zip" -d "$STAGE"
+mv "$STAGE/crossdock-v0.4.0-windows-amd64" "$STAGE/crossdock"
 '''
