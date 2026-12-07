@@ -100,6 +100,87 @@ class Manifests(unittest.TestCase):
         self.assertEqual(munkipack.check(), 0)
 
 
+APP_MANIFEST = '''
+name = "quake3"
+display_name = "Quake III Arena"
+version = "1.32"
+description = "d"
+[[source]]
+name = "engine.dmg"
+url = "https://example.invalid/engine.dmg"
+sha256 = "%s"
+[app]
+name = "Quake III Arena.app"
+id = "quake3"
+base = "Quake3e.app"
+[[payload]]
+package = "quake3-data-gog"
+[[stub]]
+name = "Quake III Team Arena.app"
+variant = "ta"
+''' % ("ab" * 32)
+WINE_MANIFEST = '''
+name = "tf2"
+display_name = "Team Fortress 2"
+description = "d"
+enabled = false
+[app]
+name = "Team Fortress 2.app"
+id = "tf2"
+icon = "tf2.png"
+[[payload]]
+package = "tf2-steam"
+[wine]
+runtime = "2026.11"
+settings = ["D3DMETAL=1"]
+'''
+
+
+class Apps(unittest.TestCase):
+    def load(self, text):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "munki.toml"
+            p.write_text(text)
+            return munkipack.load(p)
+
+    def test_accepts(self):
+        m = self.load(APP_MANIFEST)
+        self.assertTrue(m["enabled"])
+        self.assertEqual(m["payload"][0]["exclude"], [])
+        m = self.load(WINE_MANIFEST)
+        self.assertFalse(m["enabled"])
+        self.assertNotIn("version", m)
+
+    def test_rejects(self):
+        bad = {
+            "colon in the app": APP_MANIFEST.replace("Quake III Arena.app", "Quake: III.app"),
+            "slash in the app": APP_MANIFEST.replace("Quake III Arena.app", "Split/Second.app"),
+            "both kinds": APP_MANIFEST + '[repack]\nsource = "engine.dmg"\napp = "A.app"\n',
+            "base and wine": APP_MANIFEST + '[wine]\nruntime = "2026.11"\n',
+            "no base, no wine": APP_MANIFEST.replace('base = "Quake3e.app"\n', ""),
+            "stub with the app's name": APP_MANIFEST.replace("Quake III Team Arena.app", "Quake III Arena.app"),
+            "payload outside": APP_MANIFEST.replace('package = "quake3-data-gog"', 'package = "quake3-data-gog"\nto = "../x"'),
+            "wine with a version": WINE_MANIFEST.replace('name = "tf2"\n', 'name = "tf2"\nversion = "1"\n', 1),
+            "wine without an icon": WINE_MANIFEST.replace('icon = "tf2.png"\n', ""),
+            "wine without a payload": WINE_MANIFEST.replace('[[payload]]\npackage = "tf2-steam"\n', ""),
+            "unknown runtime": WINE_MANIFEST.replace("2026.11", "2000.01"),
+            "bad setting": WINE_MANIFEST.replace("D3DMETAL=1", "D3DMETAL=1; rm"),
+            "script": WINE_MANIFEST + 'postinstall_script = "x"\n',
+        }
+        for why, text in bad.items():
+            with self.assertRaises(munkipack.ManifestError, msg=why):
+                self.load(text)
+
+    def test_pkginfo_lists_every_app(self):
+        m = self.load(APP_MANIFEST)
+        other = dict(APP, name="Quake III Team Arena.app", id="other")
+        info = munkipack.pkginfo(m, [APP, other], "1.32.1", "ab" * 32, 1)
+        self.assertEqual([i["source_item"] for i in info["items_to_copy"]], [APP["name"], other["name"]])
+        self.assertEqual([i["CFBundleIdentifier"] for i in info["installs"]], [APP["id"], "other"])
+        self.assertEqual(info["installed_size"], munkipack.size_kb(2 * APP["size"]))
+        self.assertEqual(info["version"], "1.32.1")
+
+
 class Pkginfo(unittest.TestCase):
     def setUp(self):
         with tempfile.TemporaryDirectory() as d:

@@ -1,5 +1,5 @@
 Name:           gamelaunch
-Version:        1.6.1
+Version:        1.7.0
 Release:        1%{?dist}
 Summary:        Shared launcher for wine/Proton and native game packages
 License:        0BSD
@@ -47,6 +47,10 @@ install -dm755 %{buildroot}%{_datadir}/gamelaunch/games %{buildroot}%{_sysconfdi
 %dir %{_sysconfdir}/gamelaunch/games
 
 %changelog
+* Mon Dec 07 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.7.0-1
+- Runs in macOS app bundles; nothing changes on Linux
+- New config keys EXE_DIR and OVERLAY_DIR
+
 * Fri Dec 04 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.6.1-1
 - --version prints the package version (it printed the prefix setup version, 1)
 

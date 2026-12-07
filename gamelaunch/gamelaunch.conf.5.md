@@ -16,6 +16,9 @@ A bash fragment of plain assignments, sourced by `gamelaunch`. A copy in
 | `WRITABLE` | `0` | `1`: run from a per-user overlay (real dirs + symlinks into `GAME_DIR`) so the game can create files next to its binaries. |
 | `WRITABLE_COPY=( globs )` | – | Files the game rewrites in place; copied (not linked) into the overlay on first use. |
 | `NATIVE_ENV=( "K=V" )` | – | Exported for native games. |
+| `EXE_DIR` | `GAME_DIR` | Where a native game's program is, if not among the game files. A macOS app bundle keeps programs in `Contents/MacOS`. |
+| `OVERLAY_DIR` | `game/` | With `WRITABLE=1`: where the overlay goes, for an engine that looks for its files in a fixed place. |
+| `MAC_SIKARUGIR=( "K=1" )` | – | macOS: the Sikarugir wrapper options of a Windows game. `D3DMETAL=1` runs Direct3D 11 and 12 through Apple's D3DMetal instead of DXMT, `DXVK=1` Direct3D 9 to 11 through DXVK, `MOLTENVK=1` Vulkan through MoltenVK instead of KosmicKrisp. Also `D9VK` and `CNC_DDRAW` (on), `WINEMSYNC` (on), `FASTMATH` and `METAL_HUD` (off). |
 | `DXVK` | `1` | Wine backend: link DXVK into the prefix and load d3d8/9/10core/11/dxgi native first. Each architecture uses the first of `$DXVK_DIR`, dxvk-bin (`/usr/share/dxvk`) and Debian's `dxvk-wine64`/`dxvk-wine32`. Fedora's `wine-dxvk` can't be linked (builtin DLLs, 64-bit only); it counts where its alternatives select it. Without DXVK for the game's architecture, Direct3D runs on WineD3D and gamelaunch warns, naming the package to install. Ignored under umu (Proton ships DXVK). `0` for games that don't use Direct3D 8-11 (Vulkan or OpenGL). |
 | `UMU_ID` | `umu-default` | umu GAMEID (`umu-<steam appid>` picks up protonfixes). |
 | `WINE_ARCH` | `win64` | WINEARCH for new wine-backend prefixes. |
@@ -37,6 +40,14 @@ A bash fragment of plain assignments, sourced by `gamelaunch`. A copy in
 Per-user state: `${XDG_DATA_HOME:-~/.local/share}/gamelaunch/<id>/` with
 `prefix-umu/`, `prefix-wine/`, `userdata/` (Documents, AppData, Saved Games
 shared by both prefixes) and `game/` (the overlay).
+
+On macOS, gamelaunch is part of each game's app bundle, which also holds the
+config and the game files (`Contents/Resources/game`, in place of `GAME_DIR`)
+and, for a Windows game, Wine (the `sikarugir` backend). Per-user state is in
+`~/Library/Application Support/gamelaunch/<id>/`, with one prefix per Wine
+version and `userdata/` shared by them all. A config in
+`/Library/Application Support/gamelaunch/games/` takes precedence over the
+bundle's. `docs/MACOS.md` has the rest.
 
 On non-x86 hosts (aarch64) x86 code runs through FEX or box64 via
 binfmt_misc; on systems with non-4K pages (Apple Silicon) gamelaunch wraps

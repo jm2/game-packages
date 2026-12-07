@@ -8,8 +8,7 @@ published by crossdock's `munki` format (`munki/game-packages/`, crossdock
 - A person downloads it from the repo's page, opens it, and drags the app
   to `/Applications/Games`.
 
-Where this is going (self-contained native-engine and Wine bundles, the
-gamelaunch runner, lan-ipxe's profiles) is in
+The design, and what's still to do, is in
 [plans/macos-app-bundles.md](plans/macos-app-bundles.md). This page covers
 what's built today.
 
@@ -18,6 +17,12 @@ what's built today.
 | Kind | What's in the disk image | Packages |
 | --- | --- | --- |
 | Repack (`[repack]`) | upstream's own image, byte for byte, so its code signature survives | the jorio ports (`billy-frontier`, `bugdom`, `bugdom2`, `mightymike`, `nanosaur`, `nanosaur2`, `ottomatic`) and `cro-mag-rally-net-bin` |
+| Native app (`[app]` with a `base`) | an upstream Mac engine with the game's files inside | the engines: `quake3e`, `yamagi-quake2`, `dhewm3`, `rbdoom-3-bfg`, `prey2006-git`, `openq4-bin`, `openetqw-bin`, `etlegacy-bin`, `unreal-tournament-bin`, `ut2004-bin`, `lilium-voyager-git` (built from source), `rvgl-bin` |
+| Windows game (`[app]` with `[wine]`) | the Windows package's files, with Wine | everything else: 46 of the `-wine-*` packages, one per game |
+
+Every game in the repo has a rule. Only the repacks are published so far: the
+rest say `enabled = false` until someone has played them on a Mac (see
+[Trying a game](#trying-a-game)).
 
 Items install into `/Applications/Games`, owned by root and writable only by
 root (`go-w`). Munki creates the directory itself like `/Applications`, so
@@ -38,12 +43,46 @@ game, as the goo name is (`cro-mag-rally-net`, not `-bin`).
 - `tools/munkipack.py --check` validates every manifest; CI runs it with
   `tools/test_munkipack.py`. `--check-pkginfo FILE` checks a sidecar against
   crossdock's rules.
+- For an `[app]`, `mac-build` streams the game's files from the GooGet
+  packages that crossdock publishes, checked against its signed `SHA256SUMS`.
+  It needs `crossdock` and its key, which lan-ipxe's `games-repo` profile
+  installs, and about twice the game's size free in `$TMPDIR`.
+- `tools/macos/runtimes.toml` pins the Wine that Windows games embed: a
+  Sikarugir engine and template. They add about 700 MB to each game.
+- `tools/macos/gamelaunch-stub.c` is each app's executable. It starts the
+  bundle's copy of gamelaunch, which reads `macos/<id>.conf`, or the Linux
+  package's `<id>.conf`.
 - `tools/promote <dest> <file>.dmg` brings the sidecar and icon along. It
   copies the icon, then the sidecar, then the image, and removes older
   versions of the same item, image first.
-- `tools/build-all --formats munki --munki-dest DIR` builds every item, on a
-  Mac. The `munki` source id is `macos/` alone, so changing it rebuilds only
-  the Munki item, and nothing else reads `macos/`.
+- `tools/build-all --formats munki --munki-dest DIR` builds every enabled
+  item, on a Mac. It rebuilds one when its `macos/`, config or icon changes,
+  and nothing else reads `macos/`. After a change to gamelaunch, to the
+  runtime pins or to a game's GooGet package, rebuild with `--force` and the
+  package's name. Bump the rule's `release` too, unless a Windows game got new
+  files: its version is the GooGet package's.
+
+## Trying a game
+
+```sh
+tools/mac-build --app ~/Desktop quake3e      # Quake III Arena.app, a few seconds
+open ~/Desktop/"Quake III Arena.app"
+```
+
+Output goes to `~/Library/Logs/gamelaunch/<id>.log`. Started from a terminal
+(`Quake III Arena.app/Contents/MacOS/gamelaunch-stub`), it goes there instead,
+and `--info`, `--run` and `--reset-overlay` work as on Linux. From an SSH
+session a Windows game can't open its window: Wine needs the login session.
+
+What to check: the menus, sound, a controller, a LAN game with a Linux or
+Windows PC, and that a saved game is still there the next time. If graphics
+are wrong in a Windows game, try other `settings` in its `[wine]` table (they
+are the [Sikarugir wrapper's](../gamelaunch/gamelaunch.conf.5.md)). To try one
+without rebuilding, copy the bundle's config to
+`/Library/Application Support/gamelaunch/games/` and change `MAC_SIKARUGIR`
+there.
+
+When it plays, delete the `enabled = false` line. Then publish it.
 
 ## Versions
 
@@ -73,8 +112,8 @@ nothing else:
 S=~/crossdock-staging/munki
 export PT_CACHE=~/Library/Caches/game-packages/sources OUT=~/Library/Caches/game-packages/out
 mkdir -p $S
-tools/build-all --formats munki --munki-dest $S
-[ "$(ls $S/*.dmg.pkginfo | wc -l)" -ge "$(ls */macos/munki.toml | wc -l)" ] &&
+tools/build-all --formats munki --munki-dest $S &&
+[ "$(ls $S/*.dmg.pkginfo | wc -l)" -ge "$(tools/munkipack.py --list | wc -l)" ] &&
 rsync -a --no-g --chmod=D2775,F664 --omit-dir-times --delay-updates --delete-after \
   --include='*.dmg' --include='*.dmg.pkginfo' --include='*.dmg.png' --exclude='*' \
   $S/ crossdock-incoming:
@@ -83,7 +122,7 @@ rsync -a --no-g --chmod=D2775,F664 --omit-dir-times --delay-updates --delete-aft
 The staging directory has to hold every item, because the rsync mirrors it.
 `build-all` skips by its stamps, not by what's in the destination, so a
 fresh staging directory would stay partly empty. The `[ ... ]` test refuses
-to sync one that holds fewer items than there are manifests. After switching
+to sync one that holds fewer items than are enabled. After switching
 to a new staging directory, run `build-all` with `--force` once.
 
 `crossdock-incoming` is an `~/.ssh/config` entry for enthoo with its own

@@ -19,6 +19,7 @@ Older versions are removed image first.
 """
 import os, plistlib, re, shutil, sys
 from pathlib import Path
+from xml.parsers.expat import ExpatError
 
 ARCH = re.compile(r"^(?P<name>.+)-[^-]+-[^-]+-[^-]+\.pkg\.tar(\.\w+)?$")
 RPM = re.compile(r"^(?P<name>.+)-[^-]+-[^-]+\.[^.]+\.rpm$")
@@ -40,7 +41,7 @@ def munki_identity(dmg: Path):
     try:
         with open(dmg.with_name(dmg.name + ".pkginfo"), "rb") as f:
             info = plistlib.load(f)
-    except (OSError, plistlib.InvalidFileException):
+    except (OSError, ValueError, ExpatError):      # InvalidFileException is a ValueError
         return None
     name = info.get("name") if isinstance(info, dict) else None
     return (name, "munki") if isinstance(name, str) and name else None

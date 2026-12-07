@@ -151,7 +151,7 @@ def macho_archs(exe: Path) -> list[str]:
     return [CPU_TYPES.get(t, hex(t)) for t in types]
 
 
-def describe_app(app: Path) -> dict:
+def describe_app(app: Path, rosetta: bool = False) -> dict:
     """What the pkginfo needs from an app bundle."""
     try:
         with open(app / "Contents" / "Info.plist", "rb") as f:
@@ -166,7 +166,7 @@ def describe_app(app: Path) -> dict:
     if not found:
         die(f"{app.name}: {exe.name} isn't a Mach-O executable")
     archs = sorted(set(found) & {"arm64", "x86_64"})
-    if "arm64" not in archs:
+    if "arm64" not in archs and not rosetta:
         print(f"mac-build: warning: {app.name} has no arm64 code ({' '.join(archs)}); it needs Rosetta", file=sys.stderr)
     sig = subprocess.run(["codesign", "--verify", "--deep", "--strict", str(app)], capture_output=True, text=True)
     if sig.returncode:
@@ -552,10 +552,15 @@ def build_app(m: dict, pkgdir: Path, cache: Path, out: Path, work: Path) -> list
     stage = work / "stage"
     stage.mkdir()
     apps = assemble(m, pkgdir, cache, stage, work)
-    infos = [describe_app(a) for a in apps]
+    infos = [describe_app(a, "wine" in m) for a in apps]
     for info in infos:
         note(f"{info['name']}: {info['id']} {info['short_version']} ({' '.join(info['archs'])}, "
              f"{info['size'] // (1 << 20)} MiB)")
+    if "wine" in m:
+        # Intel code, but for Apple silicon: Wine runs in Rosetta, and Munki
+        # offers an x86_64 item to Intel Macs only.
+        for info in infos:
+            info["archs"] = ["arm64"]
     stem = f"{m['name']}-{infos[0]['short_version']}"
     icon, dmg = out / f"{stem}.dmg.png", out / f"{stem}.dmg"
     has_icon = bool(infos[0]["icon"]) and write_icon(apps[0], infos[0]["icon"], icon)
