@@ -90,6 +90,7 @@ class Manifests(unittest.TestCase):
             "nested app": MANIFEST.replace('app = "Bugdom.app"', 'app = "Games/Bugdom.app"'),
             "no repack": MANIFEST.split("[repack]")[0],
             "release 0": MANIFEST.replace("release = 1", "release = 0"),
+            "release true": MANIFEST.replace("release = 1", "release = true"),
         }
         for why, text in bad.items():
             with self.assertRaises(munkipack.ManifestError, msg=why):
@@ -167,14 +168,17 @@ class Promote(unittest.TestCase):
             other = self.item(src, "nanosaur-1.4.4.1", "nanosaur", icon=False)
             self.assertEqual(self.run_promote(dest, old, other).returncode, 0)
             (dest / "stray.dmg").write_bytes(b"download only")
+            (dest / "list.dmg").write_bytes(b"a sidecar that isn't a dictionary")
+            (dest / "list.dmg.pkginfo").write_bytes(plistlib.dumps(["bugdom"]))
             new = self.item(src, "bugdom-1.3.4.2", "bugdom")
             r = self.run_promote(dest, new)
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(sorted(p.name for p in dest.iterdir()), [
                 "bugdom-1.3.4.2.dmg", "bugdom-1.3.4.2.dmg.pkginfo", "bugdom-1.3.4.2.dmg.png",
+                "list.dmg", "list.dmg.pkginfo",
                 "nanosaur-1.4.4.1.dmg", "nanosaur-1.4.4.1.dmg.pkginfo", "stray.dmg"])
             for p in dest.iterdir():
-                if p.name != "stray.dmg":
+                if not p.name.startswith(("stray", "list")):
                     self.assertEqual(p.stat().st_mode & 0o777, 0o664, p.name)
 
     def test_refusals(self):

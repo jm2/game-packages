@@ -39,9 +39,10 @@ def munki_identity(dmg: Path):
     """(item name, "munki") from a disk image's sidecar, or None."""
     try:
         with open(dmg.with_name(dmg.name + ".pkginfo"), "rb") as f:
-            name = plistlib.load(f).get("name")
+            info = plistlib.load(f)
     except (OSError, plistlib.InvalidFileException):
         return None
+    name = info.get("name") if isinstance(info, dict) else None
     return (name, "munki") if isinstance(name, str) and name else None
 
 def same_package(a, b) -> bool:

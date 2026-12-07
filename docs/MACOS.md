@@ -19,8 +19,9 @@ what's built today.
 | --- | --- | --- |
 | Repack (`[repack]`) | upstream's own image, byte for byte, so its code signature survives | the jorio ports (`billy-frontier`, `bugdom`, `bugdom2`, `mightymike`, `nanosaur`, `nanosaur2`, `ottomatic`) and `cro-mag-rally-net-bin` |
 
-Items install into `/Applications/Games`, owned by root and not writable by
-users (`go-w`). Munki creates the directory. Each Munki item name is the
+Items install into `/Applications/Games`, owned by root and writable only by
+root (`go-w`). Munki creates the directory itself like `/Applications`, so
+administrators can move or delete apps in it. Each Munki item name is the
 game, as the goo name is (`cro-mag-rally-net`, not `-bin`).
 
 ## Files
@@ -51,8 +52,10 @@ A Munki version is the upstream version's numbers plus the release
 numbers follow goopack's rules, without its three-part cap. Munki orders
 versions by padding them to the same length and comparing digit runs by
 value; `munkipack.munki_compare` ports that, and the tests check it against
-crossdock's own cases. A release bump or an upstream bump always sorts
-higher.
+crossdock's own cases. Release and upstream bumps sort higher, as long as
+upstream's version keeps the same number of parts. If it gains one after a
+release above 1, check the order with `munki_compare` first: `1.3.4` release
+2 is `1.3.4.2`, but `1.3.4.1` release 1 is `1.3.4.1.1`, which is lower.
 
 A repack's `installs` entry uses the app's real
 `CFBundleShortVersionString`, since its Info.plist can't change without
@@ -68,6 +71,8 @@ nothing else:
 
 ```sh
 S=~/crossdock-staging/munki
+export PT_CACHE=~/Library/Caches/game-packages/sources OUT=~/Library/Caches/game-packages/out
+mkdir -p $S
 tools/build-all --formats munki --munki-dest $S
 [ "$(ls $S/*.dmg.pkginfo | wc -l)" -ge "$(ls */macos/munki.toml | wc -l)" ] &&
 rsync -a --no-g --chmod=D2775,F664 --omit-dir-times --delay-updates --delete-after \
@@ -111,14 +116,15 @@ enthoo's builds last promoted into the other formats.
 
 lan-ipxe sets up Munki on a Mac (`setup-macos-workstation.sh --profile
 games-repo`); its macOS `games` profile is planned in
-[plans/macos-app-bundles.md](plans/macos-app-bundles.md). Macs check the catalogs before Munki reads them, because Munki doesn't check
-signatures and a pkginfo can run scripts as root. From crossdock 0.4, the
-repo's signed `SHA256SUMS` lists the catalogs, manifests and icons too.
-crossdock's `examples/munki-preflight` checks them with `crossdock verify`,
-and Munki reads the checked copies through `file://` `CatalogURL`,
-`ManifestURL`, `IconURL` and `ClientResourceURL`. The `games-repo` profile
-sets all of that up. A Mac set up with only the repo page's snippet reads the
-catalogs over plain HTTP, unchecked.
+[plans/macos-app-bundles.md](plans/macos-app-bundles.md). Macs check the
+catalogs before Munki reads them, because Munki doesn't check signatures and
+a pkginfo can run scripts as root. From crossdock 0.4, the repo's signed
+`SHA256SUMS` lists the catalogs, manifests and icons too. crossdock's
+`examples/munki-preflight` checks them with `crossdock verify`, and Munki
+reads the checked copies through `file://` `CatalogURL`, `ManifestURL` and
+`IconURL`. `ClientResourceURL` points at nothing, since nothing checks client
+resources. The `games-repo` profile sets all of that up. A Mac set up with
+only the repo page's snippet reads the catalogs over plain HTTP, unchecked.
 
 By hand: download the `.dmg` from `http://<crossdock host>:8080/munki/game-packages/`.
 A browser download is quarantined. Ad-hoc-signed apps, such as Cro-Mag

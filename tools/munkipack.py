@@ -90,7 +90,9 @@ def _numbers(version: str) -> list[int]:
 def munki_version(version: str, release: int) -> str:
     """The Munki version of an upstream version and a release: its numbers,
     dotted, with the release as the last part (1.3.4 release 2 -> 1.3.4.2).
-    Every release bump and upstream bump sorts higher under munki_compare."""
+    Release and upstream bumps sort higher under munki_compare, as long as
+    upstream keeps the same number of parts (1.3.4.1 release 1 -> 1.3.4.1.1,
+    which is below 1.3.4.2)."""
     nums = _numbers(version)
     if not nums:
         raise ManifestError(f"can't turn version {version!r} into numbers")
@@ -148,7 +150,7 @@ def load(path: Path) -> dict:
     need(NAME_RE.match(m["name"]) and not m["name"].endswith(".dmg"),
          f"name {m['name']!r}: use letters, digits and . _ + - (not ending in .dmg)")
     m.setdefault("release", 1)
-    need(isinstance(m["release"], int) and m["release"] >= 1, "release must be an integer, 1 or more")
+    need(type(m["release"]) is int and m["release"] >= 1, "release must be an integer, 1 or more")
     for k in ("developer", "license", "url", "category", "min_os"):
         need(k not in m or isinstance(m[k], str), f"{k} must be a string")
     m.setdefault("category", "Games")
