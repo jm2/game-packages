@@ -109,16 +109,16 @@ enthoo's builds last promoted into the other formats.
 
 ## Clients
 
-Munki client setup belongs to lan-ipxe's macOS `games-repo` and `games`
-profiles, planned in [plans/macos-app-bundles.md](plans/macos-app-bundles.md).
-Macs check the catalogs before Munki reads them, because Munki doesn't check
+lan-ipxe sets up Munki on a Mac (`setup-macos-workstation.sh --profile
+games-repo`); its macOS `games` profile is planned in
+[plans/macos-app-bundles.md](plans/macos-app-bundles.md). Macs check the catalogs before Munki reads them, because Munki doesn't check
 signatures and a pkginfo can run scripts as root. From crossdock 0.4, the
 repo's signed `SHA256SUMS` lists the catalogs, manifests and icons too.
 crossdock's `examples/munki-preflight` checks them with `crossdock verify`,
 and Munki reads the checked copies through `file://` `CatalogURL`,
-`ManifestURL`, `IconURL` and `ClientResourceURL`. That's decided in the plan's Decisions; until
-enthoo runs crossdock 0.4, a Mac set up by hand reads the catalogs over plain
-HTTP.
+`ManifestURL`, `IconURL` and `ClientResourceURL`. The `games-repo` profile
+sets all of that up. A Mac set up with only the repo page's snippet reads the
+catalogs over plain HTTP, unchecked.
 
 By hand: download the `.dmg` from `http://<crossdock host>:8080/munki/game-packages/`.
 A browser download is quarantined. Ad-hoc-signed apps, such as Cro-Mag

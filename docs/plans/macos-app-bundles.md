@@ -604,7 +604,7 @@ WINEESYNC = 1
 `--profile core|full|games|games-repo`. As on the other platforms, games and
 games-repo stand alone and touch nothing from core or full.
 
-- **games-repo**
+- **games-repo** (done in jm2/lan-ipxe#24, except Rosetta)
   - munkitools 7.x, pinned by version and SHA-256, with its installer
     signature checked.
   - `/Library/Preferences/ManagedInstalls`: `SoftwareRepoURL`
@@ -680,7 +680,7 @@ games-repo stand alone and touch nothing from core or full.
 - Signed catalogs ([Decisions](#decisions)): from crossdock 0.4
   (jm2/crossdock#24), a Munki repo's signed `SHA256SUMS` also lists its
   catalogs, manifests and icons, and `crossdock verify` checks them. enthoo
-  needs `crossdock-bin` 0.4 before the Macs switch to the preflight.
+  has run 0.4.0 since 2026-12-06.
 - Point Phase 3 of `docs/plans/munki-dmg.md` here. Its open decision "Mac
   runtime as its own Munki item" becomes "embedded in each bundle", and
   "which titles get DMGs" becomes "enabled per title after a playtest".
