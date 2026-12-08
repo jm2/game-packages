@@ -18,3 +18,10 @@ package = "l4d1-steam"
 
 [wine]
 runtime = "2026.11"
+# D9VK (DXVK on KosmicKrisp) leaves out the sky and parts of the ground in
+# Source games, so Direct3D 9 goes through Wine's own WineD3D.
+settings = ["D9VK=0"]
+# It first starts at 640x480, full screen, which a Mac's screen may not do.
+conf = '''
+GAME_ARGS+=(-windowed -noborder)
+'''

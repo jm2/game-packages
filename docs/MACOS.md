@@ -86,20 +86,31 @@ When it plays, delete the `enabled = false` line. Then publish it.
 
 ### What to try first
 
-Each was launched from its app on Dec 7, 2026 (macOS 27.2, M1 Max) and left
-for a minute or more, with nobody playing and the screen locked.
+Each was launched from its app on Dec 7 and 8, 2026 (macOS 27.2, M1 Max) and
+left for a minute or more, with nobody playing.
 
 | Result | Games |
 | --- | --- |
-| Native, runs | `doom3`, `doom3bfg`, `eliteforce`, `enemy-territory`, `etqw`, `prey`, `quake2`, `quake3`, `quake4`, `revolt`, `unreal-tournament`, `ut2004` |
-| Windows, runs | `blur`, `broforce`, `cod4`, `codmw2` (unpacks its maps first), `codwaw`, `csgo`, `css`, `dirt4`, `dirtshowdown`, `distance`, `dungeondefenders`, `flatout2` (opens its settings first), `grid`, `hl2dm`, `knockoutcity` (but see below), `l4d1`, `l4d2`, `minimetro`, `serioussam2`, `serioussam3`, `serioussamfusion`, `simcity3000`, `tf2`, `torchlight2`, `trine`, `trine2`, `trine3`, `ut3`, `warcraft3`, `wreckfest2` |
-| Starts, but stops at a small window or sits idle | `aoe3`, `dirt3`, `simcity4`, `splitsecond`, `wreckfest` (its music fails to start) |
-| Crashes (illegal instruction) | `aoe2-de`, `aoe3-de`, `aom-retold`, `dirt2`. The code there is scrambled in the file, so probably copy protection that doesn't work in Rosetta. |
+| Native, seen drawing a level or menu correctly (its own screenshot) | `doom3`, `enemy-territory`, `quake2`, `quake3` |
+| Native, runs | `doom3bfg`, `eliteforce`, `etqw`, `prey`, `quake4`, `revolt`, `unreal-tournament`, `ut2004` |
+| Windows, seen drawing a level correctly | `css`, `hl2dm` |
+| Windows, runs | `blur`, `broforce`, `cod4`, `codmw2` (unpacks its maps first), `codwaw`, `csgo`, `dirt3`, `dirt4`, `dirtshowdown`, `distance`, `grid`, `knockoutcity` (but see below), `l4d1`, `l4d2`, `minimetro`, `serioussam2`, `serioussam3`, `serioussamfusion`, `simcity3000`, `tf2`, `torchlight2`, `trine`, `trine2`, `trine3`, `ut3`, `warcraft3`, `wreckfest2` |
+| Windows, waits at its own launcher | `dungeondefenders`, `flatout2`, `wreckfest` |
+| Asks for a product key | `aoe3` |
+| "Could not initialize Direct Draw" | `simcity4`. With `CNC_DDRAW=0` it crashes instead, also on WineD3D's Vulkan renderer. |
+| Stopped by copy protection | `splitsecond` (SecuROM's window), and probably `aoe2-de`, `aoe3-de`, `aom-retold` and `dirt2`, which crash in code that's scrambled in the file |
 | Not launched: over 60 GB | `codbo3`, `codiw`, `codmwr`, `codww2`, `doom-eternal`, `doom2016`, `grid2019` |
 
-`l4d1`, `l4d2` and `dungeondefenders` were run in a window: full screen fails
-while the screen is locked.
+"Runs" says nothing about the picture. **In a Direct3D 8 or 9 game, look for a
+missing sky, ground or walls.** D9VK, the default, left those out of the Source
+games, and `settings = ["D9VK=0"]` fixed it. Any other game here may need the
+same: `blur`, `cod4`, `codmw2`, `codwaw`, `dungeondefenders`, `flatout2`, `grid`,
+`serioussam2`, `serioussam3`, `torchlight2`, `trine`, `trine2`, `ut3` and
+`warcraft3` are the likely ones.
 
+- `css` reports 108 sounds that it can't find, such as `pl_swim3.wav`. They
+  aren't in its GooGet package either.
+- `cod4` asks about safe mode if it didn't quit properly the last time.
 - `knockoutcity` needs a server's address and a player name, which
   `knockoutcity-server` gives it on Linux and Windows. The Mac app can't yet.
 - `doom2016` may need `mfc140.dll`, which Linux installs with winetricks.
