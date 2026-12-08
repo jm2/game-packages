@@ -1,0 +1,23 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "css"
+display_name = "Counter-Strike: Source"
+release = 1
+description = "The 2004 shooter, for LAN play. The Windows version, in Wine."
+developer = "Valve"
+license = "LicenseRef-Proprietary"
+url = "https://store.steampowered.com/app/240/CounterStrike_Source/"
+enabled = false   # until it's been playtested
+
+[app]
+name = "Counter-Strike Source.app"
+id = "css"
+icon = "css.png"
+
+[[payload]]
+package = "css-steam"
+
+[wine]
+runtime = "2026.11"
+# D9VK (DXVK on KosmicKrisp) leaves out the sky and parts of the ground in
+# Source games, so Direct3D 9 goes through Wine's own WineD3D.
+settings = ["D9VK=0"]

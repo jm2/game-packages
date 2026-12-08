@@ -32,7 +32,8 @@ and reuse the package's download. Their builds install gbe-fork-bin and
 xlln-bin from $OUT/<name>/fedora/, so build Fedora at least once first.
 
 macOS (munki) items come from <package>/macos/munki.toml (tools/mac-build)
-and build on macOS only: run `tools/build-all --formats munki --munki-dest DIR`
+and build on macOS only, except those with enabled = false, which build only
+when they're named: run `tools/build-all --formats munki --munki-dest DIR`
 on a Mac. They download their own sources (see docs/MACOS.md).
 
 With --target-arch aarch64 only Fedora packages of native software build
@@ -112,6 +113,7 @@ def run(cmd, env=None) -> bool:
     return subprocess.run(list(map(str, cmd)), env=env).returncode == 0
 
 TARGET = "x86_64"  # set from --target-arch
+NAMED: set[str] = set()  # the packages on the command line
 
 def lists_aarch64(name: str, fmt: str) -> bool:
     """Whether the format's recipe builds an aarch64 package of its own (not
@@ -131,7 +133,10 @@ def has_format(name: str, fmt: str) -> bool:
     if fmt == "goo":
         return TARGET == "x86_64" and (d / "windows" / "goo.toml").exists()
     if fmt == "munki":
-        return TARGET == "x86_64" and (d / "macos" / "munki.toml").exists()
+        manifest = d / "macos" / "munki.toml"
+        # enabled = false: not published yet, but builds when it's named.
+        return TARGET == "x86_64" and manifest.exists() and \
+            (name in NAMED or tomllib.loads(manifest.read_text()).get("enabled", True))
     found = (d / "PKGBUILD").exists() if fmt == "arch" else any(d.glob("*.spec"))
     return found and (TARGET == "x86_64" or lists_aarch64(name, fmt))
 
@@ -149,7 +154,8 @@ def tree_ids(name: str, rev: str = "HEAD"):
     "linux" (without windows/), which older stamps hold, and one per format:
     "goo" leaves out the Linux-only files (PKGBUILD, specs, debian/); "arch"
     and "fedora" leave out windows/, debian/ and the other format's files;
-    "munki" is macos/ alone. Nothing but munki reads macos/.
+    "munki" is macos/, and the config and icon that a bundle takes from the
+    Linux package. Nothing but munki reads macos/.
 
     So a Windows-only change (windows/goo.toml) doesn't rebuild the Arch and
     Fedora packages, a spec-only change rebuilds only the Fedora one, and a
@@ -186,7 +192,7 @@ def tree_ids(name: str, rev: str = "HEAD"):
     def hashed(ls):
         return hash_object("".join(l + "\n" for l in ls))
     ids = {"whole": r.stdout.strip(), "linux": "linux:" + hashed(lines), "goo": "goo:" + hashed(goo),
-           "munki": "munki:" + hashed([l for l in ls.splitlines() if l.endswith("\tmacos")])}
+           "munki": "munki:" + hashed([l for l in ls.splitlines() if l.endswith(("\tmacos", ".conf", ".png"))])}
     for fmt in ONLY:
         skip = [g for f, globs in ONLY.items() if f != fmt for g in globs] + ["debian"]
         mine = [l for l in lines if not any(fnmatch.fnmatch(l.split("\t", 1)[-1], g) for g in skip)]
@@ -333,7 +339,7 @@ def release_source(name: str, stamp: Path, rpm_dest: Path):
 
 def build(name, group, manual, gog, fmts, args, cache: Path, out: Path, state: Path) -> str:
     missing = [m for m in manual if not (cache / name / m).exists()]
-    if missing:
+    if missing and set(fmts) != {"munki"}:      # those take the goo's files
         return f"skipped: needs {', '.join(missing)} in {cache / name}"
     sids = {f: source_id(name, f) for f in fmts}
     def done(fmt):
@@ -443,6 +449,7 @@ def main() -> int:
                  "and goo arm64 packages come from windows/goo-arm64.toml in x86_64 runs")
     # Every build preinstalls the LOCAL packages, so they always come along.
     only = set(args.packages)
+    NAMED.update(only)
     wanted = only | set(LOCAL) if only else only
     wanted |= {d for n in only for d in AUR_LOCAL.get(n, [])}
     skip = set(filter(None, args.skip.split(",")))

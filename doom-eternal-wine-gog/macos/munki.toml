@@ -1,0 +1,20 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "doom-eternal"
+display_name = "DOOM Eternal"
+release = 1
+description = "The 2020 shooter. The Windows version, in Wine."
+developer = "id Software"
+license = "LicenseRef-Proprietary"
+url = "https://www.gog.com/en/game/doom_eternal"
+enabled = false   # until it's been playtested
+
+[app]
+name = "DOOM Eternal.app"
+id = "doom-eternal"
+icon = "game:goggame-*.ico"
+
+[[payload]]
+package = "doom-eternal-gog"
+
+[wine]
+runtime = "2026.11"

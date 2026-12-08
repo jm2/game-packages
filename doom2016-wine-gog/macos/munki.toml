@@ -1,0 +1,23 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "doom2016"
+display_name = "DOOM (2016)"
+release = 1
+description = "The 2016 shooter. The Windows version, in Wine."
+developer = "id Software"
+license = "LicenseRef-Proprietary"
+url = "https://www.gog.com/en/game/doom_2016"
+enabled = false   # until it's been playtested
+
+[app]
+name = "DOOM (2016).app"
+id = "doom2016"
+icon = "game:goggame-*.ico"
+
+[[payload]]
+package = "doom2016-gog"
+
+[wine]
+runtime = "2026.11"
+conf = '''
+PREREQS=()   # Linux installs mfc140 with winetricks; untested without
+'''

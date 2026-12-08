@@ -1,0 +1,20 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "codmw2"
+display_name = "Call of Duty: Modern Warfare 2"
+release = 1
+description = "The 2009 shooter's multiplayer, with IW4x for LAN play. The Windows version, in Wine."
+developer = "Infinity Ward"
+license = "LicenseRef-Proprietary"
+url = "https://iw4x.dev/"
+enabled = false   # until it's been playtested
+
+[app]
+name = "Call of Duty Modern Warfare 2.app"
+id = "codmw2"
+icon = "game:iw4mp.exe"
+
+[[payload]]
+package = "codmw2-steam"
+
+[wine]
+runtime = "2026.11"

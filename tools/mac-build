@@ -2,6 +2,7 @@
 """Build a package's Munki (macOS) item from <pkgdir>/macos/munki.toml.
 
     tools/mac-build <pkgdir> [out dir]
+    tools/mac-build --app <dir> <pkgdir>    only assemble the app, in <dir>, to try it
 
 Runs on macOS (hdiutil, sips, codesign). Downloads the manifest's
 [[source]] files into ${PT_CACHE:-${TMPDIR:-/var/tmp}/linux-packages-cache}/<name>-munki/,
@@ -15,13 +16,27 @@ ${OUT:-${TMPDIR:-/var/tmp}/linux-packages-out}/<pkgdir name>/munki):
 tools/promote moves them into crossdock's munki incoming directory. A
 [repack] item publishes the upstream image unchanged; mac-build only reads
 the app inside it (mounted read-only) to describe it.
+
+An [app] item is assembled: an upstream app, or Wine, with the game files from
+the GooGet packages that crossdock publishes at $GOO_REPO. Their SHA-256s come
+from its signed SHA256SUMS, checked with crossdock and the key that lan-ipxe's
+games-repo profile installs (or $CROSSDOCK and $CROSSDOCK_KEYRING). Nothing is
+kept of them, but the Wine runtimes stay in $PT_CACHE/macos-runtimes/. Building
+needs about twice the game's size free in $TMPDIR.
 """
-import hashlib, os, plistlib, shutil, struct, subprocess, sys, tempfile
+import fnmatch, hashlib, os, plistlib, re, shlex, shutil, struct, subprocess, sys, tempfile, urllib.parse
 from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
-import munkipack  # noqa: E402
+import munkipack, peicon  # noqa: E402
+
+GOO_REPO = os.environ.get("GOO_REPO") or "http://192.168.1.11:8080/goo/game-packages"
+CROSSDOCK = os.environ.get("CROSSDOCK") or "/usr/local/crossdock/crossdock"
+KEYRING = os.environ.get("CROSSDOCK_KEYRING") or "/usr/local/crossdock/crossdock.gpg"
+FINGERPRINT = "38C92DEA894BB3E48C50D6F0B48EFCBE62AAFAB2"      # enthoo's signing key
+# macOS lets its own curl reach the LAN without asking; not so Homebrew's.
+CURL = "/usr/bin/curl"
 
 
 def die(msg: str):
@@ -57,6 +72,13 @@ def fetch(src: dict, cache: Path) -> Path:
         die(f"{src['name']}: SHA-256 is {got}, the manifest pins {src['sha256']}")
     part.rename(path)
     return path
+
+
+def run(*argv, **kw) -> subprocess.CompletedProcess:
+    r = subprocess.run([str(a) for a in argv], capture_output=True, text=True, **kw)
+    if r.returncode:
+        die(f"{' '.join(map(str, argv[:3]))} failed: {(r.stderr or r.stdout).strip()[-600:]}")
+    return r
 
 
 def check_udif(path: Path) -> None:
@@ -129,7 +151,7 @@ def macho_archs(exe: Path) -> list[str]:
     return [CPU_TYPES.get(t, hex(t)) for t in types]
 
 
-def describe_app(app: Path) -> dict:
+def describe_app(app: Path, rosetta: bool = False) -> dict:
     """What the pkginfo needs from an app bundle."""
     try:
         with open(app / "Contents" / "Info.plist", "rb") as f:
@@ -144,7 +166,7 @@ def describe_app(app: Path) -> dict:
     if not found:
         die(f"{app.name}: {exe.name} isn't a Mach-O executable")
     archs = sorted(set(found) & {"arm64", "x86_64"})
-    if "arm64" not in archs:
+    if "arm64" not in archs and not rosetta:
         print(f"mac-build: warning: {app.name} has no arm64 code ({' '.join(archs)}); it needs Rosetta", file=sys.stderr)
     sig = subprocess.run(["codesign", "--verify", "--deep", "--strict", str(app)], capture_output=True, text=True)
     if sig.returncode:
@@ -194,10 +216,366 @@ def repack(m: dict, cache: Path, out: Path, work: Path) -> list[Path]:
          f"{info['size'] // (1 << 20)} MiB)")
     dmg = out / f"{stem}.dmg"
     shutil.copyfile(image, dmg)
-    pkginfo = munkipack.pkginfo(m, info, sha256(dmg), dmg.stat().st_size)
-    side = out / f"{stem}.dmg.pkginfo"
-    munkipack.write_pkginfo(pkginfo, side)
-    return [dmg, side] + ([icon] if has_icon else [])
+    return [dmg, write_sidecar(m, [info], dmg)] + ([icon] if has_icon else [])
+
+
+def write_sidecar(m: dict, apps: list[dict], dmg: Path) -> Path:
+    version = munkipack.munki_version(m["version"], m["release"])
+    side = dmg.with_name(dmg.name + ".pkginfo")
+    munkipack.write_pkginfo(munkipack.pkginfo(m, apps, version, sha256(dmg), dmg.stat().st_size), side)
+    return side
+
+
+# ------------------------------------------------------------- game files ----
+
+_SUMS: dict[str, str] = {}
+
+
+def goo_sums() -> dict[str, str]:
+    """File name -> SHA-256 of every published GooGet package."""
+    if not _SUMS:
+        with tempfile.TemporaryDirectory() as tmp:
+            files = [Path(tmp) / n for n in ("SHA256SUMS.asc", "SHA256SUMS")]
+            for f in files:
+                run(CURL, "-fsS", "--connect-timeout", "10", "-o", f, f"{GOO_REPO}/{f.name}")
+            if not (os.access(CROSSDOCK, os.X_OK) and os.access(KEYRING, os.R_OK)):
+                die(f"{CROSSDOCK} and {KEYRING} check the game files; lan-ipxe's "
+                    "setup-macos-workstation.sh --profile games-repo installs them")
+            run(CROSSDOCK, "verify", "-q", "-keyring", KEYRING, "-fingerprint", FINGERPRINT, *files)
+            for line in files[1].read_text().splitlines():
+                digest, _, name = line.partition("  ")
+                _SUMS[name] = digest
+    return _SUMS
+
+
+def goo_file(package: str) -> tuple[str, str]:
+    """(file name, version@release) of a GooGet package's newest published build."""
+    found = []
+    for name in goo_sums():
+        m = re.match(re.escape(package) + r"\.(?:noarch|x86_64|x86_32)\.([0-9.]+)@([0-9]+)\.goo$", name)
+        if m:
+            found.append((tuple(map(int, m[1].split("."))), int(m[2]), name, f"{m[1]}@{m[2]}"))
+    if not found:
+        die(f"{GOO_REPO} has no {package}")
+    return max(found)[2:]
+
+
+def unpack_goo(package: str, inner: str | None, dest: Path, exclude: list[str]) -> None:
+    """Stream a GooGet package's files into dest, checking its SHA-256 on the
+    way. A package can be over 100 GB, so it isn't kept."""
+    name, _ = goo_file(package)
+    note(f"unpacking {name}")
+    dest.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=dest.parent, prefix=".goo.") as tmp:
+        curl = subprocess.Popen([CURL, "-fsS", f"{GOO_REPO}/packages/{urllib.parse.quote(name)}"], stdout=subprocess.PIPE)
+        tar = subprocess.Popen(["/usr/bin/tar", "-xzf", "-", "-C", tmp, "--no-same-owner"], stdin=subprocess.PIPE)
+        h = hashlib.sha256()
+        try:
+            for chunk in iter(lambda: curl.stdout.read(1 << 20), b""):
+                h.update(chunk)
+                tar.stdin.write(chunk)
+            tar.stdin.close()
+        except BrokenPipeError:
+            pass
+        if tar.wait() or curl.wait():
+            die(f"unpacking {name} failed")
+        if h.hexdigest() != goo_sums()[name]:
+            die(f"{name}: its SHA-256 isn't the one in the signed list")
+        dirs = [d for d in Path(tmp).iterdir() if d.is_dir()]
+        top = Path(tmp) / inner if inner else dirs[0] if len(dirs) == 1 else None
+        if top is None or not top.is_dir():
+            die(f"{name} holds {', '.join(d.name for d in dirs)}: set the payload's dir")
+        merge(top, dest, exclude)
+
+
+def merge(src: Path, dest: Path, exclude: list[str]) -> None:
+    """Move src's files into dest, which may hold some already (as a Windows
+    install does: in any case)."""
+    for dirpath, dirs, files in os.walk(src):
+        rel = Path(dirpath).relative_to(src)
+        dirs[:] = [d for d in dirs if not any(g.lower() == (rel / d / "*").as_posix().lower() for g in exclude)]
+        for d in dirs:
+            (dest / rel / d).mkdir(parents=True, exist_ok=True)
+        for f in files:
+            path = (rel / f).as_posix()
+            if any(fnmatch.fnmatch(path.lower(), g.lower()) for g in exclude):
+                continue
+            os.replace(os.path.join(dirpath, f), dest / rel / f)
+
+
+# -------------------------------------------------------------------- app ----
+
+def unpack_source(path: Path, dest: Path, work: Path) -> None:
+    dest.mkdir(parents=True)
+    if path.name.endswith(".dmg"):
+        with Mounted(path, work) as vol:
+            for item in vol.iterdir():
+                if not item.name.startswith(".") and not item.is_symlink():
+                    run("ditto", item, dest / item.name)
+    elif path.name.endswith(".zip"):
+        run("ditto", "-xk", path, dest)
+    else:
+        run("/usr/bin/tar", "-xf", path, "-C", dest)
+
+
+def build_source(root: Path, command: str, min_os: str) -> None:
+    """Build a source with Apple's tools only, so nothing from Homebrew ends
+    up in the app."""
+    dirs = [d for d in root.iterdir() if d.is_dir()]
+    cwd = dirs[0] if len(dirs) == 1 else root
+    note(f"building: {command}")
+    env = {k: os.environ[k] for k in ("HOME", "TMPDIR", "USER", "LANG") if k in os.environ}
+    env.update(PATH="/usr/bin:/bin:/usr/sbin:/sbin", MACOSX_DEPLOYMENT_TARGET=min_os)
+    r = subprocess.run(["/bin/sh", "-c", command], cwd=cwd, env=env, stdin=subprocess.DEVNULL,
+                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    if r.returncode:
+        die(f"the build failed:\n{r.stdout[-3000:]}")
+
+
+def find_app(root: Path, name: str) -> Path:
+    for dirpath, dirs, _ in os.walk(root):
+        if name in dirs:
+            return Path(dirpath) / name
+        dirs[:] = [d for d in dirs if not d.endswith(".app")]
+    die(f"no {name} in the sources")
+
+
+def runtime(name: str, cache: Path) -> Path:
+    """A Wine runtime, laid out as an app's Contents."""
+    pin = munkipack.runtimes()[name]
+    done = cache / f"{name}-{pin['engine']['sha256'][:8]}-{pin['template']['sha256'][:8]}"
+    if done.is_dir():
+        return done
+    cache.mkdir(parents=True, exist_ok=True)
+    note(f"unpacking Wine runtime {name}")
+    with tempfile.TemporaryDirectory(dir=cache, prefix=".runtime.") as tmp:
+        tmp = Path(tmp)
+        for part in ("engine", "template"):
+            (tmp / part).mkdir()
+            run("/usr/bin/tar", "-xf", fetch(pin[part], cache), "-C", tmp / part)
+        root = tmp / "root"
+        (root / "SharedSupport").mkdir(parents=True)
+        (root / "Resources").mkdir()
+        wine = tmp / "engine" / "wswine.bundle"
+        # .NET and Internet Explorer, which the games don't use.
+        for extra in ("mono", "gecko"):
+            shutil.rmtree(wine / "share" / "wine" / extra, ignore_errors=True)
+        wine.rename(root / "SharedSupport" / "wine")
+        contents = next((tmp / "template").glob("*.app")) / "Contents"
+        shutil.rmtree(contents / "Frameworks" / "SikarugirSdk.framework", ignore_errors=True)
+        for part in ("Frameworks", "SharedSupport/renderer", "Resources/vulkan"):
+            (contents / part).rename(root / part)
+        for need in ("SharedSupport/wine/bin/wine", "SharedSupport/wine/version", "SharedSupport/renderer/d3dmetal",
+                     "SharedSupport/renderer/dxmt", "SharedSupport/renderer/d9vk", "Resources/vulkan/icd.d"):
+            if not (root / need).exists():
+                die(f"Wine runtime {name} has no {need}")
+        root.rename(done)
+    return done
+
+
+def build_stub(dest: Path, arch: str, min_os: str) -> None:
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    run("clang", "-arch", arch, f"-mmacosx-version-min={min_os}", "-O2", "-Wall", "-framework", "CoreFoundation",
+        "-o", dest, TOOLS / "macos" / "gamelaunch-stub.c")
+
+
+def make_icns(src: Path, dest: Path, work: Path) -> None:
+    """An .icns from a .png, .ico, .icns or a Windows program."""
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    if src.suffix.lower() == ".exe":
+        ico = peicon.ico_from_exe(src)
+        if not ico:
+            die(f"{src.name} has no icon")
+        src = work / "icon.ico"
+        src.write_bytes(ico)
+    png = work / "icon.png"
+    run("sips", "-s", "format", "png", "-z", "512", "512", src, "--out", png)
+    run("sips", "-s", "format", "icns", png, "--out", dest)
+
+
+def info_plist(app: Path, m: dict, version: str, min_os: str, keys: dict) -> None:
+    path = app / "Contents" / "Info.plist"
+    plist = {}
+    if path.exists():
+        with open(path, "rb") as f:
+            plist = plistlib.load(f)
+        # Document types and the like belong to the app it was.
+        for k in ("CFBundleDocumentTypes", "CFBundleURLTypes", "UTExportedTypeDeclarations", "CFBundleSignature"):
+            plist.pop(k, None)
+    name = app.name[:-len(".app")]
+    plist.update({
+        "CFBundleInfoDictionaryVersion": "6.0",
+        "CFBundlePackageType": "APPL",
+        "CFBundleName": name,
+        "CFBundleDisplayName": name,
+        "CFBundleExecutable": "gamelaunch-stub",
+        "CFBundleShortVersionString": version,
+        "CFBundleVersion": version,
+        "LSMinimumSystemVersion": min_os,
+        "LSApplicationCategoryType": "public.app-category.games",
+        "GCSupportsGameMode": True,
+        # macOS asks before an app may use the LAN or the microphone.
+        "NSLocalNetworkUsageDescription": f"{m['display_name']} uses the local network for multiplayer games.",
+        "NSMicrophoneUsageDescription": f"{m['display_name']} uses the microphone for voice chat.",
+        **keys,
+    })
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "wb") as f:
+        plistlib.dump(plist, f)
+
+
+def write_conf(m: dict, pkgdir: Path, dest: Path) -> None:
+    text = munkipack.config(pkgdir, m).read_text()
+    if "wine" in m:
+        text += "\n# macOS\n"
+        if m["wine"]["settings"]:
+            text += f"MAC_SIKARUGIR=({' '.join(shlex.quote(x) for x in m['wine']['settings'])})\n"
+        text += m["wine"]["conf"]
+    dest.write_text(text)
+
+
+def sign(app: Path) -> None:
+    """Ad hoc, from the inside out. Not with the hardened runtime: Wine needs
+    executable memory, and Wine's libraries are found through DYLD_*."""
+    run("xattr", "-cr", app)
+    run("chmod", "-R", "u+rwX,go+rX,go-w", app)
+    contents = app / "Contents"
+    frameworks = sorted((contents / "Frameworks").glob("*.framework"))
+    loose = []
+    for sub in ("MacOS", "Frameworks"):
+        for dirpath, dirs, files in os.walk(contents / sub):
+            dirs[:] = [d for d in dirs if not d.endswith(".framework")]
+            for f in files:
+                path = Path(dirpath) / f
+                # Everything in MacOS counts as code, data files too (OldUnreal
+                # keeps some there): theirs goes into extended attributes.
+                if not path.is_symlink() and path.name != "gamelaunch-stub" and (sub == "MacOS" or macho_archs(path)):
+                    loose.append(path)
+    for i in range(0, len(frameworks + loose), 100):
+        run("codesign", "--force", "--sign", "-", *(frameworks + loose)[i:i + 100])
+    run("codesign", "--force", "--sign", "-", app)
+    run("codesign", "--verify", "--strict", app)
+
+
+def assemble(m: dict, pkgdir: Path, cache: Path, stage: Path, work: Path) -> list[Path]:
+    """The apps of an [app] item, in stage."""
+    spec, wine = m["app"], m.get("wine")
+    app = stage / spec["name"]
+    contents = app / "Contents"
+    if wine is not None:
+        # Its payload's version, then the goo release.
+        m["version"] = goo_file(m["payload"][0]["package"])[1].replace("@", ".")
+    version = munkipack.munki_version(m["version"], m["release"])
+    min_os = m.get("min_os") or "26.0"
+    if wine is not None:
+        contents.mkdir(parents=True)
+        # A clone, where the cache and TMPDIR share an APFS volume.
+        run("cp", "-Rc", f"{runtime(wine['runtime'], cache.parent / 'macos-runtimes')}/", contents)
+        # Anything else the game needs, such as a DLL.
+        for i, src in enumerate(m.get("source", [])):
+            unpack_source(fetch(src, cache), work / "src" / str(i), work)
+        for src, to in spec["game"].items():
+            found = next(iter(sorted((work / "src").glob(f"*/{src}"))), None) or die(f"no {src} in the sources")
+            to = contents / "Resources" / "game" / to
+            to.parent.mkdir(parents=True, exist_ok=True)
+            if found.is_dir():
+                shutil.copytree(found, to, dirs_exist_ok=True)
+            else:
+                shutil.copy(found, to)
+    else:
+        for i, src in enumerate(m["source"]):
+            unpack_source(fetch(src, cache), work / "src" / str(i), work)
+        if "build" in spec:
+            build_source(work / "src" / "0", spec["build"], min_os)
+        base = find_app(work / "src", spec["base"])
+        shutil.move(base, app)
+        for src, to in spec["game"].items():
+            first, _, rest = src.partition("/")
+            src = app / rest if first == spec["base"] else base.parent / src
+            to = contents / "Resources" / "game" / to
+            if src.is_file():
+                to.parent.mkdir(parents=True, exist_ok=True)
+                shutil.move(src, to)
+                continue
+            # Out of the way first: the game files may go inside what moves.
+            shutil.move(src, work / "moving")
+            to.mkdir(parents=True, exist_ok=True)
+            merge(work / "moving", to, [])
+            shutil.rmtree(work / "moving")
+        for rel in spec["remove"]:
+            gone = contents.parent / rel
+            shutil.rmtree(gone) if gone.is_dir() else gone.unlink()
+        shutil.rmtree(contents / "_CodeSignature", ignore_errors=True)
+        (contents / "CodeResources").unlink(missing_ok=True)     # a notarization ticket
+    game = contents / "Resources" / "game"
+    game.mkdir(parents=True, exist_ok=True)
+    for pl in m["payload"]:
+        unpack_goo(pl["package"], pl.get("dir"), game / pl.get("to", ""), pl["exclude"])
+    if (pkgdir / "macos" / "game").is_dir():
+        shutil.copytree(pkgdir / "macos" / "game", game, dirs_exist_ok=True)
+    launch = contents / "Resources" / "gamelaunch"
+    launch.mkdir()
+    shutil.copy(TOOLS.parent / "gamelaunch" / "gamelaunch", launch / "gamelaunch")
+    write_conf(m, pkgdir, launch / f"{spec['id']}.conf")
+    keys = {"CFBundleIdentifier": munkipack.ID_PREFIX + m["name"], "GamelaunchID": spec["id"]}
+    icon = spec.get("icon", "")
+    if icon.startswith("game:"):
+        found = sorted(game.glob(icon[len("game:"):]))
+        if not found:
+            die(f"no {icon[len('game:'):]} among the game files, for the icon")
+        make_icns(found[0], contents / "Resources" / "AppIcon.icns", work)
+    elif icon:
+        make_icns(pkgdir / icon, contents / "Resources" / "AppIcon.icns", work)
+    if icon:
+        keys["CFBundleIconFile"] = "AppIcon"
+    if wine is None:
+        keys["NSHighResolutionCapable"] = True
+    info_plist(app, m, version, min_os, keys)
+    arch = "x86_64" if wine is not None else "arm64"
+    build_stub(contents / "MacOS" / "gamelaunch-stub", arch, min_os)
+    sign(app)
+    apps = [app]
+    for st in m["stub"]:
+        extra = stage / st["name"]
+        (extra / "Contents" / "Resources").mkdir(parents=True)
+        with open(contents / "Info.plist", "rb") as f:
+            icns = plistlib.load(f).get("CFBundleIconFile", "")
+        icns += "" if icns.endswith(".icns") else ".icns"
+        has_icon = (contents / "Resources" / icns).is_file()
+        if has_icon:
+            shutil.copy(contents / "Resources" / icns, extra / "Contents" / "Resources" / "AppIcon.icns")
+        info_plist(extra, m, version, min_os, {
+            "CFBundleIdentifier": f"{munkipack.ID_PREFIX}{m['name']}-{st['variant']}",
+            **({"CFBundleIconFile": "AppIcon"} if has_icon else {}),
+            "GamelaunchID": spec["id"], "GamelaunchVariant": st["variant"], "GamelaunchBundle": spec["name"]})
+        build_stub(extra / "Contents" / "MacOS" / "gamelaunch-stub", arch, min_os)
+        sign(extra)
+        apps.append(extra)
+    return apps
+
+
+def build_app(m: dict, pkgdir: Path, cache: Path, out: Path, work: Path) -> list[Path]:
+    stage = work / "stage"
+    stage.mkdir()
+    apps = assemble(m, pkgdir, cache, stage, work)
+    infos = [describe_app(a, "wine" in m) for a in apps]
+    for info in infos:
+        note(f"{info['name']}: {info['id']} {info['short_version']} ({' '.join(info['archs'])}, "
+             f"{info['size'] // (1 << 20)} MiB)")
+    if "wine" in m:
+        # Intel code, but for Apple silicon: Wine runs in Rosetta, and Munki
+        # offers an x86_64 item to Intel Macs only.
+        for info in infos:
+            info["archs"] = ["arm64"]
+    stem = f"{m['name']}-{infos[0]['short_version']}"
+    icon, dmg = out / f"{stem}.dmg.png", out / f"{stem}.dmg"
+    has_icon = bool(infos[0]["icon"]) and write_icon(apps[0], infos[0]["icon"], icon)
+    note(f"writing {dmg.name}")
+    dmg.unlink(missing_ok=True)
+    # The game files are mostly compressed already.
+    run("hdiutil", "create", "-quiet", "-srcfolder", stage, "-volname", m["display_name"].replace(":", " -"),
+        "-fs", "APFS", "-format", "UDRO", dmg)
+    return [dmg, write_sidecar(m, infos, dmg)] + ([icon] if has_icon else [])
 
 
 def main() -> int:
@@ -206,7 +584,13 @@ def main() -> int:
         return 0 if len(sys.argv) > 1 else 2
     if sys.platform != "darwin":
         die("Munki items are built on macOS (hdiutil, sips, codesign)")
-    pkgdir = Path(sys.argv[1]).resolve()
+    argv = sys.argv[1:]
+    app_dir = None
+    if argv[0] == "--app":
+        if len(argv) != 3:
+            die("usage: mac-build --app <dir> <pkgdir>")
+        app_dir, argv = Path(argv[1]).resolve(), argv[2:]
+    pkgdir = Path(argv[0]).resolve()
     manifest = pkgdir / "macos" / "munki.toml"
     if not manifest.is_file():
         die(f"{manifest} is missing")
@@ -216,12 +600,24 @@ def main() -> int:
         die(str(e))
     tmp = Path(os.environ.get("TMPDIR") or "/var/tmp")
     cache = Path(os.environ.get("PT_CACHE") or tmp / "linux-packages-cache") / f"{m['name']}-munki"
-    out = Path(sys.argv[2]) if len(sys.argv) > 2 else \
+    out = Path(argv[1]) if len(argv) > 1 else \
         Path(os.environ.get("OUT") or tmp / "linux-packages-out") / pkgdir.name / "munki"
     cache.mkdir(parents=True, exist_ok=True)
     out.mkdir(parents=True, exist_ok=True)
+    if app_dir and "app" not in m:
+        die("--app assembles an [app]; this is a [repack]")
     with tempfile.TemporaryDirectory(prefix=f"mac-build-{m['name']}.", dir=tmp) as work:
-        files = repack(m, cache, out, Path(work))
+        if app_dir:
+            stage = Path(work) / "stage"
+            stage.mkdir()
+            app_dir.mkdir(parents=True, exist_ok=True)
+            files = []
+            for a in assemble(m, pkgdir, cache, stage, Path(work)):
+                if (app_dir / a.name).exists():
+                    shutil.rmtree(app_dir / a.name)
+                files.append(Path(shutil.move(a, app_dir / a.name)))
+        else:
+            files = (build_app(m, pkgdir, cache, out, Path(work)) if "app" in m else repack(m, cache, out, Path(work)))
     for f in files:
         print(f"mac-build: {f}")
     return 0

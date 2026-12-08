@@ -1,0 +1,24 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "codwaw"
+display_name = "Call of Duty: World at War"
+release = 1
+description = "The 2008 shooter's campaign and zombies. The Windows version, in Wine."
+developer = "Treyarch"
+license = "LicenseRef-Proprietary"
+url = "https://store.steampowered.com/app/10090/Call_of_Duty_World_at_War/"
+enabled = false   # until it's been playtested
+
+[app]
+name = "Call of Duty World at War.app"
+id = "codwaw"
+icon = "game:CoDWaW.exe"
+
+[[payload]]
+package = "codwaw-steam"
+
+[[stub]]
+name = "Call of Duty World at War Multiplayer.app"
+variant = "m"
+
+[wine]
+runtime = "2026.11"

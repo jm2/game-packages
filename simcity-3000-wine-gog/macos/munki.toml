@@ -1,0 +1,20 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "simcity3000"
+display_name = "SimCity 3000 Unlimited"
+release = 1
+description = "The 2000 city builder. The Windows version, in Wine."
+developer = "Maxis"
+license = "LicenseRef-Proprietary"
+url = "https://www.gog.com/game/simcity_3000"
+enabled = false   # until it's been playtested
+
+[app]
+name = "SimCity 3000.app"
+id = "simcity3000"
+icon = "game:goggame-*.ico"
+
+[[payload]]
+package = "simcity-3000-gog"
+
+[wine]
+runtime = "2026.11"

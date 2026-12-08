@@ -1,0 +1,20 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "minimetro"
+display_name = "Mini Metro"
+release = 1
+description = "Design the subway map of a growing city. The Windows version, in Wine."
+developer = "Dinosaur Polo Club"
+license = "LicenseRef-Proprietary"
+url = "https://www.gog.com/game/mini_metro"
+enabled = false   # until it's been playtested
+
+[app]
+name = "Mini Metro.app"
+id = "minimetro"
+icon = "game:goggame-*.ico"
+
+[[payload]]
+package = "minimetro-gog"
+
+[wine]
+runtime = "2026.11"

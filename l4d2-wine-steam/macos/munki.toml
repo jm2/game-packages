@@ -1,0 +1,23 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "l4d2"
+display_name = "Left 4 Dead 2"
+release = 1
+description = "The cooperative zombie shooter's sequel, for LAN play. The Windows version, in Wine."
+developer = "Valve"
+license = "LicenseRef-Proprietary"
+url = "https://store.steampowered.com/app/550/Left_4_Dead_2/"
+enabled = false   # until it's been playtested
+
+[app]
+name = "Left 4 Dead 2.app"
+id = "l4d2"
+icon = "l4d2.png"
+
+[[payload]]
+package = "l4d2-steam"
+
+[wine]
+runtime = "2026.11"
+# D9VK (DXVK on KosmicKrisp) leaves out the sky and parts of the ground in
+# Source games, so Direct3D 9 goes through Wine's own WineD3D.
+settings = ["D9VK=0"]

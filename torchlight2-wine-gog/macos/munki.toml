@@ -1,0 +1,20 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "torchlight2"
+display_name = "Torchlight II"
+release = 1
+description = "Action role-playing for up to six players. The Windows version, in Wine."
+developer = "Runic Games"
+license = "LicenseRef-Proprietary"
+url = "https://www.gog.com/game/torchlight_ii"
+enabled = false   # until it's been playtested
+
+[app]
+name = "Torchlight II.app"
+id = "torchlight2"
+icon = "game:goggame-*.ico"
+
+[[payload]]
+package = "torchlight2-gog"
+
+[wine]
+runtime = "2026.11"

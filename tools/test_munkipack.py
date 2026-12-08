@@ -3,6 +3,7 @@
 
     python3 -m unittest discover -s tools -p 'test_*.py'
 """
+import hashlib
 import os, plistlib, subprocess, sys, tempfile, textwrap, unittest
 from pathlib import Path
 
@@ -100,6 +101,103 @@ class Manifests(unittest.TestCase):
         self.assertEqual(munkipack.check(), 0)
 
 
+APP_MANIFEST = '''
+name = "quake3"
+display_name = "Quake III Arena"
+version = "1.32"
+description = "d"
+[[source]]
+name = "engine.dmg"
+url = "https://example.invalid/engine.dmg"
+sha256 = "%s"
+[app]
+name = "Quake III Arena.app"
+id = "quake3"
+base = "Quake3e.app"
+[[payload]]
+package = "quake3-data-gog"
+[[stub]]
+name = "Quake III Team Arena.app"
+variant = "ta"
+''' % ("ab" * 32)
+WINE_MANIFEST = '''
+name = "tf2"
+display_name = "Team Fortress 2"
+description = "d"
+enabled = false
+[app]
+name = "Team Fortress 2.app"
+id = "tf2"
+icon = "tf2.png"
+[[payload]]
+package = "tf2-steam"
+[wine]
+runtime = "2026.11"
+settings = ["D3DMETAL=1"]
+'''
+
+
+class Apps(unittest.TestCase):
+    def load(self, text):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "munki.toml"
+            p.write_text(text)
+            return munkipack.load(p)
+
+    def test_accepts(self):
+        m = self.load(APP_MANIFEST)
+        self.assertTrue(m["enabled"])
+        self.assertEqual(m["payload"][0]["exclude"], [])
+        m = self.load(WINE_MANIFEST)
+        self.assertFalse(m["enabled"])
+        self.assertNotIn("version", m)
+
+    def test_rejects(self):
+        bad = {
+            "colon in the app": APP_MANIFEST.replace("Quake III Arena.app", "Quake: III.app"),
+            "slash in the app": APP_MANIFEST.replace("Quake III Arena.app", "Split/Second.app"),
+            "both kinds": APP_MANIFEST + '[repack]\nsource = "engine.dmg"\napp = "A.app"\n',
+            "base and wine": APP_MANIFEST + '[wine]\nruntime = "2026.11"\n',
+            "no base, no wine": APP_MANIFEST.replace('base = "Quake3e.app"\n', ""),
+            "stub with the app's name": APP_MANIFEST.replace("Quake III Team Arena.app", "Quake III Arena.app"),
+            "payload outside": APP_MANIFEST.replace('package = "quake3-data-gog"', 'package = "quake3-data-gog"\nto = "../x"'),
+            "wine with a version": WINE_MANIFEST.replace('name = "tf2"\n', 'name = "tf2"\nversion = "1"\n', 1),
+            "wine without an icon": WINE_MANIFEST.replace('icon = "tf2.png"\n', ""),
+            "wine without a payload": WINE_MANIFEST.replace('[[payload]]\npackage = "tf2-steam"\n', ""),
+            "unknown runtime": WINE_MANIFEST.replace("2026.11", "2000.01"),
+            "bad setting": WINE_MANIFEST.replace("D3DMETAL=1", "D3DMETAL=1; rm"),
+            "script": WINE_MANIFEST + 'postinstall_script = "x"\n',
+        }
+        for why, text in bad.items():
+            with self.assertRaises(munkipack.ManifestError, msg=why):
+                self.load(text)
+
+    def test_staging(self):
+        want = [munkipack.load(p)["name"] for p in munkipack.manifests() if munkipack.load(p)["enabled"]]
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            for name in want + ["tf2"]:
+                (d / f"{name}.dmg").write_bytes(name.encode())
+                info = munkipack.pkginfo(dict(self.load(APP_MANIFEST), name=name), [APP], "1", hashlib.sha256(name.encode()).hexdigest(), 1)
+                munkipack.write_pkginfo(info, d / f"{name}.dmg.pkginfo")
+            self.assertEqual(munkipack.check_staging(d), 1, "tf2 isn't enabled")
+            (d / "tf2.dmg.pkginfo").unlink()
+            self.assertEqual(munkipack.check_staging(d), 0)
+            (d / f"{want[0]}.dmg").write_bytes(b"another image")
+            self.assertEqual(munkipack.check_staging(d), 1, "not the image described")
+            (d / f"{want[0]}.dmg.pkginfo").unlink()
+            self.assertEqual(munkipack.check_staging(d), 1, "missing")
+
+    def test_pkginfo_lists_every_app(self):
+        m = self.load(APP_MANIFEST)
+        other = dict(APP, name="Quake III Team Arena.app", id="other")
+        info = munkipack.pkginfo(m, [APP, other], "1.32.1", "ab" * 32, 1)
+        self.assertEqual([i["source_item"] for i in info["items_to_copy"]], [APP["name"], other["name"]])
+        self.assertEqual([i["CFBundleIdentifier"] for i in info["installs"]], [APP["id"], "other"])
+        self.assertEqual(info["installed_size"], munkipack.size_kb(2 * APP["size"]))
+        self.assertEqual(info["version"], "1.32.1")
+
+
 class Pkginfo(unittest.TestCase):
     def setUp(self):
         with tempfile.TemporaryDirectory() as d:
@@ -108,7 +206,7 @@ class Pkginfo(unittest.TestCase):
             self.m = munkipack.load(p)
 
     def test_fields(self):
-        info = munkipack.pkginfo(self.m, APP, "ab" * 32, 56_385_078)
+        info = munkipack.pkginfo(self.m, [APP], "1.3.4.1", "ab" * 32, 56_385_078)
         self.assertEqual(info["version"], "1.3.4.1")
         self.assertEqual(info["installer_type"], "copy_from_dmg")
         self.assertEqual(info["items_to_copy"][0]["source_item"], "Bugdom.app")
@@ -124,10 +222,10 @@ class Pkginfo(unittest.TestCase):
 
     def test_min_os_override(self):
         self.m["min_os"] = "26.0"
-        self.assertEqual(munkipack.pkginfo(self.m, APP, SHA, 1)["minimum_os_version"], "26.0")
+        self.assertEqual(munkipack.pkginfo(self.m, [APP], "1.3.4.1", SHA, 1)["minimum_os_version"], "26.0")
 
     def test_check_pkginfo(self):
-        info = munkipack.pkginfo(self.m, APP, SHA, 1)
+        info = munkipack.pkginfo(self.m, [APP], "1.3.4.1", SHA, 1)
         self.assertEqual(munkipack.check_pkginfo(info), [])
         for k, v in [("PackageURL", "http://x"), ("installer_type", "nopkg"), ("installed_size", 0),
                      ("preinstall_script", "#!/bin/sh"), ("items_to_copy", [{"source_item": "/abs"}])]:
@@ -137,7 +235,7 @@ class Pkginfo(unittest.TestCase):
         self.assertTrue(munkipack.check_pkginfo({k: v for k, v in info.items() if k != "installs"}))
 
     def test_reproducible(self):
-        info = munkipack.pkginfo(self.m, APP, SHA, 1)
+        info = munkipack.pkginfo(self.m, [APP], "1.3.4.1", SHA, 1)
         with tempfile.TemporaryDirectory() as d:
             a, b = Path(d) / "a", Path(d) / "b"
             munkipack.write_pkginfo(info, a)

@@ -1,3 +1,10 @@
+gamelaunch (1.7.0-1) unstable; urgency=medium
+
+  * Runs in macOS app bundles; nothing changes on Linux.
+  * New config keys EXE_DIR and OVERLAY_DIR.
+
+ -- John-Michael Mulesa <jmulesa@gmail.com>  Mon, 07 Dec 2026 00:30:00 -0500
+
 gamelaunch (1.6.1-1) unstable; urgency=medium
 
   * --version prints the package version (it printed the prefix setup

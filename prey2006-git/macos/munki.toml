@@ -1,0 +1,26 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "prey"
+display_name = "Prey"
+version = "1.5.4"
+release = 1
+description = "The 2006 shooter, running on Prey2006. The port is unfinished: its authors list known blockers, and multiplayer is untested."
+developer = "Human Head Studios"
+license = "GPL-3.0-or-later AND LicenseRef-Proprietary"
+url = "https://github.com/FriskTheFallenHuman/Prey2006"
+min_os = "13.0"
+enabled = false   # until it's been playtested
+
+# Mac Source Ports' signed build (Linux and Windows build a newer commit).
+[[source]]
+name = "Prey2006-1.5.4.dmg"
+url = "https://github.com/MacSourcePorts/MSPBuildSystem/releases/download/Prey2006_1.5.4/Prey2006-1.5.4.dmg"
+sha256 = "1da89b17f0dabb6b35f38c307f08ba6cecb29fa3103b28bff9e2ba165c73ad71"
+
+[app]
+name = "Prey.app"
+id = "prey"
+base = "Prey2006.app"
+game = {"Prey2006.app/Contents/MacOS/base" = "base"}
+
+[[payload]]
+package = "prey-data-steam"

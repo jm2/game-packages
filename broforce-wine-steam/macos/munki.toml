@@ -1,0 +1,20 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "broforce"
+display_name = "Broforce"
+release = 1
+description = "Run-and-gun action with destructible everything. The Windows version, in Wine."
+developer = "Free Lives"
+license = "LicenseRef-Proprietary"
+url = "https://store.steampowered.com/app/274190/Broforce/"
+enabled = false   # until it's been playtested
+
+[app]
+name = "Broforce.app"
+id = "broforce"
+icon = "game:Broforce_beta.exe"
+
+[[payload]]
+package = "broforce-steam"
+
+[wine]
+runtime = "2026.11"

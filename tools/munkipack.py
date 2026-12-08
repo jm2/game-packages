@@ -4,6 +4,9 @@ crossdock publishes them with.
 
     tools/munkipack.py --check [pkgdir ...]       validate macos/munki.toml (default: all)
     tools/munkipack.py --check-pkginfo FILE ...   validate a .dmg.pkginfo as crossdock will
+    tools/munkipack.py --list                     package directories that build-all publishes
+    tools/munkipack.py --check-staging DIR        check that DIR holds every published item, whole, and
+                                                  nothing else (before mirroring it to crossdock)
 
 tools/mac-build imports this module to write the sidecar. A Munki item is a
 disk image (installer_type copy_from_dmg) that Munki, or a person, copies to
@@ -23,6 +26,7 @@ macos/munki.toml:
     url = "https://github.com/jorio/Bugdom"
     category = "Games"              # optional (default Games)
     min_os = "13.0"                 # optional: overrides the app's LSMinimumSystemVersion
+    enabled = false                 # optional: not published yet (build-all skips it)
 
     [[source]]                      # downloaded into $PT_CACHE/<name>-munki/
     name = "Bugdom-1.3.4-mac.dmg"
@@ -32,6 +36,38 @@ macos/munki.toml:
     [repack]                        # publish an upstream disk image as it is
     source = "Bugdom-1.3.4-mac.dmg" # a [[source]] name
     app = "Bugdom.app"              # the app at the image's top level
+
+An item is a [repack], as above, or an [app] that mac-build assembles:
+
+    [app]
+    name = "Quake III Arena.app"    # no colons: Wine's path lists are split on them
+    id = "quake3"                   # its gamelaunch config: macos/<id>.conf, else <id>.conf
+    base = "Quake3e.app"            # the upstream app to start from, in a [[source]]
+    build = "make app"              # optional: a command that builds the base app, run in the
+                                    # source's directory
+    remove = ["Contents/MacOS/x"]   # optional: paths in the base app to leave out
+    game = {"etmain" = "etmain"}    # optional: files or directories to move to the game files, by their
+                                    # path from where the base app is ("Prey2006.app/Contents/...")
+    icon = "quake3.png"             # in the package directory, or game:<glob> for a .png, .ico
+                                    # or .exe among the game files (default: the base app's)
+
+    [[payload]]                     # game files, from the published GooGet packages
+    package = "quake3-data-gog"     # a goo package name
+    dir = "quake3"                  # its directory (default: the only one)
+    to = ""                         # optional: where in the bundle's Resources/game
+    exclude = ["*.exe"]             # optional
+
+    [[stub]]                        # a small app that starts a variant of the main one
+    name = "Quake III Team Arena.app"
+    variant = "ta"                  # a VARIANTS flag in the config
+
+    [wine]                          # a Windows game, instead of a base app
+    runtime = "2026.11"             # in tools/macos/runtimes.toml
+    settings = ["D3DMETAL=1"]       # gamelaunch's MAC_SIKARUGIR
+    conf = "PREREQS=()"             # optional: more lines for the gamelaunch config
+
+Files in macos/game/ are added to the game files. A Windows game has no
+version: it has its payload's (goo version and release), then the release here.
 
 A repack publishes the upstream image byte for byte, so the upstream code
 signature (and notarization) survives. Its pkginfo describes the app as the
@@ -43,11 +79,13 @@ published item can only copy an app into place.
 """
 from __future__ import annotations
 
+import hashlib
 import plistlib
 import re
 import sys
 import tomllib
 from pathlib import Path
+from xml.parsers.expat import ExpatError
 
 REPO = Path(__file__).resolve().parent.parent
 DESTINATION = "/Applications/Games"
@@ -56,9 +94,15 @@ NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]*$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 
 TOP_KEYS = {"name", "display_name", "version", "release", "description", "developer",
-            "license", "url", "category", "min_os", "source", "repack"}
+            "license", "url", "category", "min_os", "enabled", "source", "repack",
+            "app", "payload", "stub", "wine"}
 SOURCE_KEYS = {"name", "url", "sha256"}
 REPACK_KEYS = {"source", "app"}
+APP_KEYS = {"name", "id", "base", "build", "remove", "game", "icon"}
+PAYLOAD_KEYS = {"package", "dir", "to", "exclude"}
+STUB_KEYS = {"name", "variant"}
+WINE_KEYS = {"runtime", "settings", "conf"}
+ID_PREFIX = "io.github.jm2.game-packages."
 
 
 class ManifestError(Exception):
@@ -134,6 +178,64 @@ def _no_scripts(value, where: str) -> None:
             _no_scripts(v, f"{where}[{i}].")
 
 
+def app_name(v) -> bool:
+    """Colons and slashes can't be in an app's name: Wine's and dyld's search
+    paths are split on colons."""
+    return isinstance(v, str) and v.endswith(".app") and v != ".app" and not set(v) & set("/:")
+
+
+def _strings(v) -> bool:
+    return isinstance(v, list) and all(isinstance(x, str) and x for x in v)
+
+
+def _inside(v) -> bool:
+    """A relative path that stays where it is put."""
+    return isinstance(v, str) and not v.startswith("/") and ".." not in v.split("/")
+
+
+def _load_app(m: dict, need) -> None:
+    app, wine = m["app"], m.get("wine")
+    need(isinstance(app, dict) and not set(app) - APP_KEYS, f"[app]: keys are {sorted(APP_KEYS)}")
+    need(app_name(app.get("name")), f"[app] name {app.get('name')!r} must be an .app, without / or :")
+    need(isinstance(app.get("id"), str) and NAME_RE.match(app["id"]), f"[app] id {app.get('id')!r} isn't a gamelaunch id")
+    need(("base" in app) != (wine is not None), "an [app] has either a base or a [wine] table")
+    need("base" not in app or app_name(app["base"]) and m.get("source"), "[app] base is an .app in a [[source]]")
+    need("build" not in app or isinstance(app["build"], str) and "base" in app, "[app] build is a command, for a base app")
+    app.setdefault("remove", [])
+    need(_strings(app["remove"]) and all(map(_inside, app["remove"])), "[app] remove is a list of paths in the app")
+    app.setdefault("game", {})
+    need(isinstance(app["game"], dict) and all(_inside(x) for kv in app["game"].items() for x in kv),
+         "[app] game is a table of paths")
+    need("icon" not in app or _inside(app["icon"]), "[app] icon is a path")
+    need(wine is None or "icon" in app, "[app] icon is required for a [wine] item")
+    payloads = m.setdefault("payload", [])
+    need(isinstance(payloads, list) and (payloads or wine is None), "a [wine] item needs a [[payload]]")
+    for i, pl in enumerate(payloads):
+        need(isinstance(pl, dict) and not set(pl) - PAYLOAD_KEYS, f"payload[{i}]: keys are {sorted(PAYLOAD_KEYS)}")
+        need(isinstance(pl.get("package"), str) and NAME_RE.match(pl["package"]), f"payload[{i}]: package is required")
+        need(all(k not in pl or _inside(pl[k]) for k in ("dir", "to")), f"payload[{i}]: bad path")
+        need(_strings(pl.setdefault("exclude", [])), f"payload[{i}]: exclude is a list of globs")
+    stubs = m.setdefault("stub", [])
+    need(isinstance(stubs, list), "[[stub]] must be an array of tables")
+    seen = {app["name"]}
+    for i, st in enumerate(stubs):
+        need(isinstance(st, dict) and set(st) == STUB_KEYS, f"stub[{i}]: keys are {sorted(STUB_KEYS)}")
+        need(app_name(st["name"]) and st["name"] not in seen, f"stub[{i}]: bad or repeated name {st['name']!r}")
+        need(isinstance(st["variant"], str) and re.match(r"^[A-Za-z0-9]+$", st["variant"]), f"stub[{i}]: bad variant")
+        seen.add(st["name"])
+    if wine is not None:
+        need(isinstance(wine, dict) and not set(wine) - WINE_KEYS, f"[wine]: keys are {sorted(WINE_KEYS)}")
+        need(wine.get("runtime") in runtimes(), f"[wine] runtime {wine.get('runtime')!r} isn't in tools/macos/runtimes.toml")
+        need(_strings(wine.setdefault("settings", []))
+             and all(re.match(r"^[A-Z0-9_]+=[01]$", x) for x in wine["settings"]), "[wine] settings are KEY=0 or KEY=1")
+        need(isinstance(wine.setdefault("conf", ""), str), "[wine] conf is a string")
+
+
+def runtimes() -> dict:
+    """The pinned Wine engines and Sikarugir templates."""
+    return tomllib.loads((REPO / "tools" / "macos" / "runtimes.toml").read_text())
+
+
 def load(path: Path) -> dict:
     """Read and validate a macos/munki.toml."""
     try:
@@ -145,8 +247,11 @@ def load(path: Path) -> dict:
             raise ManifestError(f"{path}: {msg}")
     _no_scripts(m, "")
     need(not set(m) - TOP_KEYS, f"unknown keys {sorted(set(m) - TOP_KEYS)}")
-    for k in ("name", "display_name", "version", "description"):
+    for k in ("name", "display_name", "description") + (() if "wine" in m else ("version",)):
         need(isinstance(m.get(k), str) and m[k].strip(), f"{k} (a string) is required")
+    need("wine" not in m or "version" not in m, "a [wine] item has its payload's version")
+    m.setdefault("enabled", True)
+    need(isinstance(m["enabled"], bool), "enabled must be true or false")
     need(NAME_RE.match(m["name"]) and not m["name"].endswith(".dmg"),
          f"name {m['name']!r}: use letters, digits and . _ + - (not ending in .dmg)")
     m.setdefault("release", 1)
@@ -168,14 +273,18 @@ def load(path: Path) -> dict:
         need(SHA256_RE.match(s["sha256"]), f"source[{i}]: sha256 must be 64 lowercase hex digits")
         need(s["name"] not in names, f"source[{i}]: duplicate name {s['name']!r}")
         names.add(s["name"])
-    rp = m.get("repack")
-    need(isinstance(rp, dict), "[repack] is required (the only kind of item so far)")
-    need(not set(rp) - REPACK_KEYS, f"[repack]: keys are {sorted(REPACK_KEYS)}")
-    need(rp.get("source") in names, f"[repack] source {rp.get('source')!r} isn't a [[source]] name")
-    app = rp.get("app")
-    need(isinstance(app, str) and app.endswith(".app") and "/" not in app and app != ".app",
-         f"[repack] app {app!r} must be an .app at the image's top level")
-    munki_version(m["version"], m["release"])
+    need(("repack" in m) != ("app" in m), "an item is either a [repack] or an [app]")
+    if "repack" in m:
+        need(not {"payload", "stub", "wine"} & set(m), "[[payload]], [[stub]] and [wine] go with [app]")
+        rp = m["repack"]
+        need(isinstance(rp, dict) and not set(rp) - REPACK_KEYS, f"[repack]: keys are {sorted(REPACK_KEYS)}")
+        need(isinstance(rp.get("source"), str) and rp["source"] in names,
+             f"[repack] source {rp.get('source')!r} isn't a [[source]] name")
+        need(app_name(rp.get("app")), f"[repack] app {rp.get('app')!r} must be an .app at the image's top level")
+    else:
+        _load_app(m, need)
+    if "version" in m:
+        munki_version(m["version"], m["release"])
     return m
 
 
@@ -185,9 +294,41 @@ def manifests(dirs=None) -> list[Path]:
     return sorted(REPO.glob("*/macos/munki.toml"))
 
 
+def config(pkgdir: Path, m: dict) -> Path:
+    """The gamelaunch config of an [app]: the Mac's own, or the Linux package's."""
+    own = pkgdir / "macos" / f"{m['app']['id']}.conf"
+    return own if own.exists() else pkgdir / f"{m['app']['id']}.conf"
+
+
+def goo_packages() -> set[str]:
+    return {tomllib.loads(f.read_text())["name"] for f in REPO.glob("*/windows/goo.toml")}
+
+
+def check_files(path: Path, m: dict) -> str | None:
+    """What an [app] needs from the rest of the repo: a problem, or None."""
+    if "app" not in m:
+        return None
+    pkgdir = path.parent.parent
+    conf = config(pkgdir, m)
+    if not conf.exists():
+        return f"no gamelaunch config {conf.name}"
+    flags = {f for block in re.findall(r"^VARIANTS=\((.*?)\)$", conf.read_text(), re.M | re.S)
+             for f in re.findall(r"""['"]([A-Za-z0-9]+)\|""", block)}
+    for st in m["stub"]:
+        if st["variant"] not in flags:
+            return f"{conf.name} has no variant {st['variant']!r}"
+    icon = m["app"].get("icon", "")
+    if icon and not icon.startswith("game:") and not (pkgdir / icon).exists():
+        return f"no icon {icon}"
+    for pl in m["payload"]:
+        if pl["package"] not in goo_packages():
+            return f"payload {pl['package']!r} isn't a GooGet package"
+    return None
+
+
 def check(dirs=None) -> int:
-    """Validate every manifest, and that no two items share a name."""
-    bad, seen = 0, {}
+    """Validate every manifest, and that no two items share a name or an app."""
+    bad, seen, apps = 0, {}, {}
     for path in manifests(dirs):
         try:
             m = load(path)
@@ -199,7 +340,46 @@ def check(dirs=None) -> int:
             print(f"munkipack: {path}: item name {m['name']!r} is also {seen[m['name']]}'s", file=sys.stderr)
             bad += 1
         seen[m["name"]] = path
+        problem = check_files(path, m)
+        for a in [m.get("app", m.get("repack"))[k] for k in ("name", "app") if k in m.get("app", m.get("repack"))] + \
+                [st["name"] for st in m.get("stub", [])]:
+            if a in apps:
+                problem = f"{a} is also {apps[a]}'s"
+            apps[a] = path
+        if problem:
+            print(f"munkipack: {path}: {problem}", file=sys.stderr)
+            bad += 1
     print(f"munkipack: {len(seen)} manifest(s) ok" + (f", {bad} bad" if bad else ""))
+    return 1 if bad else 0
+
+
+def check_staging(d: Path) -> int:
+    """Mirroring a directory to crossdock deletes what it lacks and publishes
+    what it holds, so it must hold the enabled items, all of them."""
+    want = {m["name"] for m in map(load, manifests()) if m["enabled"]}
+    bad, have = 0, {}
+    for side in sorted(d.glob("*.dmg.pkginfo")):
+        dmg = side.with_name(side.name[:-len(".pkginfo")])
+        try:
+            with open(side, "rb") as f:
+                info = plistlib.load(f)
+            check_pkginfo(info)
+            with open(dmg, "rb") as f:
+                digest = hashlib.file_digest(f, "sha256").hexdigest()
+            if digest != info.get("installer_item_hash"):
+                raise ManifestError(f"{dmg.name} isn't the image it describes")
+            if info["name"] in have:
+                raise ManifestError(f"{info['name']} is there twice")
+            have[info["name"]] = side
+        except (OSError, ValueError, ExpatError, ManifestError) as e:
+            print(f"munkipack: {side.name}: {e}", file=sys.stderr)
+            bad += 1
+    for name in sorted(want - set(have)):
+        print(f"munkipack: {d}: {name} is missing", file=sys.stderr)
+    for name in sorted(set(have) - want):
+        print(f"munkipack: {d}: {name} isn't enabled", file=sys.stderr)
+    bad += len(want ^ set(have))
+    print(f"munkipack: {len(have)} item(s) in {d}" + (f", {bad} problem(s)" if bad else ", ready to publish"))
     return 1 if bad else 0
 
 
@@ -210,38 +390,41 @@ def size_kb(n_bytes: int) -> int:
     return (n_bytes + 1023) // 1024
 
 
-def pkginfo(m: dict, app: dict, dmg_sha256: str, dmg_size: int) -> dict:
-    """The pkginfo sidecar for a repack.
+def pkginfo(m: dict, apps: list[dict], version: str, dmg_sha256: str, dmg_size: int) -> dict:
+    """The pkginfo sidecar of a disk image.
 
-    app: what mac-build read from the image's app: "name" (the .app), "id",
+    apps: what mac-build read from each app in the image: "name" (the .app), "id",
     "short_version", "bundle_version", "min_os", "archs" and "size" (bytes)."""
-    path = f"{DESTINATION}/{app['name']}"
-    install = {
-        "type": "application",
-        "path": path,
-        "CFBundleIdentifier": app["id"],
-        "CFBundleName": app["name"][:-len(".app")],
-        "CFBundleShortVersionString": app["short_version"],
-        "version_comparison_key": "CFBundleShortVersionString",
-    }
-    if app.get("bundle_version"):
-        install["CFBundleVersion"] = app["bundle_version"]
+    installs = []
+    for app in apps:
+        install = {
+            "type": "application",
+            "path": f"{DESTINATION}/{app['name']}",
+            "CFBundleIdentifier": app["id"],
+            "CFBundleName": app["name"][:-len(".app")],
+            "CFBundleShortVersionString": app["short_version"],
+            "version_comparison_key": "CFBundleShortVersionString",
+        }
+        if app.get("bundle_version"):
+            install["CFBundleVersion"] = app["bundle_version"]
+        installs.append(install)
+    app = apps[0]
     info = {
         "name": m["name"],
         "display_name": m["display_name"],
         "description": m["description"].strip(),
-        "version": munki_version(m["version"], m["release"]),
+        "version": version,
         "category": m["category"],
         "installer_type": "copy_from_dmg",
         "items_to_copy": [{
-            "source_item": app["name"],
+            "source_item": a["name"],
             "destination_path": DESTINATION,
             "user": "root",
             "group": "admin",
             "mode": "go-w",
-        }],
-        "installs": [install],
-        "installed_size": size_kb(app["size"]),
+        } for a in apps],
+        "installs": installs,
+        "installed_size": size_kb(sum(a["size"] for a in apps)),
         "installer_item_hash": dmg_sha256,
         "installer_item_size": size_kb(dmg_size),
         "unattended_install": True,
@@ -309,6 +492,13 @@ def main(argv: list[str]) -> int:
         return 0 if argv else 2
     if argv[0] == "--check":
         return check(argv[1:])
+    if argv[0] == "--list":
+        for path in manifests():
+            if load(path)["enabled"]:
+                print(path.parent.parent.name)
+        return 0
+    if argv[0] == "--check-staging" and len(argv) == 2:
+        return check_staging(Path(argv[1]))
     if argv[0] == "--check-pkginfo":
         bad = 0
         for f in argv[1:]:

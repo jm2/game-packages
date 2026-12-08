@@ -1,0 +1,32 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "quake3"
+display_name = "Quake III Arena"
+version = "1.32e.20261130"
+release = 1
+description = "The arena shooter, with the Team Arena expansion, running on Quake3e. Saves and settings are in ~/Library/Application Support/Quake3."
+developer = "id Software"
+license = "GPL-2.0-or-later AND LicenseRef-Proprietary"
+url = "https://github.com/ec-/Quake3e"
+min_os = "13.0"
+enabled = false   # until it's been playtested
+
+# Mac Source Ports' signed build. SHA-256 from lan-ipxe's macOS manifest.
+[[source]]
+name = "Quake3e-1.32e-20261130.dmg"
+url = "https://github.com/MacSourcePorts/MSPBuildSystem/releases/download/Quake3e_1.32e-20261130/Quake3e-1.32e-20261130.dmg"
+sha256 = "c738aa3beb2352c61c9ff018b1cd06642e124c8b0da1a52112de465d89260ee4"
+
+[app]
+name = "Quake III Arena.app"
+id = "quake3"
+base = "Quake3e.app"
+
+[[payload]]
+package = "quake3-data-gog"
+
+[[payload]]
+package = "quake3-pointrelease-data"
+
+[[stub]]
+name = "Quake III Team Arena.app"
+variant = "ta"

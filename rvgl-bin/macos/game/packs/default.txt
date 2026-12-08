@@ -1,0 +1,6 @@
+; The packs that RVGL merges, in order. Yours go in "local".
+"game_files"
+"rvgl_assets"
+"rvgl_dcpack"
+"soundtrack"
+"local" *

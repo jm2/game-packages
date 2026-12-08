@@ -1,0 +1,21 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "aom-retold"
+display_name = "Age of Mythology: Retold"
+release = 1
+description = "Real-time strategy with gods and monsters, remastered. The Windows version, in Wine."
+developer = "Forgotten Empires"
+license = "LicenseRef-Proprietary"
+url = "https://steamdb.info/app/1934680/"
+enabled = false   # until it's been playtested
+
+[app]
+name = "Age of Mythology Retold.app"
+id = "aom-retold"
+icon = "game:AoMRT_s.exe"
+
+[[payload]]
+package = "aom-retold-steam"
+
+[wine]
+runtime = "2026.11"
+settings = ["D3DMETAL=1"]

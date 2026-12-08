@@ -1,0 +1,21 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "aoe3-de"
+display_name = "Age of Empires III: Definitive Edition"
+release = 1
+description = "Real-time strategy in the colonial age, remastered. The Windows version, in Wine."
+developer = "Forgotten Empires"
+license = "LicenseRef-Proprietary"
+url = "https://steamdb.info/app/933110/"
+enabled = false   # until it's been playtested
+
+[app]
+name = "Age of Empires III DE.app"
+id = "aoe3-de"
+icon = "game:AoE3DE_s.exe"
+
+[[payload]]
+package = "aoe3-de-steam"
+
+[wine]
+runtime = "2026.11"
+settings = ["D3DMETAL=1"]

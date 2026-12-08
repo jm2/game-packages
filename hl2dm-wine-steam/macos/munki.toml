@@ -1,0 +1,23 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "hl2dm"
+display_name = "Half-Life 2: Deathmatch"
+release = 1
+description = "Deathmatch with the gravity gun, for LAN play. The Windows version, in Wine."
+developer = "Valve"
+license = "LicenseRef-Proprietary"
+url = "https://store.steampowered.com/app/320/HalfLife_2_Deathmatch/"
+enabled = false   # until it's been playtested
+
+[app]
+name = "Half-Life 2 Deathmatch.app"
+id = "hl2dm"
+icon = "hl2dm.png"
+
+[[payload]]
+package = "hl2dm-steam"
+
+[wine]
+runtime = "2026.11"
+# D9VK (DXVK on KosmicKrisp) leaves out the sky and parts of the ground in
+# Source games, so Direct3D 9 goes through Wine's own WineD3D.
+settings = ["D9VK=0"]

@@ -1,0 +1,20 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "dungeondefenders"
+display_name = "Dungeon Defenders"
+release = 1
+description = "Cooperative tower defense and action. The Windows version, in Wine."
+developer = "Trendy Entertainment"
+license = "LicenseRef-Proprietary"
+url = "https://store.steampowered.com/app/65800/Dungeon_Defenders/"
+enabled = false   # until it's been playtested
+
+[app]
+name = "Dungeon Defenders.app"
+id = "dungeondefenders"
+icon = "game:Binaries/Win64/DunDef.ico"
+
+[[payload]]
+package = "dungeondefenders-steam"
+
+[wine]
+runtime = "2026.11"

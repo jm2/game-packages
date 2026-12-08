@@ -1,0 +1,24 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "cod4"
+display_name = "Call of Duty 4: Modern Warfare"
+release = 1
+description = "The 2007 shooter. The Windows version, in Wine."
+developer = "Infinity Ward"
+license = "LicenseRef-Proprietary"
+url = "https://store.steampowered.com/app/7940/Call_of_Duty_4_Modern_Warfare/"
+enabled = false   # until it's been playtested
+
+[app]
+name = "Call of Duty 4 Modern Warfare.app"
+id = "cod4"
+icon = "cod4.png"
+
+[[payload]]
+package = "cod4-data-steam"
+
+[[stub]]
+name = "Call of Duty 4 Campaign.app"
+variant = "s"
+
+[wine]
+runtime = "2026.11"

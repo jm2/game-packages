@@ -1,0 +1,21 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "codww2"
+display_name = "Call of Duty: WWII"
+release = 1
+description = "The 2017 shooter's multiplayer. The Windows version, in Wine."
+developer = "Sledgehammer Games"
+license = "LicenseRef-Proprietary"
+url = "https://store.steampowered.com/app/476600/Call_of_Duty_WWII/"
+enabled = false   # until it's been playtested
+
+[app]
+name = "Call of Duty WWII.app"
+id = "codww2"
+icon = "game:s2_mp64_ship.exe"
+
+[[payload]]
+package = "codww2-steam"
+
+[wine]
+runtime = "2026.11"
+settings = ["D3DMETAL=1"]

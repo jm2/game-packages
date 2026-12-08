@@ -1,0 +1,20 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "serioussam2"
+display_name = "Serious Sam 2"
+release = 1
+description = "The 2005 shooter. The Windows version, in Wine."
+developer = "Croteam"
+license = "LicenseRef-Proprietary"
+url = "https://store.steampowered.com/app/204340/Serious_Sam_2/"
+enabled = false   # until it's been playtested
+
+[app]
+name = "Serious Sam 2.app"
+id = "serioussam2"
+icon = "game:Bin/Sam2.exe"
+
+[[payload]]
+package = "serioussam2-steam"
+
+[wine]
+runtime = "2026.11"

@@ -1,0 +1,26 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "eliteforce"
+display_name = "Star Trek Voyager: Elite Force"
+version = "20261031"
+release = 1
+description = "Elite Force's multiplayer, Holomatch, running on Lilium Voyager. Settings are in ~/Library/Application Support/Lilium Voyager."
+developer = "Raven Software"
+license = "GPL-2.0-or-later AND LicenseRef-Proprietary"
+url = "https://clover.moe/lilium-voyager/"
+min_os = "13.0"
+enabled = false   # until it's been playtested
+
+# The commit that the Windows package builds (Mac Source Ports has no build).
+[[source]]
+name = "lilium-voyager-51fccb9b01faa8694b00be36a6262ff73b876d5a.tar.gz"
+url = "https://github.com/zturtleman/lilium-voyager/archive/51fccb9b01faa8694b00be36a6262ff73b876d5a/lilium-voyager-51fccb9b01faa8694b00be36a6262ff73b876d5a.tar.gz"
+sha256 = "f70d81108822da1ab63b5659d8b67135fe679f2a2cf1632bfd51980141ecc57d"
+
+[app]
+name = "Star Trek Voyager Elite Force.app"
+id = "eliteforce"
+base = "Lilium Voyager.app"
+build = "./make-macosx.sh arm64"
+
+[[payload]]
+package = "eliteforce-data-gog"

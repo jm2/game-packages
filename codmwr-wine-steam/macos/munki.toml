@@ -1,0 +1,25 @@
+# Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
+name = "codmwr"
+display_name = "Call of Duty: Modern Warfare Remastered"
+release = 1
+description = "Call of Duty 4, remastered, with H1-Mod for LAN play. The Windows version, in Wine."
+developer = "Raven Software"
+license = "LicenseRef-Proprietary"
+url = "https://store.steampowered.com/app/393080/Call_of_Duty_Modern_Warfare_Remastered_2017/"
+enabled = false   # until it's been playtested
+
+[app]
+name = "Call of Duty Modern Warfare Remastered.app"
+id = "codmwr"
+icon = "game:h1_mp64_ship.exe"
+
+[[payload]]
+package = "codmwr-steam"
+
+[[stub]]
+name = "Call of Duty Modern Warfare Remastered Campaign.app"
+variant = "s"
+
+[wine]
+runtime = "2026.11"
+settings = ["D3DMETAL=1"]
