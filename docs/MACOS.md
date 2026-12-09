@@ -86,27 +86,34 @@ When it plays, delete the `enabled = false` line. Then publish it.
 
 ### What to try first
 
-Each was launched from its app on Dec 7 and 8, 2026 (macOS 27.2, M1 Max) and
-left for a minute or more, with nobody playing.
+All but the largest were launched from their apps on Dec 7 and 8, 2026 (macOS
+27.2, M1 Max) and left for a minute or more, with nobody playing.
 
 | Result | Games |
 | --- | --- |
-| Native, seen drawing a level or menu correctly (its own screenshot) | `doom3`, `enemy-territory`, `quake2`, `quake3` |
+| Native, picture checked | `doom3`, `enemy-territory`, `quake2`, `quake3` |
 | Native, runs | `doom3bfg`, `eliteforce`, `etqw`, `prey`, `quake4`, `revolt`, `unreal-tournament`, `ut2004` |
-| Windows, seen drawing a level correctly | `css`, `hl2dm` |
-| Windows, runs | `blur`, `broforce`, `cod4`, `codmw2` (unpacks its maps first), `codwaw`, `csgo`, `dirt3`, `dirt4`, `dirtshowdown`, `distance`, `grid`, `knockoutcity` (but see below), `l4d1`, `l4d2`, `minimetro`, `serioussam2`, `serioussam3`, `serioussamfusion`, `simcity3000`, `tf2`, `torchlight2`, `trine`, `trine2`, `trine3`, `ut3`, `warcraft3`, `wreckfest2` |
-| Windows, waits at its own launcher | `dungeondefenders`, `flatout2`, `wreckfest` |
-| Asks for a product key | `aoe3` |
+| Windows, picture checked | `blur`, `cod4`, `codwaw`, `css`, `dungeondefenders`, `grid`, `hl2dm`, `l4d1`, `serioussam2`, `serioussam3`, `torchlight2` (its menu takes over two minutes), `trine`, `trine2`, `warcraft3` |
+| Windows, runs | `broforce`, `codmw2` (unpacks its maps first), `csgo`, `dirt3`, `dirt4`, `dirtshowdown`, `distance`, `knockoutcity` (but see below), `l4d2`, `minimetro`, `serioussamfusion`, `simcity3000`, `tf2`, `trine3`, `wreckfest2` |
+| Windows, waits at its own settings window | `flatout2`, `wreckfest` |
+| Asks for a product key | `aoe3`, `ut3` |
 | "Could not initialize Direct Draw" | `simcity4`. With `CNC_DDRAW=0` it crashes instead, also on WineD3D's Vulkan renderer. |
 | Stopped by copy protection | `splitsecond` (SecuROM's window), and probably `aoe2-de`, `aoe3-de`, `aom-retold` and `dirt2`, which crash in code that's scrambled in the file |
 | Not launched: over 60 GB | `codbo3`, `codiw`, `codmwr`, `codww2`, `doom-eternal`, `doom2016`, `grid2019` |
 
-"Runs" says nothing about the picture. **In a Direct3D 8 or 9 game, look for a
-missing sky, ground or walls.** D9VK, the default, left those out of the Source
-games, and `settings = ["D9VK=0"]` fixed it. Any other game here may need the
-same: `blur`, `cod4`, `codmw2`, `codwaw`, `dungeondefenders`, `flatout2`, `grid`,
-`serioussam2`, `serioussam3`, `torchlight2`, `trine`, `trine2`, `ut3` and
-`warcraft3` are the likely ones.
+"Picture checked" means that a screenshot of its menu, opening or a level looked
+right. "Runs" says nothing about the picture.
+
+Neither Direct3D 9 renderer suits every game, so a game that looks wrong may
+need the other one (`settings = ["D9VK=0"]` in its `[wine]` table, or without):
+
+- D9VK, the default, leaves the sky, ground or whole level out of the Source
+  games, and shows UT3's key prompt as a black screen.
+- WineD3D (`D9VK=0`) shows nothing in `serioussam2`, and only fills a corner of
+  the screen when a game (`trine`) runs below the Mac's own resolution. Keep the
+  Source games at that resolution, or in a window.
+
+Also:
 
 - `css` reports 108 sounds that it can't find, such as `pl_swim3.wav`. They
   aren't in its GooGet package either.
@@ -114,6 +121,7 @@ same: `blur`, `cod4`, `codmw2`, `codwaw`, `dungeondefenders`, `flatout2`, `grid`
 - `knockoutcity` needs a server's address and a player name, which
   `knockoutcity-server` gives it on Linux and Windows. The Mac app can't yet.
 - `doom2016` may need `mfc140.dll`, which Linux installs with winetricks.
+- `trine` lost its full-screen picture when a macOS prompt took the focus.
 - A Windows game's window belongs to "wine", so the Dock may call it that.
 
 ## Versions

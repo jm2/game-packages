@@ -374,6 +374,11 @@ def check_staging(d: Path) -> int:
         except (OSError, ValueError, ExpatError, ManifestError) as e:
             print(f"munkipack: {side.name}: {e}", file=sys.stderr)
             bad += 1
+    # crossdock publishes an image without a sidecar too, for download.
+    for dmg in sorted(d.glob("*.dmg")):
+        if not dmg.with_name(dmg.name + ".pkginfo").exists():
+            print(f"munkipack: {dmg.name} has no sidecar", file=sys.stderr)
+            bad += 1
     for name in sorted(want - set(have)):
         print(f"munkipack: {d}: {name} is missing", file=sys.stderr)
     for name in sorted(set(have) - want):
