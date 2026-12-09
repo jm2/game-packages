@@ -188,7 +188,11 @@ class Apps(unittest.TestCase):
             (d / f"{want[0]}.dmg").write_bytes(b"another image")
             self.assertEqual(munkipack.check_staging(d), 1, "not the image described")
             (d / f"{want[0]}.dmg.pkginfo").unlink()
-            self.assertEqual(munkipack.check_staging(d), 1, "missing")
+            self.assertEqual(munkipack.check_staging(d), 1, "lost its sidecar")
+            (d / f"{want[0]}.dmg").unlink()
+            self.assertEqual(munkipack.check_staging(d), 0, "some of the items are enough")
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(munkipack.check_staging(Path(d)), 1, "empty")
 
     def test_pkginfo_lists_every_app(self):
         m = self.load(APP_MANIFEST)

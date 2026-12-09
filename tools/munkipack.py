@@ -5,8 +5,8 @@ crossdock publishes them with.
     tools/munkipack.py --check [pkgdir ...]       validate macos/munki.toml (default: all)
     tools/munkipack.py --check-pkginfo FILE ...   validate a .dmg.pkginfo as crossdock will
     tools/munkipack.py --list                     package directories that build-all publishes
-    tools/munkipack.py --check-staging DIR        check that DIR holds every published item, whole, and
-                                                  nothing else (before mirroring it to crossdock)
+    tools/munkipack.py --check-staging DIR        check that DIR holds published items only, and whole
+                                                  (before uploading it to crossdock)
 
 tools/mac-build imports this module to write the sidecar. A Munki item is a
 disk image (installer_type copy_from_dmg) that Munki, or a person, copies to
@@ -354,8 +354,8 @@ def check(dirs=None) -> int:
 
 
 def check_staging(d: Path) -> int:
-    """Mirroring a directory to crossdock deletes what it lacks and publishes
-    what it holds, so it must hold the enabled items, all of them."""
+    """Uploading a directory to crossdock publishes what it holds, so it must
+    hold enabled items only. It needn't hold them all: an upload only adds."""
     want = {m["name"] for m in map(load, manifests()) if m["enabled"]}
     bad, have = 0, {}
     for side in sorted(d.glob("*.dmg.pkginfo")):
@@ -379,11 +379,11 @@ def check_staging(d: Path) -> int:
         if not dmg.with_name(dmg.name + ".pkginfo").exists():
             print(f"munkipack: {dmg.name} has no sidecar", file=sys.stderr)
             bad += 1
-    for name in sorted(want - set(have)):
-        print(f"munkipack: {d}: {name} is missing", file=sys.stderr)
     for name in sorted(set(have) - want):
         print(f"munkipack: {d}: {name} isn't enabled", file=sys.stderr)
-    bad += len(want ^ set(have))
+        bad += 1
+    if not have:
+        bad = bad or 1
     print(f"munkipack: {len(have)} item(s) in {d}" + (f", {bad} problem(s)" if bad else ", ready to publish"))
     return 1 if bad else 0
 
