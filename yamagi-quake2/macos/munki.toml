@@ -8,7 +8,6 @@ developer = "id Software"
 license = "GPL-2.0-or-later AND LicenseRef-Proprietary"
 url = "https://www.yamagi.org/quake2/"
 min_os = "13.0"
-enabled = false   # until it's been playtested
 
 # Mac Source Ports' signed build, with the mission packs' game libraries.
 [[source]]

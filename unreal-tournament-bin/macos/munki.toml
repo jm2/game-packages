@@ -8,7 +8,6 @@ developer = "Epic Games"
 license = "LicenseRef-Proprietary"
 url = "https://github.com/OldUnreal/UnrealTournamentPatches"
 min_os = "13.0"
-enabled = false   # until it's been playtested
 
 # 469f-rc7, as unreal-tournament-bin. SHA-256 from lan-ipxe's macOS manifest.
 [[source]]

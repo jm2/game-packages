@@ -6,7 +6,6 @@ description = "The 2008 circuit racer. The Windows version, in Wine."
 developer = "Codemasters"
 license = "LicenseRef-Proprietary"
 url = "https://www.gog.com/game/race_driver_grid"
-enabled = false   # until it's been playtested
 
 # The game needs OpenAL, which Linux installs with winetricks.
 [[source]]

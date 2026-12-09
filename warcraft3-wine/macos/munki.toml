@@ -6,7 +6,6 @@ description = "Real-time strategy, with The Frozen Throne. The Windows version, 
 developer = "Blizzard Entertainment"
 license = "LicenseRef-Proprietary"
 url = "https://us.forums.blizzard.com/en/warcraft3/t/classic-warcraft-iii-official-installers-official-patches/21415"
-enabled = false   # until it's been playtested
 
 [app]
 name = "Warcraft III.app"

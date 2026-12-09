@@ -6,7 +6,6 @@ description = "Arcade racing with power-ups. The Windows version, in Wine."
 developer = "Bizarre Creations"
 license = "LicenseRef-Proprietary"
 url = "https://steamdb.info/app/42640/"
-enabled = false   # until it's been playtested
 
 [app]
 name = "Blur.app"

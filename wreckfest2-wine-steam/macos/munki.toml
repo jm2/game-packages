@@ -6,7 +6,6 @@ description = "Banger racing and demolition derbies. The Windows version, in Win
 developer = "Bugbear Entertainment"
 license = "LicenseRef-Proprietary"
 url = "https://store.steampowered.com/app/1203190/Wreckfest_2/"
-enabled = false   # until it's been playtested
 
 [app]
 name = "Wreckfest 2.app"

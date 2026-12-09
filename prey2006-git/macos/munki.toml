@@ -8,7 +8,6 @@ developer = "Human Head Studios"
 license = "GPL-3.0-or-later AND LicenseRef-Proprietary"
 url = "https://github.com/FriskTheFallenHuman/Prey2006"
 min_os = "13.0"
-enabled = false   # until it's been playtested
 
 # Mac Source Ports' signed build (Linux and Windows build a newer commit).
 [[source]]
