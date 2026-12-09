@@ -20,9 +20,15 @@ what's built today.
 | Native app (`[app]` with a `base`) | an upstream Mac engine with the game's files inside | the engines: `quake3e`, `yamagi-quake2`, `dhewm3`, `rbdoom-3-bfg`, `prey2006-git`, `openq4-bin`, `openetqw-bin`, `etlegacy-bin`, `unreal-tournament-bin`, `ut2004-bin`, `lilium-voyager-git` (built from source), `rvgl-bin` |
 | Windows game (`[app]` with `[wine]`) | the Windows package's files, with Wine | everything else: 46 of the `-wine-*` packages, one per game |
 
-Every game in the repo has a rule. The repacks, the native games and the
-Windows games that ran (see [What to try first](#what-to-try-first)) are
-published. The rest say `enabled = false`.
+Every game in the repo has a rule. Published so far (`tools/munkipack.py
+--list`): the repacks, the native games, and the Windows games in the plan's
+Phase 3 that ran or reached their product key (see
+[What to try first](#what-to-try-first)), except `codmw2` and `knockoutcity`.
+The rest say `enabled = false`, including the plan's Phase 4 games, which were
+Linux games before they were Windows ones: `broforce`, `distance`,
+`dungeondefenders`, `minimetro`, `serioussam2`, `serioussam3`,
+`serioussamfusion`, `simcity3000`, `torchlight2`, `trine`, `trine2` and
+`trine3`.
 
 Items install into `/Applications/Games`, owned by root and writable only by
 root (`go-w`). Munki creates the directory itself like `/Applications`, so
