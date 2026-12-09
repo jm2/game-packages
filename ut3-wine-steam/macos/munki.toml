@@ -18,3 +18,5 @@ package = "ut3-steam"
 
 [wine]
 runtime = "2026.11"
+# It asks for a CD key, which D9VK doesn't show.
+settings = ["D9VK=0"]

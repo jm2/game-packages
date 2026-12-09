@@ -18,3 +18,7 @@ package = "dungeondefenders-steam"
 
 [wine]
 runtime = "2026.11"
+# Without a resolution it stays at its logo.
+conf = '''
+GAME_ARGS+=(-windowed ResX=1280 ResY=720)
+'''
