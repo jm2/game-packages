@@ -572,9 +572,9 @@ def build_app(m: dict, pkgdir: Path, cache: Path, out: Path, work: Path) -> list
     has_icon = bool(infos[0]["icon"]) and write_icon(apps[0], infos[0]["icon"], icon)
     note(f"writing {dmg.name}")
     dmg.unlink(missing_ok=True)
-    # The game files are mostly compressed already.
+    # LZFSE: up to half the size of an uncompressed image, at little cost in time.
     run("hdiutil", "create", "-quiet", "-srcfolder", stage, "-volname", m["display_name"].replace(":", " -"),
-        "-fs", "APFS", "-format", "UDRO", dmg)
+        "-fs", "APFS", "-format", "ULFO", dmg)
     return [dmg, write_sidecar(m, infos, dmg)] + ([icon] if has_icon else [])
 
 

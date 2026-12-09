@@ -816,7 +816,9 @@ macOS core installs them from the LAN, as Arch and Windows already do.
 - [ ] **Install path.** Pick: `/Applications/Games`.
 - [ ] **Expansions and variants.** Pick: stub apps next to the main one.
 - [ ] **Runtime bump policy.** Pick: per title, only when a title needs it.
-- [ ] **DMG format.** Decide after 0.3. Guess: UDRO on APFS.
+- [x] **DMG format.** Decided 2026-12-08: ULFO on APFS. `css` shrinks from 5.6
+  to 3.0 GB and `l4d1` from 7.3 to 4.4 GB, in under ten seconds each. ULMO is
+  15% smaller still, but over ten times slower to write and to read.
 - [ ] **Build host.** Pick: the Mac runs `build-all --formats munki`, pulls
   payloads from crossdock, and builds large titles on an external volume.
 
