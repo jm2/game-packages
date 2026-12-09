@@ -176,12 +176,14 @@ class Apps(unittest.TestCase):
         want = [munkipack.load(p)["name"] for p in munkipack.manifests() if munkipack.load(p)["enabled"]]
         with tempfile.TemporaryDirectory() as d:
             d = Path(d)
-            for name in want + ["tf2"]:
+            for name in want + ["not-in-the-repo"]:
                 (d / f"{name}.dmg").write_bytes(name.encode())
                 info = munkipack.pkginfo(dict(self.load(APP_MANIFEST), name=name), [APP], "1", hashlib.sha256(name.encode()).hexdigest(), 1)
                 munkipack.write_pkginfo(info, d / f"{name}.dmg.pkginfo")
-            self.assertEqual(munkipack.check_staging(d), 1, "tf2 isn't enabled")
-            (d / "tf2.dmg.pkginfo").unlink()
+            self.assertEqual(munkipack.check_staging(d), 1, "not enabled")
+            (d / "not-in-the-repo.dmg.pkginfo").unlink()
+            self.assertEqual(munkipack.check_staging(d), 1, "an image without a sidecar")
+            (d / "not-in-the-repo.dmg").unlink()
             self.assertEqual(munkipack.check_staging(d), 0)
             (d / f"{want[0]}.dmg").write_bytes(b"another image")
             self.assertEqual(munkipack.check_staging(d), 1, "not the image described")

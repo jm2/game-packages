@@ -86,8 +86,8 @@ When it plays, delete the `enabled = false` line. Then publish it.
 
 ### What to try first
 
-Each was launched from its app on Dec 7 and 8, 2026 (macOS 27.2, M1 Max) and
-left for a minute or more, with nobody playing.
+All but the largest were launched from their apps on Dec 7 and 8, 2026 (macOS
+27.2, M1 Max) and left for a minute or more, with nobody playing.
 
 | Result | Games |
 | --- | --- |
