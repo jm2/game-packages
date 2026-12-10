@@ -6,7 +6,6 @@ description = "Real-time strategy in the colonial age (the 2005 game), with The 
 developer = "Ensemble Studios"
 license = "LicenseRef-Proprietary"
 url = "https://store.steampowered.com/app/105450/Age_of_Empires_III_2007/"
-enabled = false   # until it's been playtested
 
 [app]
 name = "Age of Empires III.app"

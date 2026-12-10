@@ -8,7 +8,6 @@ developer = "id Software"
 license = "GPL-3.0-or-later AND LicenseRef-Proprietary"
 url = "https://github.com/RobertBeckebans/RBDOOM-3-BFG"
 min_os = "13.0"
-enabled = false   # until it's been playtested
 
 # Mac Source Ports' signed build. It brings the engine's own data, the baked
 # lighting included, so rbdoom-3-bfg-gi-data isn't needed.

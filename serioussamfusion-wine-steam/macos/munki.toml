@@ -6,7 +6,6 @@ description = "The First and Second Encounter and BFE in one. The Windows versio
 developer = "Croteam"
 license = "LicenseRef-Proprietary"
 url = "https://store.steampowered.com/app/564310/Serious_Sam_Fusion_2017_beta/"
-enabled = false   # until it's been playtested
 
 [app]
 name = "Serious Sam Fusion 2017.app"

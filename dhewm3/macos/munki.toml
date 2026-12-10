@@ -8,7 +8,6 @@ developer = "id Software"
 license = "GPL-3.0-or-later AND LicenseRef-Proprietary"
 url = "https://dhewm3.org/"
 min_os = "13.0"
-enabled = false   # until it's been playtested
 
 # Mac Source Ports' signed build, with the expansion's game library.
 [[source]]

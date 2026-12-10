@@ -6,7 +6,6 @@ description = "Demolition derbies and stunt racing. The Windows version, in Wine
 developer = "Codemasters"
 license = "LicenseRef-Proprietary"
 url = "https://steamdb.info/app/201700/"
-enabled = false   # until it's been playtested
 
 # The game needs OpenAL, which Linux installs with winetricks.
 [[source]]

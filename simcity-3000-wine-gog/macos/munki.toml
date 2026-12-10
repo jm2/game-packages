@@ -6,7 +6,6 @@ description = "The 2000 city builder. The Windows version, in Wine."
 developer = "Maxis"
 license = "LicenseRef-Proprietary"
 url = "https://www.gog.com/game/simcity_3000"
-enabled = false   # until it's been playtested
 
 [app]
 name = "SimCity 3000.app"

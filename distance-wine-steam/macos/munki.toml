@@ -6,7 +6,6 @@ description = "Survival racing through a chaotic neon city. The Windows version,
 developer = "Refract"
 license = "LicenseRef-Proprietary"
 url = "https://store.steampowered.com/app/233610/Distance/"
-enabled = false   # until it's been playtested
 
 [app]
 name = "Distance.app"

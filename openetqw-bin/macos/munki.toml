@@ -8,7 +8,6 @@ developer = "Splash Damage"
 license = "GPL-3.0-or-later AND LicenseRef-Proprietary"
 url = "https://github.com/jm2/openETQW"
 min_os = "13.0"
-enabled = false   # until it's been playtested
 
 # SHA-256 from lan-ipxe's macOS manifest.
 [[source]]

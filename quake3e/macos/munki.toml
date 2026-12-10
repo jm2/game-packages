@@ -8,7 +8,6 @@ developer = "id Software"
 license = "GPL-2.0-or-later AND LicenseRef-Proprietary"
 url = "https://github.com/ec-/Quake3e"
 min_os = "13.0"
-enabled = false   # until it's been playtested
 
 # Mac Source Ports' signed build. SHA-256 from lan-ipxe's macOS manifest.
 [[source]]

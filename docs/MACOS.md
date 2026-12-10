@@ -20,9 +20,10 @@ what's built today.
 | Native app (`[app]` with a `base`) | an upstream Mac engine with the game's files inside | the engines: `quake3e`, `yamagi-quake2`, `dhewm3`, `rbdoom-3-bfg`, `prey2006-git`, `openq4-bin`, `openetqw-bin`, `etlegacy-bin`, `unreal-tournament-bin`, `ut2004-bin`, `lilium-voyager-git` (built from source), `rvgl-bin` |
 | Windows game (`[app]` with `[wine]`) | the Windows package's files, with Wine | everything else: 46 of the `-wine-*` packages, one per game |
 
-Every game in the repo has a rule. Only the repacks are published so far: the
-rest say `enabled = false` until someone has played them on a Mac (see
-[Trying a game](#trying-a-game)).
+Every game in the repo has a rule. Published so far (`tools/munkipack.py
+--list`): the repacks, the native games, and the Windows games that ran or
+reached their product key (see [What to try first](#what-to-try-first)),
+except `codmw2` and `knockoutcity`. The rest say `enabled = false`.
 
 Items install into `/Applications/Games`, owned by root and writable only by
 root (`go-w`). Munki creates the directory itself like `/Applications`, so
@@ -82,7 +83,8 @@ without rebuilding, copy the bundle's config to
 `/Library/Application Support/gamelaunch/games/` and change `MAC_SIKARUGIR`
 there.
 
-When it plays, delete the `enabled = false` line. Then publish it.
+When a game that isn't published yet plays, delete its `enabled = false` line.
+Then publish it.
 
 ### What to try first
 
@@ -146,46 +148,52 @@ same app doesn't reinstall it.
 enthoo's crossdock reads Munki items from `/media/r6/crossdock/incoming/munki`
 (crossdock:crossdock, mode 2775). Builds run on a Mac, which promotes into a
 local staging directory and then copies that across with a key that can do
-nothing else:
+nothing else. All the games together are too large for that, so name a few:
 
 ```sh
-S=~/crossdock-staging/munki
+S=$(mktemp -d ~/crossdock-staging.XXXXXX)
 export PT_CACHE=~/Library/Caches/game-packages/sources OUT=~/Library/Caches/game-packages/out
-mkdir -p $S
-tools/build-all --formats munki --munki-dest $S &&
+tools/build-all --formats munki --munki-dest $S quake3e yamagi-quake2 &&
 tools/munkipack.py --check-staging $S &&
-rsync -a --no-g --chmod=D2775,F664 --omit-dir-times --delay-updates --delete-after \
+rsync -a -e /usr/bin/ssh --no-g --chmod=D2775,F664 --omit-dir-times --delay-updates \
   --include='*.dmg' --include='*.dmg.pkginfo' --include='*.dmg.png' --exclude='*' \
   $S/ crossdock-incoming:
 ```
 
-The staging directory has to hold every item, because the rsync mirrors it.
-`build-all` skips by its stamps, not by what's in the destination, so a
-fresh staging directory would stay partly empty. `--check-staging` refuses
-one that lacks an enabled item, holds one that isn't enabled, or holds an
-image that isn't the one its sidecar describes. After switching
-to a new staging directory, run `build-all` with `--force` once.
+Don't add `--delete`: the staging directory holds only what was just built,
+so everything else on enthoo would go. Delete `$S` once the new images are in
+`http://<crossdock host>:8080/munki/game-packages/SHA256SUMS`, which can take
+ten minutes or more. An item's older version, or an item that's withdrawn, is
+deleted by hand from `incoming/munki` on enthoo.
+
+`--check-staging` refuses a directory that holds an item that isn't enabled,
+or an image that isn't the one its sidecar describes. `build-all` skips what
+its stamps say is built, wherever that went, so use `--force` to build it
+again. It's Apple's `ssh` because macOS can keep Homebrew's from reaching the
+LAN ("No route to host").
 
 `crossdock-incoming` is an `~/.ssh/config` entry for enthoo with its own
 key (`IdentitiesOnly yes`). On enthoo, that key's line in
 `~/.ssh/authorized_keys` pins it to rsync uploads into that one directory:
 
 ```
-from="<Mac's address>",restrict,command="/usr/bin/rrsync -wo /media/r6/crossdock/incoming/munki" ssh-ed25519 AAAA... crossdock incoming from <Mac>
+from="<Mac's addresses>",restrict,command="/usr/bin/rrsync -wo /media/r6/crossdock/incoming/munki" ssh-ed25519 AAAA... crossdock incoming from <Mac>
 ```
 
 - `restrict` turns off forwarding and terminals, and the forced command
   runs rsync's `rrsync` instead of anything the client asks for.
+- The addresses are the Mac's on every interface it may use, such as Wi-Fi
+  and an Ethernet adapter, separated by commas.
 - `rrsync` keeps rsync inside the directory, and `-wo` makes it
-  upload-only. The rsync destination is just `crossdock-incoming:`.
-- The root is `incoming/munki`, not `incoming`, so a `--delete` can't reach
-  the Arch, RPM or GooGet items that enthoo's own builds promote.
+  upload-only. The rsync destination is just `crossdock-incoming:`. It allows
+  one upload at a time.
+- The root is `incoming/munki`, not `incoming`, so an upload can't reach the
+  Arch, RPM or GooGet items that enthoo's own builds promote.
 - The directory belongs to `crossdock`, so rsync mustn't try to change it.
   Without `--omit-dir-times` and `D2775` (its mode on enthoo), rsync tries
   to set the directory's mtime and mode, can't, and exits 23.
-- `--delay-updates` lands all the files together at the end. The filters
-  keep `--delete-after` away from anything that isn't a Munki file.
-  crossdock only catalogs a sidecar whose `installer_item_hash` matches
+- `--delay-updates` lands all the files together at the end. crossdock only
+  catalogs a sidecar whose `installer_item_hash` matches
   the image beside it, so a half-copied item would only be download-only,
   never broken.
 

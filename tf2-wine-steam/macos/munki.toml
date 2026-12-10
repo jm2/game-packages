@@ -6,7 +6,6 @@ description = "The team shooter, for LAN play. The Windows version, in Wine."
 developer = "Valve"
 license = "LicenseRef-Proprietary"
 url = "https://store.steampowered.com/app/440/Team_Fortress_2/"
-enabled = false   # until it's been playtested
 
 [app]
 name = "Team Fortress 2.app"

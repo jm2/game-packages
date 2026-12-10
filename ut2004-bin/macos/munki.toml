@@ -2,13 +2,12 @@
 name = "ut2004"
 display_name = "Unreal Tournament 2004"
 version = "3374.3"
-release = 1
+release = 2
 description = "The arena shooter, running on OldUnreal's build. Settings, and maps you add, are in ~/Library/Application Support/UT2004."
 developer = "Epic Games"
 license = "LicenseRef-Proprietary"
 url = "https://github.com/OldUnreal/UT2004Patches"
 min_os = "13.0"
-enabled = false   # until it's been playtested
 
 # 3374-rc3, as ut2004-bin. SHA-256 from lan-ipxe's macOS manifest.
 [[source]]
@@ -20,6 +19,8 @@ sha256 = "8c9bd030127c2fd37c2565aad59cb5f4dbb696909e01c1cb975aecf7e38b8e7c"
 name = "Unreal Tournament 2004.app"
 id = "ut2004"
 base = "UT2004.app"
+# The patch's own app has no icon that sips can read.
+icon = "ut2004.png"
 
 [[payload]]   # the patch has its own System
 package = "ut2004-data-gog"

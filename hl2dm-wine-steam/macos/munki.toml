@@ -6,7 +6,6 @@ description = "Deathmatch with the gravity gun, for LAN play. The Windows versio
 developer = "Valve"
 license = "LicenseRef-Proprietary"
 url = "https://store.steampowered.com/app/320/HalfLife_2_Deathmatch/"
-enabled = false   # until it's been playtested
 
 [app]
 name = "Half-Life 2 Deathmatch.app"

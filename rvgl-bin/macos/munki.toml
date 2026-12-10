@@ -8,7 +8,6 @@ developer = "Acclaim, RVGL team"
 license = "LicenseRef-Proprietary"
 url = "https://rvgl.org/"
 min_os = "13.0"
-enabled = false   # until it's been playtested
 
 # The release that the Linux and Windows packages use.
 [[source]]

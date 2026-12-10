@@ -6,7 +6,6 @@ description = "The cooperative zombie shooter's sequel, for LAN play. The Window
 developer = "Valve"
 license = "LicenseRef-Proprietary"
 url = "https://store.steampowered.com/app/550/Left_4_Dead_2/"
-enabled = false   # until it's been playtested
 
 [app]
 name = "Left 4 Dead 2.app"

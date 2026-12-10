@@ -6,7 +6,6 @@ description = "The 2007 arena shooter. The Windows version, in Wine."
 developer = "Epic Games"
 license = "LicenseRef-Proprietary"
 url = "https://store.steampowered.com/app/13210/Unreal_Tournament_3_Black/"
-enabled = false   # until it's been playtested
 
 [app]
 name = "Unreal Tournament 3.app"

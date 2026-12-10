@@ -6,7 +6,6 @@ description = "Design the subway map of a growing city. The Windows version, in 
 developer = "Dinosaur Polo Club"
 license = "LicenseRef-Proprietary"
 url = "https://www.gog.com/game/mini_metro"
-enabled = false   # until it's been playtested
 
 [app]
 name = "Mini Metro.app"

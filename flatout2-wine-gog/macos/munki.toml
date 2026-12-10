@@ -6,7 +6,6 @@ description = "Destructive arcade racing. The Windows version, in Wine."
 developer = "Bugbear Entertainment"
 license = "LicenseRef-Proprietary"
 url = "https://www.gog.com/game/flatout_2"
-enabled = false   # until it's been playtested
 
 [app]
 name = "FlatOut 2.app"

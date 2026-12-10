@@ -6,7 +6,6 @@ description = "Rally and off-road racing. The Windows version, in Wine."
 developer = "Codemasters"
 license = "LicenseRef-Proprietary"
 url = "https://store.steampowered.com/app/421020/DiRT_4/"
-enabled = false   # until it's been playtested
 
 [app]
 name = "DiRT 4.app"

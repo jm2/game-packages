@@ -6,7 +6,6 @@ description = "The 2008 shooter's campaign and zombies. The Windows version, in 
 developer = "Treyarch"
 license = "LicenseRef-Proprietary"
 url = "https://store.steampowered.com/app/10090/Call_of_Duty_World_at_War/"
-enabled = false   # until it's been playtested
 
 [app]
 name = "Call of Duty World at War.app"

@@ -6,7 +6,6 @@ description = "The final 2023 release, for LAN play. The Windows version, in Win
 developer = "Valve"
 license = "LicenseRef-Proprietary"
 url = "https://store.steampowered.com/app/4465480/"
-enabled = false   # until it's been playtested
 
 [app]
 name = "Counter-Strike Global Offensive.app"
