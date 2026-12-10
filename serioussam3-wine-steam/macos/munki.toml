@@ -6,7 +6,6 @@ description = "The 2011 shooter. The Windows version, in Wine."
 developer = "Croteam"
 license = "LicenseRef-Proprietary"
 url = "https://store.steampowered.com/app/41070/Serious_Sam_3_BFE/"
-enabled = false   # until it's been playtested
 
 [app]
 name = "Serious Sam 3 BFE.app"

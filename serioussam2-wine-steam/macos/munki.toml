@@ -6,7 +6,6 @@ description = "The 2005 shooter. The Windows version, in Wine."
 developer = "Croteam"
 license = "LicenseRef-Proprietary"
 url = "https://store.steampowered.com/app/204340/Serious_Sam_2/"
-enabled = false   # until it's been playtested
 
 [app]
 name = "Serious Sam 2.app"

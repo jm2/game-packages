@@ -21,14 +21,9 @@ what's built today.
 | Windows game (`[app]` with `[wine]`) | the Windows package's files, with Wine | everything else: 46 of the `-wine-*` packages, one per game |
 
 Every game in the repo has a rule. Published so far (`tools/munkipack.py
---list`): the repacks, the native games, and the Windows games in the plan's
-Phase 3 that ran or reached their product key (see
-[What to try first](#what-to-try-first)), except `codmw2` and `knockoutcity`.
-The rest say `enabled = false`, including the plan's Phase 4 games, which were
-Linux games before they were Windows ones: `broforce`, `distance`,
-`dungeondefenders`, `minimetro`, `serioussam2`, `serioussam3`,
-`serioussamfusion`, `simcity3000`, `torchlight2`, `trine`, `trine2` and
-`trine3`.
+--list`): the repacks, the native games, and the Windows games that ran or
+reached their product key (see [What to try first](#what-to-try-first)),
+except `codmw2` and `knockoutcity`. The rest say `enabled = false`.
 
 Items install into `/Applications/Games`, owned by root and writable only by
 root (`go-w`). Munki creates the directory itself like `/Applications`, so

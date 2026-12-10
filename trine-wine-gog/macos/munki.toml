@@ -6,7 +6,6 @@ description = "Cooperative puzzle platforming. The Windows version, in Wine."
 developer = "Frozenbyte"
 license = "LicenseRef-Proprietary"
 url = "https://www.gog.com/game/trine_enchanted_edition"
-enabled = false   # until it's been playtested
 
 [app]
 name = "Trine.app"

@@ -6,7 +6,6 @@ description = "Action role-playing for up to six players. The Windows version, i
 developer = "Runic Games"
 license = "LicenseRef-Proprietary"
 url = "https://www.gog.com/game/torchlight_ii"
-enabled = false   # until it's been playtested
 
 [app]
 name = "Torchlight II.app"
