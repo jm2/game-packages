@@ -2,7 +2,7 @@
 name = "doom3bfg"
 display_name = "Doom 3 BFG Edition"
 version = "1.6.0"
-release = 1
+release = 2
 description = "Doom 3 with Resurrection of Evil and The Lost Mission, running on RBDOOM-3-BFG."
 developer = "id Software"
 license = "GPL-3.0-or-later AND LicenseRef-Proprietary"

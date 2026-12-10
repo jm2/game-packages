@@ -2,7 +2,7 @@
 name = "quake2"
 display_name = "Quake II"
 version = "8.70"
-release = 1
+release = 2
 description = "The shooter with its mission packs, The Reckoning and Ground Zero, running on Yamagi Quake II. Saves and settings are in ~/Library/Application Support/YamagiQ2."
 developer = "id Software"
 license = "GPL-2.0-or-later AND LicenseRef-Proprietary"

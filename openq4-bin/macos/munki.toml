@@ -2,7 +2,7 @@
 name = "quake4"
 display_name = "Quake 4"
 version = "0.15.0"
-release = 1
+release = 2
 description = "The shooter, running on openQ4. Saves and settings are in ~/Library/Application Support/openQ4."
 developer = "Raven Software"
 license = "GPL-3.0-or-later AND LicenseRef-Proprietary"

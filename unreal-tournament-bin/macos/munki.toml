@@ -2,7 +2,7 @@
 name = "unreal-tournament"
 display_name = "Unreal Tournament"
 version = "469f.7"
-release = 1
+release = 2
 description = "The 1999 arena shooter, running on OldUnreal's build. Settings, and maps you add, are in ~/Library/Application Support/Unreal Tournament."
 developer = "Epic Games"
 license = "LicenseRef-Proprietary"

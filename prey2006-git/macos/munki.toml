@@ -2,7 +2,7 @@
 name = "prey"
 display_name = "Prey"
 version = "1.5.4"
-release = 1
+release = 2
 description = "The 2006 shooter, running on Prey2006. The port is unfinished: its authors list known blockers, and multiplayer is untested."
 developer = "Human Head Studios"
 license = "GPL-3.0-or-later AND LicenseRef-Proprietary"
