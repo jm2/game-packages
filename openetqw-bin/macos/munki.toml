@@ -2,7 +2,7 @@
 name = "etqw"
 display_name = "Enemy Territory: Quake Wars"
 version = "0.1.1"
-release = 1
+release = 2
 description = "The team shooter, running on openETQW. Settings are in ~/Library/Application Support/openETQW."
 developer = "Splash Damage"
 license = "GPL-3.0-or-later AND LicenseRef-Proprietary"

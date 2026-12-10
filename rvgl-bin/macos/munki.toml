@@ -2,7 +2,7 @@
 name = "revolt"
 display_name = "Re-Volt"
 version = "23.1030a1"
-release = 1
+release = 2
 description = "Radio-controlled car racing, with the Dreamcast tracks and cars and the soundtrack, running on RVGL. Profiles and settings are in ~/Library/Application Support/RVGL."
 developer = "Acclaim, RVGL team"
 license = "LicenseRef-Proprietary"

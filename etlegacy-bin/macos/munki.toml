@@ -2,7 +2,7 @@
 name = "enemy-territory"
 display_name = "Wolfenstein: Enemy Territory"
 version = "2.86.2"
-release = 1
+release = 2
 description = "The team shooter, running on ET: Legacy. Settings and downloaded mods are in ~/Library/Application Support/etlegacy."
 developer = "Splash Damage"
 license = "GPL-3.0-or-later AND LicenseRef-Proprietary"

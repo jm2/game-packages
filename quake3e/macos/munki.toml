@@ -2,7 +2,7 @@
 name = "quake3"
 display_name = "Quake III Arena"
 version = "1.32e.20261130"
-release = 1
+release = 2
 description = "The arena shooter, with the Team Arena expansion, running on Quake3e. Saves and settings are in ~/Library/Application Support/Quake3."
 developer = "id Software"
 license = "GPL-2.0-or-later AND LicenseRef-Proprietary"

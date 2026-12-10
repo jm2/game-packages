@@ -2,7 +2,7 @@
 name = "doom3"
 display_name = "Doom 3"
 version = "1.5.5"
-release = 1
+release = 2
 description = "The shooter with its expansion, Resurrection of Evil, running on dhewm3. Saves and settings are in ~/Library/Application Support/dhewm3."
 developer = "id Software"
 license = "GPL-3.0-or-later AND LicenseRef-Proprietary"
