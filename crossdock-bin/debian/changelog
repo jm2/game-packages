@@ -1,3 +1,11 @@
+crossdock-bin (0.4.1-1) unstable; urgency=medium
+
+  * Update to upstream 0.4.1 (the landing page's GooGet snippet installs
+    GooGet 3.5.0 from google/googet's release; built with Go 1.27.5, which
+    fixes security issues in net/http, encoding/json and mime).
+
+ -- John-Michael Mulesa <jmulesa@gmail.com>  Wed, 09 Dec 2026 19:35:16 -0500
+
 crossdock-bin (0.4.0-1) unstable; urgency=medium
 
   * Update to upstream 0.4.0 (crossdock verify checks a signed SHA256SUMS;
