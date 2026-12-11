@@ -20,7 +20,7 @@
 %endif
 
 Name:           openetqw-bin
-Version:        0.1.1
+Version:        0.1.2
 Release:        1%{?dist}
 Summary:        Open-source Enemy Territory: QUAKE Wars engine (binary release)
 License:        GPL-3.0-or-later AND LicenseRef-ETQW-SDK-EULA AND LicenseRef-ETQW-EULA AND LicenseRef-ETQW-Retail AND Zlib AND MIT AND BSD-3-Clause AND BSD-2-Clause AND Apache-2.0
@@ -118,6 +118,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/openetqw.desktop
 
 
 %changelog
+* Thu Dec 10 2026 John-Michael Mulesa <jmulesa@gmail.com> - 0.1.2-1
+- openETQW 0.1.2: much faster on the Mac, and the sun's shadows as in retail 1.5
+
 * Sun Dec 06 2026 John-Michael Mulesa <jmulesa@gmail.com> - 0.1.1-1
 - openETQW 0.1.1
 
