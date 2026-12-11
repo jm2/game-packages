@@ -1,3 +1,10 @@
+openetqw-bin (0.1.2-1) unstable; urgency=medium
+
+  * openETQW 0.1.2: much faster on the Mac, and the sun's shadows as in
+    retail 1.5.
+
+ -- John-Michael Mulesa <jmulesa@gmail.com>  Thu, 10 Dec 2026 21:00:00 -0500
+
 openetqw-bin (0.1.1-1) unstable; urgency=medium
 
   * openETQW 0.1.1.

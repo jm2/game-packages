@@ -1,6 +1,6 @@
 # Upstream files fetched by debian/fetch-sources: <sha256> <filename> <url>
-40cf0812db661f1affb8fc948ce94a0eb0cacc629a83541f6a332c3693d3f174 openetqw-0.1.1-linux-x64.tar.xz https://github.com/jm2/openETQW/releases/download/v0.1.1/openetqw-0.1.1-linux-x64.tar.xz
-8a3a751bb13e06c66df6ea94eca6e29f9aa8aac0dfb85ad77e0ec7b86eb441b7 openetqw-0.1.1-linux-arm64.tar.xz https://github.com/jm2/openETQW/releases/download/v0.1.1/openetqw-0.1.1-linux-arm64.tar.xz
+71c11a7b60f641a68ec728e0d5b0072aa5731af960ae17cf5372d38584a4a542 openetqw-0.1.2-linux-x64.tar.xz https://github.com/jm2/openETQW/releases/download/v0.1.2/openetqw-0.1.2-linux-x64.tar.xz
+9eb6fd130e3ff111b60297278427b39a17103bad9e0086acc6eb29407b2afc5f openetqw-0.1.2-linux-arm64.tar.xz https://github.com/jm2/openETQW/releases/download/v0.1.2/openetqw-0.1.2-linux-arm64.tar.xz
 827395c5ad7bff36a8456f7f210ab43b8cc2b0d18e9f366d15ff4f11eacfc4c5 ETQW-client-1.5-full.x86.run https://cdn.splashdamage.com/downloads/games/etqw/ETQW-client-1.5-full.x86.run
-2b2cbaee9b8255a1ba50dfa8ffc4a3a5dcded068279a0419b3ec675d3d159dd1 openetqw.desktop https://raw.githubusercontent.com/jm2/openETQW/e42dc2a193ba4fd773d20fac1474ece0e03c0a2d/tools/build/linux/openetqw.desktop
-ee009d912966584867144253b815eef564085ce74b85e8c51c400aeb43579927 etqw_icon.png https://raw.githubusercontent.com/jm2/openETQW/e42dc2a193ba4fd773d20fac1474ece0e03c0a2d/assets/icons/etqw_icon.png
+2b2cbaee9b8255a1ba50dfa8ffc4a3a5dcded068279a0419b3ec675d3d159dd1 openetqw.desktop https://raw.githubusercontent.com/jm2/openETQW/f834aa4648a8c8a45c2e2508863aa01368f6f6a1/tools/build/linux/openetqw.desktop
+ee009d912966584867144253b815eef564085ce74b85e8c51c400aeb43579927 etqw_icon.png https://raw.githubusercontent.com/jm2/openETQW/f834aa4648a8c8a45c2e2508863aa01368f6f6a1/assets/icons/etqw_icon.png
