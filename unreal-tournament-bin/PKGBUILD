@@ -4,12 +4,14 @@ pkgname=unreal-tournament-bin
 pkgver=469f
 # Release candidate; the final 469f will be a pkgrel bump.
 _preview=rc7
-pkgrel=2
+pkgrel=3
 pkgdesc="Unreal Tournament 99 (GOTY) native binaries (OldUnreal)"
 arch=('x86_64' 'aarch64')
 url="https://github.com/OldUnreal/UnrealTournamentPatches"
 license=('LicenseRef-OldUnreal')
-depends=('unreal-tournament-data' 'sdl3' 'openal' 'libgl' 'glibc' 'gcc-libs' 'hicolor-icon-theme')
+depends=('unreal-tournament-data' 'sdl3' 'openal' 'libgl' 'glibc' 'hicolor-icon-theme')
+# Upstream's aarch64 binaries link libgcc and libstdc++ dynamically; x86_64 links them statically.
+depends_aarch64=('libgcc' 'libstdc++')
 optdepends=('vulkan-icd-loader: Vulkan renderer')
 provides=('unreal-tournament')
 conflicts=('unreal-tournament' 'unreal-tournament-goty-steam')
