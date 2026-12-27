@@ -1,0 +1,5 @@
+nodewright-bin (0.1.2-1) unstable; urgency=medium
+
+  * Initial Debian package, repackaging upstream's 0.1.2 release .debs.
+
+ -- John-Michael Mulesa <jmulesa@gmail.com>  Sun, 27 Dec 2026 07:30:00 -0500

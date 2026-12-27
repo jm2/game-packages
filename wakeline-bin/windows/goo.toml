@@ -1,0 +1,42 @@
+# GooGet (Windows) package; built by tools/goo-build.
+name = "wakeline"
+version = "0.1.2"
+release = 1
+arch = "x86_64"
+description = """
+Wakeline, an open-source arena racing game: every rider leaves a wall of
+light behind it, turns at right angles, speeds up by riding close to walls,
+and is out when it hits one (upstream's Windows x86_64 build, including the
+headless LAN server wakeline-server.exe)."""
+license = "GPL-3.0-or-later"
+url = "https://github.com/jm2/wakeline"
+release_notes = ["Initial GooGet package (upstream 0.1.2 Windows x86_64 and ARM64 builds)"]
+
+[files]
+"wakeline" = "<ProgramFiles>/Games/wakeline"
+
+[[shortcut]]
+name = "Wakeline"
+target = "wakeline/wakeline.exe"
+args = ""
+description = "Arena racing on a grid of light"
+
+[[firewall]]
+name = "Wakeline"
+program = "wakeline/wakeline.exe"
+
+[[firewall]]
+name = "Wakeline server"
+program = "wakeline/wakeline-server.exe"
+
+[[source]]
+name = "wakeline-0.1.2-windows-x86_64.zip"
+url = "https://github.com/jm2/wakeline/releases/download/v0.1.2/wakeline-windows-x86_64.zip"
+sha256 = "9983a266e15bf957801421dc74920690f713912635518380472324593ed0c9a0"
+
+[stage]
+# $SRC: downloaded sources; $STAGE: the tree [files] maps from.
+script = '''
+unzip -q -o "$SRC/wakeline-0.1.2-windows-x86_64.zip" -d "$STAGE"
+mv "$STAGE/wakeline-windows-x86_64" "$STAGE/wakeline"
+'''

@@ -1,0 +1,18 @@
+# Windows on ARM build: merged over goo.toml by tools/goo-build (see goopack.py).
+arch = "arm64"
+description = """
+Wakeline, an open-source arena racing game: every rider leaves a wall of
+light behind it, turns at right angles, speeds up by riding close to walls,
+and is out when it hits one (upstream's Windows ARM64 build, including the
+headless LAN server wakeline-server.exe)."""
+
+[[source]]
+name = "wakeline-0.1.2-windows-aarch64.zip"
+url = "https://github.com/jm2/wakeline/releases/download/v0.1.2/wakeline-windows-aarch64.zip"
+sha256 = "dc8589c05b53ed9e5d2690cf876978821b8dc5c055733dd936b8ae0f549a26c2"
+
+[stage]
+script = '''
+unzip -q -o "$SRC/wakeline-0.1.2-windows-aarch64.zip" -d "$STAGE"
+mv "$STAGE/wakeline-windows-aarch64" "$STAGE/wakeline"
+'''

@@ -1,0 +1,50 @@
+# Maintainer: John-Michael Mulesa <jmulesa at gmail dot com>
+
+pkgname=nodewright-bin
+_pkgname=nodewright
+pkgver=0.1.2
+pkgrel=1
+pkgdesc="Real-time territory game on a lattice (prebuilt binary)"
+arch=('x86_64' 'aarch64')
+url="https://github.com/jm2/nodewright"
+license=('GPL-3.0-or-later')
+depends=('alsa-lib' 'glibc' 'hicolor-icon-theme' 'libgcc' 'libxkbcommon' 'systemd-libs'
+         'vulkan-icd-loader' 'wayland')
+optdepends=('libxkbcommon-x11: X11 sessions'
+            'libx11: X11 sessions'
+            'libxcursor: X11 sessions'
+            'libxrandr: X11 sessions'
+            'libxi: X11 sessions'
+            'vulkan-driver: drawing through Vulkan')
+provides=("${_pkgname}=${pkgver}")
+conflicts=("${_pkgname}")
+options=('!strip' '!debug')
+# Upstream's release packages: its Arch package on x86_64; it publishes none
+# for aarch64, so Arch Linux ARM gets the files from its arm64 .deb (which
+# lacks LICENSE: that comes from the tagged source).
+source=('install.sh'
+        'README.md')
+source_x86_64=("${_pkgname}-${pkgver}-x86_64.pkg.tar.zst::${url}/releases/download/v${pkgver}/${_pkgname}-x86_64.pkg.tar.zst")
+source_aarch64=("${_pkgname}-${pkgver}-arm64.deb::${url}/releases/download/v${pkgver}/${_pkgname}-arm64.deb"
+                "${_pkgname}-${pkgver}-LICENSE::https://raw.githubusercontent.com/jm2/${_pkgname}/v${pkgver}/LICENSE")
+noextract=("${_pkgname}-${pkgver}-x86_64.pkg.tar.zst" "${_pkgname}-${pkgver}-arm64.deb")
+sha256sums=('9e13aa243dce0dbd82d47bdbe1a202806e69fca2045ec5ab1c699be7fb17e1fe'
+            '820c51d1af03e0a4f5cc0b96aa10b5ef8ce96bfb382ee1322ed7794bd77af86e')
+sha256sums_x86_64=('b584b14285e1680b985b80078a24c85693b53a6a827b2eacc34b6443b726b29e')
+sha256sums_aarch64=('4b602db3d7ae52bb6380664d7ef6a67d1d948a3ebdcb14f37b96ab717e95a443'
+                    '8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903')
+
+prepare() {
+  rm -rf root && mkdir root
+  case "${CARCH}" in
+    x86_64)  bsdtar -xf "${_pkgname}-${pkgver}-x86_64.pkg.tar.zst" -C root usr ;;
+    aarch64) bsdtar -xOf "${_pkgname}-${pkgver}-arm64.deb" 'data.tar.*' | bsdtar -xf - -C root ;;
+  esac
+}
+
+package() {
+  sh install.sh "${srcdir}/root" "${pkgdir}" "/usr/share/doc/${pkgname}" "/usr/share/licenses/${pkgname}"
+  if [ "${CARCH}" = aarch64 ]; then
+    install -Dm644 "${_pkgname}-${pkgver}-LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+  fi
+}

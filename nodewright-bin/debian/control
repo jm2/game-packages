@@ -1,0 +1,28 @@
+Source: nodewright-bin
+Section: games
+Priority: optional
+Maintainer: John-Michael Mulesa <jmulesa@gmail.com>
+Build-Depends: debhelper-compat (= 13), desktop-file-utils, curl, ca-certificates
+Standards-Version: 4.7.0
+Homepage: https://github.com/jm2/nodewright
+Rules-Requires-Root: no
+
+Package: nodewright-bin
+Architecture: amd64 arm64
+Depends: libasound2t64 (>= 1.0.29) | libasound2 (>= 1.0.29), libc6 (>= 2.39),
+ libgcc-s1, libudev1 (>= 183), libvulkan1 | libegl1,
+ libwayland-client0 (>= 1.11.0), libxkbcommon0, hicolor-icon-theme,
+ ${misc:Depends}
+Recommends: libwayland-egl1, libxkbcommon-x11-0, libx11-6, libx11-xcb1,
+ libxcursor1, libxrandr2, libxi6, mesa-vulkan-drivers
+Provides: nodewright
+Conflicts: nodewright
+Replaces: nodewright
+Breaks: nodewright
+Description: real-time territory game on a lattice (prebuilt binary)
+ Nodewright is an open-source real-time territory game on a lattice: grow a
+ network of nodes, close loops to claim cells, and field drones to power,
+ defend and break territory. Play against the AI or over the LAN; includes
+ nodewright-server for headless hosting.
+ .
+ This package repackages upstream's release .deb.

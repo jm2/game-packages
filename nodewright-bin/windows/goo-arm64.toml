@@ -1,0 +1,18 @@
+# Windows on ARM build: merged over goo.toml by tools/goo-build (see goopack.py).
+arch = "arm64"
+description = """
+Nodewright, an open-source real-time territory game on a lattice: grow a
+network of nodes, close loops to claim cells, and field drones to power,
+defend and break territory (upstream's Windows ARM64 build, including the
+headless LAN server nodewright-server.exe)."""
+
+[[source]]
+name = "nodewright-0.1.2-windows-aarch64.zip"
+url = "https://github.com/jm2/nodewright/releases/download/v0.1.2/nodewright-windows-aarch64.zip"
+sha256 = "21478efa402a4f49e15283b71d8cf89f85bb51e87ffd9d1e2692d6bb0f8f4acd"
+
+[stage]
+script = '''
+unzip -q -o "$SRC/nodewright-0.1.2-windows-aarch64.zip" -d "$STAGE"
+mv "$STAGE/nodewright-windows-aarch64" "$STAGE/nodewright"
+'''
