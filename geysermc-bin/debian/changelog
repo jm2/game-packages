@@ -1,3 +1,9 @@
+geysermc-bin (2.13.0+b1358-2) unstable; urgency=medium
+
+  * Update README.md to reflect Geyser 2.13.0 build 1358.
+
+ -- John-Michael Mulesa <jmulesa@gmail.com>  Sun, 27 Dec 2026 13:00:00 -0500
+
 geysermc-bin (2.13.0+b1358-1) unstable; urgency=medium
 
   * Update to Geyser 2.13.0 build 1358.

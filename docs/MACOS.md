@@ -16,7 +16,7 @@ what's built today.
 
 | Kind | What's in the disk image | Packages |
 | --- | --- | --- |
-| Repack (`[repack]`) | upstream's own image, byte for byte, so its code signature survives | the jorio ports (`billy-frontier`, `bugdom`, `bugdom2`, `mightymike`, `nanosaur`, `nanosaur2`, `ottomatic`) and `cro-mag-rally-net-bin` |
+| Repack (`[repack]`) | upstream's own image, byte for byte, so its code signature survives | the jorio ports (`billy-frontier`, `bugdom`, `bugdom2`, `mightymike`, `nanosaur`, `nanosaur2`, `ottomatic`), `cro-mag-rally-net-bin`, `nodewright-bin` and `wakeline-bin` |
 | Native app (`[app]` with a `base`) | an upstream Mac engine with the game's files inside | the engines: `quake3e`, `yamagi-quake2`, `dhewm3`, `rbdoom-3-bfg`, `prey2006-git`, `openq4-bin`, `openetqw-bin`, `etlegacy-bin`, `unreal-tournament-bin`, `ut2004-bin`, `lilium-voyager-git` (built from source), `rvgl-bin` |
 | Windows game (`[app]` with `[wine]`) | the Windows package's files, with Wine | everything else: 46 of the `-wine-*` packages, one per game |
 

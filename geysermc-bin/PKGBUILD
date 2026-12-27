@@ -5,7 +5,7 @@ _ver=2.13.0
 _build=1358
 _commit=d34130ba123c4a6e9a3b7bde2c8180faf1b56f7e
 pkgver=${_ver}.b${_build}
-pkgrel=1
+pkgrel=2
 pkgdesc="Bridge that lets Minecraft: Bedrock Edition clients join Minecraft: Java Edition servers (standalone jar)"
 arch=('any')
 url="https://geysermc.org/"
@@ -30,7 +30,7 @@ sha256sums=('a1204ad80cec054f1d7f0f11ce82a6850119529d914c9566c1dc5aa8d0cc7f09'
             'be0d0a4f4c33d68f5ba6d5434722b8d101f0c727f0bd7e3df7bdec848701c235'
             'baaa43f0501c3d193d8fe9f9372eb97180e9393859f288413aac6cb477361727'
             '5a779dc12a2606e24b8848fb4b9b2f303475d8a256ac685ac93c45792595e217'
-            '47276e4c9c4c3def5a38cbf0a8507f1497dd95f859d741f663e9547c3f260ec0')
+            '1b2d119c07846276db2ef8f57912740a08162a3702abb58b90dc404e5dcb7f40')
 
 package() {
   sh install.sh "${srcdir}" "Geyser-Standalone-${_ver}-b${_build}.jar" "${pkgdir}" "${pkgname}"

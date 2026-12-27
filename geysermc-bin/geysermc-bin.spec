@@ -6,7 +6,7 @@
 
 Name:           geysermc-bin
 Version:        %{ver}^b%{bnum}
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Lets Minecraft: Bedrock Edition clients join Java Edition servers
 License:        MIT
 URL:            https://geysermc.org/
@@ -62,6 +62,9 @@ sh %{SOURCE2} . Geyser-Standalone-%{ver}-b%{bnum}.jar %{buildroot} %{name}
 %{_docdir}/%{name}/
 
 %changelog
+* Sun Dec 27 2026 John-Michael Mulesa <jmulesa@gmail.com> - 2.13.0^b1358-2
+- Update README.md to reflect Geyser 2.13.0 build 1358
+
 * Sun Dec 27 2026 John-Michael Mulesa <jmulesa@gmail.com> - 2.13.0^b1358-1
 - Update to Geyser 2.13.0 build 1358
 
