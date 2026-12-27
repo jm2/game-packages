@@ -17,7 +17,7 @@
 Name:           codmw2-wine-steam
 # Version of the cached Steam download (tools/fetch-steam): <game version>.b<Steam build ID>.
 Version:        %(PT_SRCDIR=%{_sourcedir} PT_WORK=/nonexistent bash %{_sourcedir}/build.sh version 2>/dev/null || echo 0)
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Call of Duty: Modern Warfare 2 multiplayer (IW4x) using Wine with data via Steam
 License:        LicenseRef-Proprietary
 URL:            https://iw4x.dev/
@@ -25,8 +25,8 @@ Source0:       build.sh
 Source1:       codmw2.conf
 Source2:       codmw2.desktop
 Source3:       README.md
-Source4:       https://github.com/iw4x/iw4x-client/releases/download/r5292/iw4x.dll#/iw4x-r5292.dll
-Source5:       https://github.com/iw4x/iw4x-rawfiles/releases/download/v0.2.40/release.zip#/iw4x-rawfiles-v0.2.40.zip
+Source4:       https://github.com/iw4x/iw4x-client/releases/download/r5562/iw4x.dll#/iw4x-r5562.dll
+Source5:       https://github.com/iw4x/iw4x-rawfiles/releases/download/v0.3.8/release.zip#/iw4x-rawfiles-v0.3.8.zip
 
 BuildArch:      noarch
 BuildRequires:  desktop-file-utils
@@ -66,5 +66,4 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/codmw2.desktop
 
 %changelog
 * Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com>
-- Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
-- Link Goldberg from /opt/gbe-fork so the game starts under umu/Proton
+- Update IW4x client to r5562 and rawfiles to v0.3.8

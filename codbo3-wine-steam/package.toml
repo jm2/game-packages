@@ -1,11 +1,11 @@
 name = "codbo3-wine-steam"
 family = "wine-steam"
 id = "codbo3"
-release = 1
+release = 2
 summary = "Call of Duty: Black Ops III (BOIII) using Wine with data via Steam"
 url = "https://store.steampowered.com/app/311210/Call_of_Duty_Black_Ops_III/"
 deb = { parts = 16 }   # ~125 GiB with all DLC (parts hold 9.9 GB each)
-changelog = ["Initial package: Ezz BOIII v3.0.0 client, stock executable against Goldberg"]
+changelog = ["Update Ezz BOIII client to v3.1.0"]
 notes = """
 BOIII (Ezz-lol/boiii-free, https://github.com/Ezz-lol/boiii-free, GPL-3.0) is
 the community client for Black Ops III: dedicated servers, LAN play, mods and
@@ -23,18 +23,18 @@ Steam account owns it."""
 appid = 311210
 
 [[source.files]]
-name = "boiii-v3.0.0.exe"
-url = "https://github.com/Ezz-lol/boiii-free/releases/download/v3.0.0/boiii.exe"
-sha256 = "e6c49cc3ecb145a05f92bd1051ebcafd9b201cf8c522b26308cce18156491a62"
+name = "boiii-v3.1.0.exe"
+url = "https://github.com/Ezz-lol/boiii-free/releases/download/v3.1.0/boiii.exe"
+sha256 = "297f2a354c9d790c19074c0faadd4c5d7f25eb4000a0652b994f9b1cb93a46e8"
 extract = "copy"
 to = "boiii.exe"
 
 [[source.files]]
-name = "boiii-free-v3.0.0.tar.gz"
-url = "https://github.com/Ezz-lol/boiii-free/archive/refs/tags/v3.0.0.tar.gz"
-sha256 = "8935ebf540f2868e96bd8cf924196442037015118f4355e68bd7b23c52449230"
+name = "boiii-free-v3.1.0.tar.gz"
+url = "https://github.com/Ezz-lol/boiii-free/archive/refs/tags/v3.1.0.tar.gz"
+sha256 = "a16b9d4a9998f245de2b9034f68ed341a7a38d6292740a668cfe878da84987c9"
 extract = "tar"
-subdir = "boiii-free-3.0.0/data"
+subdir = "boiii-free-3.1.0/data"
 to = "boiii/"
 
 [gbe]

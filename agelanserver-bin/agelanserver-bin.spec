@@ -10,7 +10,7 @@
 %endif
 
 Name:           agelanserver-bin
-Version:        2.0.0
+Version:        2.0.2
 Release:        1%{?dist}
 Summary:        Age Server (formerly ageLANServer): LAN server and launcher for Age of Empires II/III: DE and Age of Mythology: Retold
 License:        AGPL-3.0-only
@@ -74,6 +74,9 @@ sh install.sh upstream %{buildroot}
 %{_unitdir}/agelanserver@.service
 
 %changelog
+* Sun Dec 27 2026 John-Michael Mulesa <jmulesa@gmail.com> - 2.0.2-1
+- Update to Age Server 2.0.2
+
 * Thu Nov 26 2026 John-Michael Mulesa <jmulesa@gmail.com> - 2.0.0-1
 - Update to Age Server 2.0.0 (renamed from ageLANServer)
 - Host with the server's embedded Battle Server; drop the Battle Server

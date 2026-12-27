@@ -6,7 +6,7 @@
 # Arch only: Fedora and Debian ship netatalk 4.x with AppleTalk enabled.
 pkgname=netatalk-appletalk
 _pkgname=netatalk
-pkgver=4.6.1
+pkgver=4.6.2
 pkgrel=1
 pkgdesc="Apple Filing Protocol (AFP) file server with the AppleTalk (DDP) stack: atalkd, papd, timelord, a2boot, macipgw"
 arch=('x86_64' 'aarch64')
@@ -28,7 +28,7 @@ backup=('etc/afp.conf'
         'etc/pam.d/netatalk')
 source=("https://github.com/Netatalk/netatalk/releases/download/${_pkgname}-${pkgver//./-}/${_pkgname}-${pkgver}.tar.xz"
         "README.md")
-sha256sums=('c97412f7f4bbbbfa922664f52b9d6a5f75282b99a52fe0463134bb477fea715e'
+sha256sums=('4384768e6f3cdc714fc2069a93647be33cb41c786d3d617783e758dce7bb87ad'
             'dc4fcae9807e0cbb23003b3b1e497b54f9f53f20a8fe6316c0910f8573e784e5')
 
 build() {

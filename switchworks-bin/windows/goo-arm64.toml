@@ -1,0 +1,18 @@
+# Windows on ARM build: merged over goo.toml by tools/goo-build (see goopack.py).
+arch = "arm64"
+description = """
+Switchworks, a self-hosted control plane for coding agents across several
+workstations (upstream's Windows ARM64 command-line build: swk, swkw and the
+swk-tray tray app). swk is added to the system PATH. Each user registers their
+own node with swk service install."""
+
+[[source]]
+name = "swk-v0.1.8-windows-arm64.zip"
+url = "https://github.com/jm2/switchworks/releases/download/v0.1.8/swk-v0.1.8-windows-arm64.zip"
+sha256 = "ab682dc187ded7633fa84cfe0837b69eb629a7b582bc82e9ef14db2355d90f23"
+
+[stage]
+script = '''
+unzip -q -o "$SRC/swk-v0.1.8-windows-arm64.zip" -d "$STAGE"
+mv "$STAGE/swk-v0.1.8-windows-arm64" "$STAGE/switchworks"
+'''

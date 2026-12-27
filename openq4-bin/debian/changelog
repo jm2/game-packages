@@ -1,3 +1,10 @@
+openq4-bin (0.16.0-1) unstable; urgency=medium
+
+  * New upstream release 0.16.0 (Horde mode, multiplayer security fixes, new
+    content packs).
+
+ -- John-Michael Mulesa <jmulesa@gmail.com>  Sun, 27 Dec 2026 07:30:00 -0500
+
 openq4-bin (0.15.0-1) unstable; urgency=medium
 
   * New upstream release 0.15.0 (new pak0 and pak2 content packs).

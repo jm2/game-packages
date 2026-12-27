@@ -5,7 +5,7 @@
 # game library.
 
 pkgname=yamagi-quake2-ctf
-pkgver=1.13
+pkgver=1.14
 pkgrel=1
 pkgdesc="Threewave Capture the Flag for Yamagi Quake II"
 arch=('x86_64' 'aarch64')
@@ -17,7 +17,7 @@ source=("https://deponie.yamagi.org/quake2/quake2-ctf-${pkgver}.tar.xz"
         "yamagi-quake2-ctf.sh"
         "yamagi-quake2-ctf.desktop"
         "README.md")
-sha256sums=('0db3b3cb91069c79310d0564e8f2c91e389b8c046b0638156b929f3052098532'
+sha256sums=('23ce3c27240dbfb2427bb4f9e33d059a8d099cfb93d26f4f1fb29a3291475b44'
             'af30fc235094e6e42481ffd88133cedd06c42c7e6f3cca178f163dd650dd92fb'
             '5233873badb1dd64d7cb56dc63233c12336674cbfef252ae91b28f58f05b35cd'
             'a4d3e6d0ef255fd2c7d9ec015de5d6d183c7960658104746b677c1ece2e4af66'

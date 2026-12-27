@@ -1,6 +1,6 @@
 # GooGet (Windows) package; built by tools/goo-build.
 name = "carryout"
-version = "0.2.1"
+version = "0.3.2"
 release = 1
 arch = "x86_64"
 description = """
@@ -9,19 +9,19 @@ and reassembles the archives of a Takeout export (upstream's Windows x86_64
 build). carryout.exe is added to the system PATH; run it from a terminal."""
 license = "GPL-3.0-or-later"
 url = "https://github.com/jm2/carryout"
-release_notes = ["Upstream 0.2.1 (a packaging release; carryout is unchanged)"]
+release_notes = ["Upstream 0.3.2", "Upstream 0.2.1 (a packaging release; carryout is unchanged)"]
 path = ["carryout"]
 
 [files]
 "carryout" = "<ProgramFiles>/Carryout"
 
 [[source]]
-name = "carryout_0.2.1_windows_amd64.zip"
-url = "https://github.com/jm2/carryout/releases/download/v0.2.1/carryout_0.2.1_windows_amd64.zip"
-sha256 = "dc252b8dcc845248a591d5c7749398ec9ec35cf7a48391ba51dca65c74aad544"
+name = "carryout_0.3.2_windows_amd64.zip"
+url = "https://github.com/jm2/carryout/releases/download/v0.3.2/carryout_0.3.2_windows_amd64.zip"
+sha256 = "215f6b5c8d9a17ae1bda4a2abda278df4101c63a6cd06db334da6f8ade8fe2d3"
 
 [stage]
 script = '''
 mkdir -p "$STAGE/carryout"
-unzip -q -o "$SRC/carryout_0.2.1_windows_amd64.zip" -d "$STAGE/carryout"
+unzip -q -o "$SRC/carryout_0.3.2_windows_amd64.zip" -d "$STAGE/carryout"
 '''

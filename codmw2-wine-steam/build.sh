@@ -22,11 +22,11 @@ pt_fetch() {
     pt_steam_version "$dir" > "$PT_META/version"
     cp -a "$dir/." "$PT_GAME/"
     rm -rf "$PT_GAME/steamapps"
-    f=$(pt_need_source iw4x-r5292.dll )
+    f=$(pt_need_source iw4x-r5562.dll )
     install -Dm644 "$f" "$PT_GAME/iw4x.dll"
-    f=$(pt_need_source iw4x-rawfiles-v0.2.40.zip )
-    rm -rf "$PT_WORK/x-iw4x-rawfiles-v0.2.40.zip"; pt_extract zip "$f" "$PT_WORK/x-iw4x-rawfiles-v0.2.40.zip"
-    install -d "$PT_GAME/"; cp -a "$PT_WORK/x-iw4x-rawfiles-v0.2.40.zip/." "$PT_GAME/"
+    f=$(pt_need_source iw4x-rawfiles-v0.3.8.zip )
+    rm -rf "$PT_WORK/x-iw4x-rawfiles-v0.3.8.zip"; pt_extract zip "$f" "$PT_WORK/x-iw4x-rawfiles-v0.3.8.zip"
+    install -d "$PT_GAME/"; cp -a "$PT_WORK/x-iw4x-rawfiles-v0.3.8.zip/." "$PT_GAME/"
 }
 
 pt_icon() {

@@ -1,0 +1,4 @@
+# Upstream files fetched by debian/fetch-sources: <sha256> <filename> <url>
+# Both architectures' release .debs are listed; debian/rules unpacks the host's.
+d35c61b22e7ac8f061d7847b8060a445406374f1424644265cba06c149a74710 transom-0.2.1-amd64.deb https://github.com/jm2/transom/releases/download/v0.2.1/transom-amd64.deb
+c3b4f211a0d0ea5f4d66dd640256c16e17b331d9acb216af302b2847cc5830fc transom-0.2.1-arm64.deb https://github.com/jm2/transom/releases/download/v0.2.1/transom-arm64.deb

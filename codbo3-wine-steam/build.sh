@@ -22,11 +22,11 @@ pt_fetch() {
     pt_steam_version "$dir" > "$PT_META/version"
     cp -a "$dir/." "$PT_GAME/"
     rm -rf "$PT_GAME/steamapps"
-    f=$(pt_need_source boiii-v3.0.0.exe )
+    f=$(pt_need_source boiii-v3.1.0.exe )
     install -Dm644 "$f" "$PT_GAME/boiii.exe"
-    f=$(pt_need_source boiii-free-v3.0.0.tar.gz )
-    rm -rf "$PT_WORK/x-boiii-free-v3.0.0.tar.gz"; pt_extract tar "$f" "$PT_WORK/x-boiii-free-v3.0.0.tar.gz"
-    install -d "$PT_GAME/boiii/"; cp -a "$PT_WORK/x-boiii-free-v3.0.0.tar.gz/boiii-free-3.0.0/data/." "$PT_GAME/boiii/"
+    f=$(pt_need_source boiii-free-v3.1.0.tar.gz )
+    rm -rf "$PT_WORK/x-boiii-free-v3.1.0.tar.gz"; pt_extract tar "$f" "$PT_WORK/x-boiii-free-v3.1.0.tar.gz"
+    install -d "$PT_GAME/boiii/"; cp -a "$PT_WORK/x-boiii-free-v3.1.0.tar.gz/boiii-free-3.1.0/data/." "$PT_GAME/boiii/"
 }
 
 pt_icon() {

@@ -1,6 +1,6 @@
 #!/usr/bin/make -f
 export DH_VERBOSE = 1
-JAR := Geyser-Standalone-2.12.1-b1310.jar
+JAR := Geyser-Standalone-2.13.0-b1358.jar
 D := debian/geysermc-bin
 
 %:

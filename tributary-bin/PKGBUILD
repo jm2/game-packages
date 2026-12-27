@@ -2,7 +2,7 @@
 
 pkgname=tributary-bin
 _pkgname=tributary
-pkgver=0.7.4
+pkgver=0.8.0
 pkgrel=1
 pkgdesc="A high-performance, Rhythmbox-style media manager (prebuilt binary)"
 arch=('x86_64' 'aarch64')
@@ -25,8 +25,8 @@ noextract=("${_pkgname}-${pkgver}-x86_64.pkg.tar.zst" "${_pkgname}-${pkgver}-arm
 sha256sums=('3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986'
             '5bcf51261674983186f57ce213e1ca1f3ecf73802cbbabd025770d61d74d7582'
             '8a664453db072af3dda7d8678b1b57b88ee126043f7aa6d029092a96c63bbecb')
-sha256sums_x86_64=('5f0275201d2cac85f210e6655f0c5bd9efd52d189190cd741f51984c3c0bbcc3')
-sha256sums_aarch64=('504261908b11a051b2fcce1ae77b0a041b363dad2b0e5139763add9a9a6fcf43')
+sha256sums_x86_64=('237107c483b0a22402d8d305ea5941b9b86ff0ee3681de79d7b87b43bba34e15')
+sha256sums_aarch64=('943ed26fe96a545450e1a8a90c67347caecddf429238a818a12ad1b39518bfae')
 
 prepare() {
   rm -rf root && mkdir root

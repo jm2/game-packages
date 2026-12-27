@@ -1,8 +1,8 @@
 %global mod ctf
 
 Name:           yamagi-quake2-%{mod}
-Version:        1.13
-Release:        2%{?dist}
+Version:        1.14
+Release:        1%{?dist}
 Summary:        Threewave Capture the Flag for Yamagi Quake II
 License:        GPL-2.0-or-later
 URL:            https://www.yamagi.org/quake2/
@@ -54,6 +54,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/yamagi-quake2-%{mod}.
 
 
 %changelog
+* Sun Dec 27 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.14-1
+- Update to Yamagi Quake II CTF 1.14
+
 * Sun Nov 29 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.13-2
 - Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
 

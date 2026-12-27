@@ -1,4 +1,4 @@
 # Upstream files fetched by debian/fetch-sources: <sha256> <filename> <url>
 # Both architectures' release .debs are listed; debian/rules unpacks the host's.
-7b5f0f79919e479fdff609dd5b598825bedf4a27ed73b670f60ec258b44d8dc6 carryout-0.2.1-release-amd64.deb https://github.com/jm2/carryout/releases/download/v0.2.1/carryout-amd64.deb
-7d6c6bcd8cacb9f5a9aaf82ca488d9c7c99ed9f71d51a7155c51704c1bae8d1f carryout-0.2.1-release-arm64.deb https://github.com/jm2/carryout/releases/download/v0.2.1/carryout-arm64.deb
+04bb81d62323d60eb19b0f955585d55da341463304a67b8c3b39ddfe150589f4 carryout-0.3.2-release-amd64.deb https://github.com/jm2/carryout/releases/download/v0.3.2/carryout-amd64.deb
+1bb866da2646a6e6ab17fbd17d771b861602988d486f483e89d14e2744cc191a carryout-0.3.2-release-arm64.deb https://github.com/jm2/carryout/releases/download/v0.3.2/carryout-arm64.deb

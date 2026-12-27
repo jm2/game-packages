@@ -9,7 +9,7 @@ Rules-Requires-Root: no
 
 Package: switchworks-bin
 Architecture: amd64 arm64
-Depends: ${misc:Depends}
+Depends: ${misc:Depends}, systemd | systemd-sysusers | systemd-standalone-sysusers
 Suggests: gnome-shell-extension-appindicator
 Provides: switchworks
 Conflicts: switchworks

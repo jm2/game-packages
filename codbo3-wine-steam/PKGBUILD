@@ -3,7 +3,7 @@
 
 pkgname=codbo3-wine-steam
 pkgver=0
-true && pkgrel=1
+true && pkgrel=2
 pkgdesc='Call of Duty: Black Ops III (BOIII) using Wine with data via Steam'
 arch=('x86_64')
 url='https://store.steampowered.com/app/311210/Call_of_Duty_Black_Ops_III/'
@@ -16,16 +16,16 @@ source=("build.sh"
         "codbo3.conf"
         "codbo3.desktop"
         "README.md"
-        "boiii-v3.0.0.exe::https://github.com/Ezz-lol/boiii-free/releases/download/v3.0.0/boiii.exe"
-        "boiii-free-v3.0.0.tar.gz::https://github.com/Ezz-lol/boiii-free/archive/refs/tags/v3.0.0.tar.gz")
-noextract=("boiii-v3.0.0.exe"
-           "boiii-free-v3.0.0.tar.gz")
-sha256sums=('bca739dad65e2c309f1d83d2c581418c548796940ff16000cea03c7dce19d23c'
+        "boiii-v3.1.0.exe::https://github.com/Ezz-lol/boiii-free/releases/download/v3.1.0/boiii.exe"
+        "boiii-free-v3.1.0.tar.gz::https://github.com/Ezz-lol/boiii-free/archive/refs/tags/v3.1.0.tar.gz")
+noextract=("boiii-v3.1.0.exe"
+           "boiii-free-v3.1.0.tar.gz")
+sha256sums=('a00fcd06a7806a2d0fad13f01aa433b54b4fc4cd8dff81c0730d6df6d2b2039d'
             '044e76a370be5d1d050febe2bae54bc2f697f0b10a7b7d468a1ab8d7980c711a'
             'b02f6294f151d7e3f61e1253e224fc8db65a814c80be6af24ee4b11f3d828d04'
             '7f6639ee6ba60c08188ea2c9cc8ffb6828ecfb41f477bea693525648a9560e62'
-            'e6c49cc3ecb145a05f92bd1051ebcafd9b201cf8c522b26308cce18156491a62'
-            '8935ebf540f2868e96bd8cf924196442037015118f4355e68bd7b23c52449230')
+            '297f2a354c9d790c19074c0faadd4c5d7f25eb4000a0652b994f9b1cb93a46e8'
+            'a16b9d4a9998f245de2b9034f68ed341a7a38d6292740a668cfe878da84987c9')
 
 # The version comes from the Steam download: <game version>.b<Steam build ID>.
 pkgver() {

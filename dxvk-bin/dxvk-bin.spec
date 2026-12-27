@@ -2,10 +2,10 @@
 %global debug_package %{nil}
 %global __strip /bin/true
 
-%global upstream_version 3.2
+%global upstream_version 3.2.1
 
 Name:           dxvk-bin
-Version:        3.2.0
+Version:        3.2.1
 Release:        1%{?dist}
 Summary:        Vulkan-based Direct3D 8/9/10/11 for Wine (upstream's prebuilt DLLs)
 License:        Zlib
@@ -41,6 +41,9 @@ sh %{SOURCE3} . %{SOURCE2} %{buildroot}
 %{_datadir}/dxvk/
 
 %changelog
+* Sun Dec 27 2026 John-Michael Mulesa <jmulesa@gmail.com> - 3.2.1-1
+- Update to DXVK 3.2.1
+
 * Fri Dec 04 2026 John-Michael Mulesa <jmulesa@gmail.com> - 3.2.0-1
 - Initial package of DXVK 3.2 (upstream's release build), backported from the
   AUR's dxvk-bin

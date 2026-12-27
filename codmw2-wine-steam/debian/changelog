@@ -1,5 +1,5 @@
-codmw2-wine-steam (0-2) unstable; urgency=medium
+codmw2-wine-steam (0-4) unstable; urgency=medium
 
-  * Link Goldberg from /opt/gbe-fork so the game starts under umu/Proton
+  * Update IW4x client to r5562 and rawfiles to v0.3.8
 
  -- John-Michael Mulesa <jmulesa@gmail.com>  Mon, 02 Nov 2026 20:00:00 -0500

@@ -2,33 +2,48 @@
 
 pkgname=transom-bin
 _pkgname=transom
-pkgver=0.1.0
+pkgver=0.2.1
 pkgrel=1
 pkgdesc="A HiDPI-correct RDP client for GTK 4 and libadwaita (prebuilt binary)"
-arch=('x86_64')
+arch=('x86_64' 'aarch64')
 url="https://github.com/jm2/transom"
 license=('GPL-3.0-or-later' 'Apache-2.0')
-depends=('ffmpeg' 'freerdp' 'gtk4' 'hicolor-icon-theme' 'libadwaita' 'libsecret')
+depends=('ffmpeg' 'freerdp>=2:3.33.1' 'gtk4' 'hicolor-icon-theme' 'libadwaita' 'libsecret')
 optdepends=('libva-mesa-driver: hardware H.264 decoding on AMD'
             'intel-media-driver: hardware H.264 decoding on Intel'
             'vulkan-icd-loader: GTK Vulkan renderer, needed to show hardware-decoded video')
 provides=("${_pkgname}=${pkgver}")
 conflicts=("${_pkgname}")
 options=('!strip' '!debug')
-# Upstream's release package for Arch x86_64.
-source=("${_pkgname}-${pkgver}-x86_64.pkg.tar.zst::${url}/releases/download/v${pkgver}/${_pkgname}-x86_64.pkg.tar.zst"
-        "install.sh"
+# Upstream's release packages: its Arch package on x86_64; it publishes none
+# for aarch64, so Arch Linux ARM gets the files from its arm64 .deb (which
+# lacks COPYING and LICENSE-APACHE: those come from the tagged source).
+source=("install.sh"
         "README.md")
-noextract=("${_pkgname}-${pkgver}-x86_64.pkg.tar.zst")
-sha256sums=('89f4f0b3b36fb7e94e5c6ed08064d880ef738e59cf8cac106dcf3c3234aa3176'
-            '31f661ee376e6e1af6478e010024e02cdfd9c255286a06c321c012453365269b'
-            'ee87c2b4ad528c2944506b6981216f8b206654091b22442aba25a508ca9cdc28')
+source_x86_64=("${_pkgname}-${pkgver}-x86_64.pkg.tar.zst::${url}/releases/download/v${pkgver}/${_pkgname}-x86_64.pkg.tar.zst")
+source_aarch64=("${_pkgname}-${pkgver}-arm64.deb::${url}/releases/download/v${pkgver}/${_pkgname}-arm64.deb"
+                "${_pkgname}-${pkgver}-COPYING::https://raw.githubusercontent.com/jm2/${_pkgname}/v${pkgver}/COPYING"
+                "${_pkgname}-${pkgver}-LICENSE-APACHE::https://raw.githubusercontent.com/jm2/${_pkgname}/v${pkgver}/LICENSE-APACHE")
+noextract=("${_pkgname}-${pkgver}-x86_64.pkg.tar.zst" "${_pkgname}-${pkgver}-arm64.deb")
+sha256sums=('245dcfb09e42c2cf23e67120949020e3e39d936080b51a38f713725177422593'
+            'f769d312dbf3aba647baf90f90a8d0807494fa801b4927a371727cc676f4023d')
+sha256sums_x86_64=('01322efc736ab063124e134bddb4a3f5523a55b282e908dc2235cfc60944bcd3')
+sha256sums_aarch64=('c3b4f211a0d0ea5f4d66dd640256c16e17b331d9acb216af302b2847cc5830fc'
+                    'e57f1c320b8cf8798a7d2ff83a6f9e06a33a03585f6e065fea97f1d86db84052'
+                    'c95bae1d1ce0235ecccd3560b772ec1efb97f348a79f0fbe0a634f0c2ccefe2c')
 
 prepare() {
   rm -rf root && mkdir root
-  bsdtar -xf "${_pkgname}-${pkgver}-x86_64.pkg.tar.zst" -C root usr
+  case "${CARCH}" in
+    x86_64)  bsdtar -xf "${_pkgname}-${pkgver}-x86_64.pkg.tar.zst" -C root usr ;;
+    aarch64) bsdtar -xOf "${_pkgname}-${pkgver}-arm64.deb" 'data.tar.*' | bsdtar -xf - -C root ;;
+  esac
 }
 
 package() {
-  sh install.sh "${srcdir}/root" "${pkgdir}" "${pkgname}"
+  sh install.sh "${srcdir}/root" "${pkgdir}" "${pkgname}" "usr/share/licenses/${pkgname}"
+  if [ "${CARCH}" = aarch64 ]; then
+    install -Dm644 "${_pkgname}-${pkgver}-COPYING" "${pkgdir}/usr/share/licenses/${pkgname}/COPYING"
+    install -Dm644 "${_pkgname}-${pkgver}-LICENSE-APACHE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE-APACHE"
+  fi
 }

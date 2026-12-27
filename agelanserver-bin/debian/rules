@@ -1,5 +1,5 @@
 #!/usr/bin/make -f
-V := 2.0.0
+V := 2.0.2
 UA := $(if $(filter arm64,$(DEB_HOST_ARCH)),arm64,x86-64)
 %:
 	dh $@

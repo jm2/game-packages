@@ -1,6 +1,6 @@
 # GooGet (Windows) package; built by tools/goo-build.
 name = "yamagi-quake2"
-version = "8.70"
+version = "8.81"
 release = 1
 # Upstream's Windows build is 32-bit only (i686 MinGW); googet installs
 # x86_32 packages on x64 Windows.
@@ -17,7 +17,7 @@ Vulkan renderer is yamagi-quake2-ref_vk."""
 # The engine, plus the SDL3, OpenAL Soft and curl DLLs it ships with.
 license = "GPL-2.0-or-later AND Info-ZIP AND Zlib AND LGPL-2.0-or-later AND curl AND MIT AND (MIT OR Unlicense)"
 url = "https://www.yamagi.org/quake2/"
-release_notes = ["Initial GooGet package (upstream 8.70a Windows i686 build: 8.70 with an updated SDL3.dll)"]
+release_notes = ["Upstream 8.81 (Windows i686 build)", "Initial GooGet package (upstream 8.70a Windows i686 build: 8.70 with an updated SDL3.dll)"]
 
 [files]
 "quake2" = "<ProgramFiles>/Games/quake2"
@@ -42,9 +42,9 @@ name = "Yamagi Quake II dedicated server"
 program = "quake2/q2ded.exe"
 
 [[source]]
-name = "quake2-8.70a.zip"
-url = "https://deponie.yamagi.org/quake2/windows/quake2-8.70a.zip"
-sha256 = "26cc30f81598d746d691c4adfd7010403969680dc6c65e83df30260cea1e652a"
+name = "quake2-8.81.zip"
+url = "https://deponie.yamagi.org/quake2/windows/quake2-8.81.zip"
+sha256 = "ae62e358eaf227b939b5436ece7a3638235a0b16ab4b6abab4b06abf39be8f76"
 
 [stage]
 # $SRC: downloaded sources; $STAGE: the tree [files] maps from.
@@ -56,11 +56,11 @@ sha256 = "26cc30f81598d746d691c4adfd7010403969680dc6c65e83df30260cea1e652a"
 # the mission packs' pak0.pak/video/).
 script = '''
 mkdir -p "$WORK"
-unzip -q -o "$SRC/quake2-8.70a.zip" -d "$WORK"
-z=$WORK/quake2-8.70a d=$STAGE/quake2
+unzip -q -o "$SRC/quake2-8.81.zip" -d "$WORK"
+z=$WORK/quake2-8.81 d=$STAGE/quake2
 mkdir -p "$d/baseq2/maps" "$d/docs/yamagi-quake2"
 cp "$z"/*.exe "$z"/*.dll "$d/"
-cp "$z/baseq2/game.dll" "$z/baseq2/footsteps.pkz" "$z/misc/yq2.cfg" "$d/baseq2/"
+cp "$z/baseq2/game.dll" "$z/misc/yq2.cfg" "$d/baseq2/"
 cp "$z"/misc/mapfixes/baseq2/*.ent "$d/baseq2/maps/"
 cp "$z"/misc/docs/yquake2/* "$d/docs/yamagi-quake2/"
 '''

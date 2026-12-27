@@ -1,0 +1,36 @@
+# GooGet (Windows) package; built by tools/goo-build.
+name = "transom"
+version = "0.2.1"
+release = 1
+arch = "x86_64"
+description = """
+Transom, a HiDPI-correct RDP client built with GTK 4 and libadwaita in Rust
+on FreeRDP and the transom-view display widget (upstream's self-contained
+Windows x86_64 build, including GTK, FreeRDP and FFmpeg)."""
+license = "GPL-3.0-or-later AND Apache-2.0"
+url = "https://github.com/jm2/transom"
+release_notes = ["Initial GooGet package (upstream 0.2.1 Windows x86_64 and ARM64 builds)"]
+# An application, not a game: its shortcut goes straight into Programs.
+menu = ""
+
+[files]
+"transom" = "<ProgramFiles>/Transom"
+
+[[shortcut]]
+name = "Transom"
+target = "transom/bin/transom.exe"
+args = ""
+description = "HiDPI-correct RDP client"
+
+[[source]]
+name = "transom-0.2.1-windows-x86_64.zip"
+url = "https://github.com/jm2/transom/releases/download/v0.2.1/transom-windows-x86_64.zip"
+sha256 = "a06790e77718935bdcfe00ca40a608356f44b4d8048f17787c706ef2fc236aa2"
+
+[stage]
+# $SRC: downloaded sources; $STAGE: the tree [files] maps from.
+# Upstream's zip unpacks bin/, lib/, share/ and license files at top level.
+script = '''
+mkdir -p "$STAGE/transom"
+unzip -q -o "$SRC/transom-0.2.1-windows-x86_64.zip" -d "$STAGE/transom"
+'''

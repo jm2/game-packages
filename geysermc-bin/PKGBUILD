@@ -1,9 +1,9 @@
 # Maintainer: John-Michael Mulesa <jmulesa at gmail dot com>
 
 pkgname=geysermc-bin
-_ver=2.12.1
-_build=1310
-_commit=c8ce5d422bb48223b55ec5d13c0c7672f39eb868
+_ver=2.13.0
+_build=1358
+_commit=d34130ba123c4a6e9a3b7bde2c8180faf1b56f7e
 pkgver=${_ver}.b${_build}
 pkgrel=1
 pkgdesc="Bridge that lets Minecraft: Bedrock Edition clients join Minecraft: Java Edition servers (standalone jar)"
@@ -23,7 +23,7 @@ source=("Geyser-Standalone-${_ver}-b${_build}.jar::https://download.geysermc.org
         "geysermc.tmpfiles"
         "README.md")
 noextract=("Geyser-Standalone-${_ver}-b${_build}.jar")
-sha256sums=('b9270ec4379d1e2b59d44411e6474b2a94fc4b9eec1bdc5a83c1f498924b4e4d'
+sha256sums=('a1204ad80cec054f1d7f0f11ce82a6850119529d914c9566c1dc5aa8d0cc7f09'
             '7421fa1da9de486b73147a11a0facdc7994c03b3d502720a2e269d944055595a'
             '0d19a1e970ebe1ac30312b0b207e9cde4108042ee3f938e2b5fe57a6bf50c232'
             'dc09cd9677195159413b679a12ba003dfb8613a75c685cadbd433c29389a2a7f'

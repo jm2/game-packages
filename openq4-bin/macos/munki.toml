@@ -1,8 +1,8 @@
 # Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
 name = "quake4"
 display_name = "Quake 4"
-version = "0.15.0"
-release = 2
+version = "0.16.0"
+release = 1
 description = "The shooter, running on openQ4. Saves and settings are in ~/Library/Application Support/openQ4."
 developer = "Raven Software"
 license = "GPL-3.0-or-later AND LicenseRef-Proprietary"
@@ -11,9 +11,9 @@ min_os = "13.0"
 
 # Mac Source Ports' signed build.
 [[source]]
-name = "openQ4-0.15.0.dmg"
-url = "https://github.com/MacSourcePorts/MSPBuildSystem/releases/download/openQ4_v0.15.0/openQ4-0.15.0.dmg"
-sha256 = "ecfdf93415e1ed7635358ff38a2691606e5f0e4cc0004b71e9a8025532cd64b2"
+name = "openQ4-0.16.0.dmg"
+url = "https://github.com/MacSourcePorts/MSPBuildSystem/releases/download/openQ4_v0.16.0/openQ4-0.16.0.dmg"
+sha256 = "b6c07a2211f26ce03cea6b271db63afcab80f7cea277bb1d64f48bbbf448305d"
 
 [app]
 name = "Quake 4.app"

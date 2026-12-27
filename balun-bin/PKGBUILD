@@ -2,7 +2,7 @@
 
 pkgname=balun-bin
 _pkgname=balun
-pkgver=0.2.3
+pkgver=0.3.0
 pkgrel=1
 pkgdesc="A lightweight cross-platform HDHomeRun live TV viewer (prebuilt binary)"
 arch=('x86_64' 'aarch64')
@@ -28,8 +28,8 @@ noextract=("${_pkgname}-${pkgver}-x86_64.pkg.tar.zst" "${_pkgname}-${pkgver}-arm
 sha256sums=('3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986'
             'd69f532b3ca4ba0b5986612c6ffe8e91aae91d31dd37c82f8b62451c37e1aea4'
             '389028271131ee870abc47ae811ce29c5be5ee7fd37079dc5cbdc7d9815631a9')
-sha256sums_x86_64=('0d167e255419f61a7f30ab5418c853a8a7a0c69768785d4c8ded9f89570831b3')
-sha256sums_aarch64=('8e60dfc33046defc147bf7421df2229830bc3af0999df1f1cbbfb8f9887a858d')
+sha256sums_x86_64=('64557ee54dfc6e737f22a820016658eb19e4ba806bc2c980f0f01477b8a5891f')
+sha256sums_aarch64=('5ad7c0dcd05765431b4b7c1ddcd881861b6bd0b1d245e416a9f6394562a02c91')
 
 prepare() {
   rm -rf root && mkdir root

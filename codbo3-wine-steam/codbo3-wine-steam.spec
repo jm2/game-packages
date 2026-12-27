@@ -17,7 +17,7 @@
 Name:           codbo3-wine-steam
 # Version of the cached Steam download (tools/fetch-steam): <game version>.b<Steam build ID>.
 Version:        %(PT_SRCDIR=%{_sourcedir} PT_WORK=/nonexistent bash %{_sourcedir}/build.sh version 2>/dev/null || echo 0)
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Call of Duty: Black Ops III (BOIII) using Wine with data via Steam
 License:        LicenseRef-Proprietary
 URL:            https://store.steampowered.com/app/311210/Call_of_Duty_Black_Ops_III/
@@ -25,8 +25,8 @@ Source0:       build.sh
 Source1:       codbo3.conf
 Source2:       codbo3.desktop
 Source3:       README.md
-Source4:       https://github.com/Ezz-lol/boiii-free/releases/download/v3.0.0/boiii.exe#/boiii-v3.0.0.exe
-Source5:       https://github.com/Ezz-lol/boiii-free/archive/refs/tags/v3.0.0.tar.gz#/boiii-free-v3.0.0.tar.gz
+Source4:       https://github.com/Ezz-lol/boiii-free/releases/download/v3.1.0/boiii.exe#/boiii-v3.1.0.exe
+Source5:       https://github.com/Ezz-lol/boiii-free/archive/refs/tags/v3.1.0.tar.gz#/boiii-free-v3.1.0.tar.gz
 
 BuildArch:      noarch
 BuildRequires:  desktop-file-utils
@@ -66,4 +66,4 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/codbo3.desktop
 
 %changelog
 * Mon Nov 02 2026 John-Michael Mulesa <jmulesa@gmail.com>
-- Initial package: Ezz BOIII v3.0.0 client, stock executable against Goldberg
+- Update Ezz BOIII client to v3.1.0

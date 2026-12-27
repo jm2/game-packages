@@ -1,8 +1,8 @@
 # Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
 name = "quake2"
 display_name = "Quake II"
-version = "8.70"
-release = 2
+version = "8.81"
+release = 1
 description = "The shooter with its mission packs, The Reckoning and Ground Zero, running on Yamagi Quake II. Saves and settings are in ~/Library/Application Support/YamagiQ2."
 developer = "id Software"
 license = "GPL-2.0-or-later AND LicenseRef-Proprietary"
@@ -11,9 +11,9 @@ min_os = "13.0"
 
 # Mac Source Ports' signed build, with the mission packs' game libraries.
 [[source]]
-name = "yquake2-8.70.dmg"
-url = "https://github.com/MacSourcePorts/MSPBuildSystem/releases/download/yquake2_8.70/yquake2-8.70.dmg"
-sha256 = "526a2a5e5377b0295852d0c9f0c7e2ea7443f7f85a1a37ba88e951e19f84e166"
+name = "yquake2-8.81.dmg"
+url = "https://github.com/MacSourcePorts/MSPBuildSystem/releases/download/yquake2_8.81/yquake2-8.81.dmg"
+sha256 = "a680d7f5ee31c2697a12bd5a65caabbe7d6bc37ac7c18bd5a8bc5ea5ffe6ec3b"
 
 [app]
 name = "Quake II.app"

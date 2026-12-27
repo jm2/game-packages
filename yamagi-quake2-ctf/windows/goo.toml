@@ -1,6 +1,6 @@
 # GooGet (Windows) package; built by tools/goo-build.
 name = "yamagi-quake2-ctf"
-version = "1.13"
+version = "1.14"
 release = 1
 # 32-bit, like the engine it plugs into.
 arch = "x86_32"
@@ -11,7 +11,7 @@ Threewave Capture the Flag game library for Yamagi Quake II
 Needs the ctf data, which quake2-data-steam and quake2-data-gog include."""
 license = "GPL-2.0-or-later"
 url = "https://www.yamagi.org/quake2/"
-release_notes = ["Initial GooGet package (ctf 1.13 from upstream's Yamagi Quake II 8.70a Windows i686 build)"]
+release_notes = ["Upstream ctf 1.14 (from Yamagi Quake II 8.81 Windows i686 build)", "Initial GooGet package (ctf 1.13 from upstream's Yamagi Quake II 8.70a Windows i686 build)"]
 
 [deps]
 # The engine that loads this game DLL (a real package name, as googet needs).
@@ -31,11 +31,11 @@ requires = "quake2/ctf/pak0.pak"
 
 [[source]]
 # Upstream publishes no separate Windows zips for the mission packs: the
-# engine's zip carries every game DLL (ctf 1.13 per its CHANGELOG, the
+# engine's zip carries every game DLL (ctf 1.14 per its CHANGELOG, the
 # version the Linux package builds). Same file as yamagi-quake2's source.
-name = "quake2-8.70a.zip"
-url = "https://deponie.yamagi.org/quake2/windows/quake2-8.70a.zip"
-sha256 = "26cc30f81598d746d691c4adfd7010403969680dc6c65e83df30260cea1e652a"
+name = "quake2-8.81.zip"
+url = "https://deponie.yamagi.org/quake2/windows/quake2-8.81.zip"
+sha256 = "ae62e358eaf227b939b5436ece7a3638235a0b16ab4b6abab4b06abf39be8f76"
 
 [stage]
 source_dir = "yamagi-quake2-goo"
@@ -43,8 +43,8 @@ source_dir = "yamagi-quake2-goo"
 # yamagi-quake2, the ctf paks to the data packages.
 script = '''
 mkdir -p "$WORK"
-unzip -q -o "$SRC/quake2-8.70a.zip" -d "$WORK"
-z=$WORK/quake2-8.70a d=$STAGE/quake2/ctf
+unzip -q -o "$SRC/quake2-8.81.zip" -d "$WORK"
+z=$WORK/quake2-8.81 d=$STAGE/quake2/ctf
 mkdir -p "$d" "$STAGE/quake2/docs/yamagi-quake2-ctf"
 cp "$z/ctf/game.dll" "$d/"
 cp "$z"/misc/docs/ctf/* "$STAGE/quake2/docs/yamagi-quake2-ctf/"

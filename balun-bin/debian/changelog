@@ -1,3 +1,9 @@
+balun-bin (0.3.0-1) unstable; urgency=medium
+
+  * New upstream release 0.3.0.
+
+ -- John-Michael Mulesa <jmulesa@gmail.com>  Sun, 27 Dec 2026 07:30:00 -0500
+
 balun-bin (0.2.3-1) unstable; urgency=medium
 
   * New upstream release 0.2.3.

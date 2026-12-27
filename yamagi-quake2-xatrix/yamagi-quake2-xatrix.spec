@@ -1,8 +1,8 @@
 %global mod xatrix
 
 Name:           yamagi-quake2-%{mod}
-Version:        2.17
-Release:        2%{?dist}
+Version:        2.18
+Release:        1%{?dist}
 Summary:        Quake II Mission Pack 1 (The Reckoning) for Yamagi Quake II
 License:        GPL-2.0-or-later
 URL:            https://www.yamagi.org/quake2/
@@ -55,6 +55,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/yamagi-quake2-%{mod}.
 
 
 %changelog
+* Sun Dec 27 2026 John-Michael Mulesa <jmulesa@gmail.com> - 2.18-1
+- Update to Yamagi Quake II Xatrix 2.18
+
 * Sun Nov 29 2026 John-Michael Mulesa <jmulesa@gmail.com> - 2.17-2
 - Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
 

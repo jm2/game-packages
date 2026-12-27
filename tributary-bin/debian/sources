@@ -1,4 +1,4 @@
 # Upstream files fetched by debian/fetch-sources: <sha256> <filename> <url>
 # Both architectures' release .debs are listed; debian/rules unpacks the host's.
-2bbb9c483a5326762af1935eb221b1a9012bec150853b08b2a08ca0370b9145d tributary-0.7.4-amd64.deb https://github.com/jm2/tributary/releases/download/v0.7.4/tributary-amd64.deb
-504261908b11a051b2fcce1ae77b0a041b363dad2b0e5139763add9a9a6fcf43 tributary-0.7.4-arm64.deb https://github.com/jm2/tributary/releases/download/v0.7.4/tributary-arm64.deb
+81116933059b46180db74609fe0cab7a3366bd5f999f1ea3d969ed157e1c9811 tributary-0.8.0-amd64.deb https://github.com/jm2/tributary/releases/download/v0.8.0/tributary-amd64.deb
+943ed26fe96a545450e1a8a90c67347caecddf429238a818a12ad1b39518bfae tributary-0.8.0-arm64.deb https://github.com/jm2/tributary/releases/download/v0.8.0/tributary-arm64.deb

@@ -1,3 +1,9 @@
+yamagi-quake2-ref-vk (1.0.13-1) unstable; urgency=medium
+
+  * New upstream release 1.0.13.
+
+ -- John-Michael Mulesa <jmulesa@gmail.com>  Sun, 27 Dec 2026 07:30:00 -0500
+
 yamagi-quake2-ref-vk (1.0.12-1) unstable; urgency=medium
 
   * Initial Debian package, built from the v1.0.12 tag.

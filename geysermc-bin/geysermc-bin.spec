@@ -1,8 +1,8 @@
 # A prebuilt Java jar: nothing to compile, strip or debuginfo.
 %global debug_package %{nil}
-%global ver    2.12.1
-%global bnum   1310
-%global commit c8ce5d422bb48223b55ec5d13c0c7672f39eb868
+%global ver    2.13.0
+%global bnum   1358
+%global commit d34130ba123c4a6e9a3b7bde2c8180faf1b56f7e
 
 Name:           geysermc-bin
 Version:        %{ver}^b%{bnum}
@@ -62,6 +62,9 @@ sh %{SOURCE2} . Geyser-Standalone-%{ver}-b%{bnum}.jar %{buildroot} %{name}
 %{_docdir}/%{name}/
 
 %changelog
+* Sun Dec 27 2026 John-Michael Mulesa <jmulesa@gmail.com> - 2.13.0^b1358-1
+- Update to Geyser 2.13.0 build 1358
+
 * Thu Nov 26 2026 John-Michael Mulesa <jmulesa@gmail.com> - 2.12.1^b1310-1
 - Update to Geyser 2.12.1 build 1310
 

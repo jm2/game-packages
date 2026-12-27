@@ -5,7 +5,7 @@
 # packs) as yamagi-quake2/yamagi-quake2-core.
 
 pkgname=yamagi-quake2
-pkgver=8.70
+pkgver=8.81
 pkgrel=1
 pkgdesc="Enhanced Quake II engine optimized for modern systems"
 arch=('x86_64' 'aarch64')
@@ -25,7 +25,7 @@ source=("https://deponie.yamagi.org/quake2/quake2-${pkgver}.tar.xz"
         "yamagi-quake2.desktop"
         "yamagi-q2ded.service"
         "README.md")
-sha256sums=('37e4143e4d362d7b93ba7a8d2c36a945fbcae82aef386512032200233b1750c8'
+sha256sums=('b7cd6513189a1d40f8f574e5d885e9cc36950d0455c508aae5874ce749a257c8'
             'ae23233d429ddef934ae751ca63d11bca4d3af4768161766b3d5cd32b5308b8b'
             '6864cf03ca879e303d1579fd831bea0442a5e62f4d71a8ad5536a92eaaab0056'
             '08efdf492f3a91978370c030966cd4fa6dc4d3129f58eed6bad948175fa04a34'

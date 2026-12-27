@@ -1,6 +1,6 @@
 Name:           yamagi-quake2-ref_vk
-Version:        1.0.12
-Release:        2%{?dist}
+Version:        1.0.13
+Release:        1%{?dist}
 Summary:        Vulkan renderer for Yamagi Quake II
 # volk is MIT, stb is MIT OR Unlicense.
 License:        GPL-2.0-or-later AND MIT AND (MIT OR Unlicense)
@@ -50,6 +50,9 @@ install -m644 README.md %{buildroot}%{_docdir}/%{name}/README.ref_vk.md
 
 
 %changelog
+* Sun Dec 27 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.0.13-1
+- Update to ref_vk 1.0.13
+
 * Sun Nov 29 2026 John-Michael Mulesa <jmulesa@gmail.com> - 1.0.12-2
 - Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
 

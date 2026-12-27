@@ -3,7 +3,7 @@
 
 pkgname=yamagi-quake2-ref_vk
 _name=ref_vk
-pkgver=1.0.12
+pkgver=1.0.13
 pkgrel=1
 pkgdesc="Vulkan renderer for Yamagi Quake II"
 arch=('x86_64' 'aarch64')
@@ -14,7 +14,7 @@ makedepends=('vulkan-headers')
 optdepends=('vulkan-validation-layers: r_validation debugging')
 source=("${_name}-${pkgver}.tar.gz::${url}/archive/refs/tags/v${pkgver}.tar.gz"
         "README.md")
-sha256sums=('a328d424d9976f67e01a3fc88714e6f0f7706f840f8e91460741b3b67ac101d9'
+sha256sums=('b73998287c641fd32128d1a3fae96e4f75fe7b78f5c77ea4943cffe22f49e7c4'
             '8048ee4f3d92679b66caf35e7ee43df1b099b158bc8513e53f798203985b4afd')
 
 build() {

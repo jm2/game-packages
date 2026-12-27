@@ -3,7 +3,7 @@ export DEB_BUILD_MAINT_OPTIONS = hardening=+all
 DPKG_EXPORT_BUILDFLAGS = 1
 include /usr/share/dpkg/buildflags.mk
 export CFLAGS += $(CPPFLAGS)
-VER := 1.0.12
+VER := 1.0.13
 D := $(CURDIR)/debian/yamagi-quake2-ref-vk
 
 %:

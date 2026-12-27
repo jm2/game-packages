@@ -1,7 +1,7 @@
 # Maintainer: John-Michael Mulesa <jmulesa at gmail dot com>
 
 pkgname=agelanserver-bin
-pkgver=2.0.0
+pkgver=2.0.2
 pkgrel=1
 pkgdesc="Age Server (formerly ageLANServer): LAN server and launcher for Age of Empires II/III: DE and Age of Mythology: Retold"
 arch=('x86_64' 'aarch64')
@@ -22,8 +22,8 @@ sha256sums=('5b1e7b5c91e42a36248ef957210e0cc8eb7fd7a7b05728a616000c3a9fda9dc8'
             'fb8340537f8c2364d9d426321f8caf3837eda7f3aeb7713b150cb8e068feedf4'
             'd0274a9e051e5ad9d11852e5f91d2c7922ea5a7c4c32b6d21ad735fcadc3bbae'
             '4e973fc492e0389e3b966e01ae3f15f4768b671ff3b2947096b00da7b351f8e9')
-sha256sums_x86_64=('7dfa0407465b78b77da45b9b88819098127201579cfec84a47f8fdb171d2a0c7')
-sha256sums_aarch64=('9de5d0838c952f5e6df1ecf105a6f95df460d5bc3f425cc9ed7febff6538ed7b')
+sha256sums_x86_64=('2d180b4e0f797ccc3b9b3cbc77c233e6f90f3df6024699ed303b5460e42e17f9')
+sha256sums_aarch64=('22d1c89b8118de112700ff9b3da9c5c648fd13a5513e15b8f8bff406654c41be')
 
 prepare() {
     local _a=x86-64

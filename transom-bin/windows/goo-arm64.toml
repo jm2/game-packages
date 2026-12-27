@@ -1,0 +1,17 @@
+# Windows on ARM build: merged over goo.toml by tools/goo-build (see goopack.py).
+arch = "arm64"
+description = """
+Transom, a HiDPI-correct RDP client built with GTK 4 and libadwaita in Rust
+on FreeRDP and the transom-view display widget (upstream's self-contained
+Windows ARM64 build, including GTK, FreeRDP and FFmpeg)."""
+
+[[source]]
+name = "transom-0.2.1-windows-aarch64.zip"
+url = "https://github.com/jm2/transom/releases/download/v0.2.1/transom-windows-aarch64.zip"
+sha256 = "f56467fe429591f5c1ac9c6fb782cdc10d62c4cafbb70e7a25a4f9cdc4f2fb19"
+
+[stage]
+script = '''
+mkdir -p "$STAGE/transom"
+unzip -q -o "$SRC/transom-0.2.1-windows-aarch64.zip" -d "$STAGE/transom"
+'''

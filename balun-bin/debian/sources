@@ -1,4 +1,4 @@
 # Upstream files fetched by debian/fetch-sources: <sha256> <filename> <url>
 # Both architectures' release .debs are listed; debian/rules unpacks the host's.
-b5857198831be5016779a83abd3ef435580eec0a385f8af7163913a6744c025a balun-0.2.3-amd64.deb https://github.com/jm2/balun/releases/download/v0.2.3/balun-amd64.deb
-8e60dfc33046defc147bf7421df2229830bc3af0999df1f1cbbfb8f9887a858d balun-0.2.3-arm64.deb https://github.com/jm2/balun/releases/download/v0.2.3/balun-arm64.deb
+5a9d8f68fba78faaf48ca799eee420a79ab15ce5884de2af14ce63b14aa423c3 balun-0.3.0-amd64.deb https://github.com/jm2/balun/releases/download/v0.3.0/balun-amd64.deb
+5ad7c0dcd05765431b4b7c1ddcd881861b6bd0b1d245e416a9f6394562a02c91 balun-0.3.0-arm64.deb https://github.com/jm2/balun/releases/download/v0.3.0/balun-arm64.deb

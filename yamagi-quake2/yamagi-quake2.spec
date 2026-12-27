@@ -4,8 +4,8 @@
 # separate packages. Both can be installed side by side.
 
 Name:           yamagi-quake2
-Version:        8.70
-Release:        2%{?dist}
+Version:        8.81
+Release:        1%{?dist}
 Summary:        Enhanced Quake II engine optimized for modern systems
 # Bundled: Info-ZIP unzip, miniz (MIT), GLAD (MIT), stb (MIT OR Unlicense),
 # zlib-licensed bits; the engine itself is GPL-2.0-or-later.
@@ -95,6 +95,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/yamagi-quake2.desktop
 
 
 %changelog
+* Sun Dec 27 2026 John-Michael Mulesa <jmulesa@gmail.com> - 8.81-1
+- Update to Yamagi Quake II 8.81
+
 * Sun Nov 29 2026 John-Michael Mulesa <jmulesa@gmail.com> - 8.70-2
 - Repacked without set-group-ID bits on its directories, which make dnf refuse to install packages that share one beside it
 
