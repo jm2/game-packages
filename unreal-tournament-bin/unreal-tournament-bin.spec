@@ -10,11 +10,11 @@
 %global __requires_exclude_from ^/opt/unreal-tournament/.*$
 
 %global upver   469f
-%global preview rc7
+%global preview rc8
 
 Name:           unreal-tournament-bin
 Version:        %{upver}~%{preview}
-Release:        2%{?dist}
+Release:        1%{?dist}
 Summary:        Unreal Tournament 99 (GOTY) native binaries (OldUnreal)
 License:        LicenseRef-OldUnreal
 URL:            https://github.com/OldUnreal/UnrealTournamentPatches
@@ -79,6 +79,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/unreal-tournament.des
 %dir /opt/unreal-tournament
 
 %changelog
+* Sat Dec 26 2026 John-Michael Mulesa <jmulesa@gmail.com> - 469f~rc8-1
+- Update to OldUnreal 469f-rc8
+
 * Sun Dec 06 2026 John-Michael Mulesa <jmulesa@gmail.com> - 469f~rc7-2
 - Use the distribution's SDL3 and OpenAL: 469f moved from SDL2 to a bundled
   SDL3, and its bundled OpenAL needs libatomic, which nothing required

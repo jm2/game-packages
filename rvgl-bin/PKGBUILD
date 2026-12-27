@@ -4,13 +4,13 @@
 
 pkgname=rvgl-bin
 pkgver=23.1030a1
-pkgrel=2
+pkgrel=3
 pkgdesc="RVGL, the cross-platform rewrite of the Re-Volt R/C car racing game (engine and assets)"
 arch=('x86_64' 'aarch64')
 url="https://rvgl.org"
 license=('CC-BY-NC-SA-4.0' 'LGPL-3.0-or-later OR GPL-2.0-or-later')
 depends=('revolt-data' 'sdl2' 'sdl2_image' 'openal' 'enet' 'libvorbis'
-         'glibc' 'gcc-libs' 'libgl' 'hicolor-icon-theme')
+         'glibc' 'libgcc' 'libgl' 'hicolor-icon-theme')
 makedepends=('libarchive')
 optdepends=('rvgl-dcpack: Dreamcast content pack (Rooftops and 14 cars)'
             'rvgl-soundtrack: original soundtrack'
