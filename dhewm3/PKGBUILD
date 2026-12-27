@@ -8,12 +8,12 @@
 
 pkgname=dhewm3
 pkgver=1.5.5
-pkgrel=2
+pkgrel=3
 pkgdesc="Doom 3 source port with SDL3, OpenAL and 64-bit support"
 arch=('x86_64' 'aarch64')
 url="https://dhewm3.org/"
 license=('GPL-3.0-or-later' 'MIT' 'Zlib')
-depends=('curl' 'gcc-libs' 'glibc' 'hicolor-icon-theme' 'libbacktrace' 'openal' 'sdl3'
+depends=('curl' 'glibc' 'hicolor-icon-theme' 'libbacktrace' 'libgcc' 'libstdc++' 'openal' 'sdl3'
          'doom3-data')
 makedepends=('cmake')
 optdepends=('doom3xp-data: Resurrection of Evil expansion data')

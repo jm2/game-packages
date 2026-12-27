@@ -3,12 +3,12 @@
 pkgname=gbe-fork-bin
 _tag=release-2026_09_27
 pkgver=2026.09.27
-pkgrel=2
+pkgrel=3
 pkgdesc="Goldberg Steam Emulator (Detanup01/gbe_fork) prebuilt Windows and Linux steam_api for game packages"
 arch=('x86_64' 'aarch64')
 url="https://github.com/Detanup01/gbe_fork"
 license=('LGPL-3.0-or-later')
-depends=('glibc' 'gcc-libs')
+depends=('glibc' 'libgcc' 'libstdc++')
 makedepends=('libarchive')
 provides=("gbe-fork=${pkgver}" 'goldberg-emu')
 conflicts=('gbe-fork')

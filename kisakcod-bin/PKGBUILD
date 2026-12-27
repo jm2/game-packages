@@ -6,12 +6,12 @@
 pkgname=kisakcod-bin
 _pkgname=kisakcod
 pkgver=0.1.0
-pkgrel=1
+pkgrel=2
 pkgdesc="Native Call of Duty 4 multiplayer client and dedicated server (binary release). You need the retail Call of Duty 4 data to play."
 arch=('x86_64' 'aarch64')
 url="https://github.com/jm2/kisakcod"
 license=('GPL-3.0-only' 'BSD-3-Clause' 'Zlib' 'LGPL-2.1-or-later' 'LGPL-2.0-or-later')
-depends=('gcc-libs' 'glibc' 'hicolor-icon-theme' 'vulkan-icd-loader' 'vulkan-driver')
+depends=('glibc' 'hicolor-icon-theme' 'libatomic' 'libgcc' 'libstdc++' 'vulkan-icd-loader' 'vulkan-driver')
 optdepends=('cod4-data: retail Call of Duty 4 data in /opt/cod4 (or set KISAKCOD_COD4_PATH)'
             'libx11: X11 video (with libxcursor, libxext, libxfixes, libxi, libxrandr, libxss)'
             'libxcursor: X11 video'
