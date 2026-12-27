@@ -1,19 +1,19 @@
 # Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
 name = "unreal-tournament"
 display_name = "Unreal Tournament"
-version = "469f.7"
-release = 2
+version = "469f.8"
+release = 1
 description = "The 1999 arena shooter, running on OldUnreal's build. Settings, and maps you add, are in ~/Library/Application Support/Unreal Tournament."
 developer = "Epic Games"
 license = "LicenseRef-Proprietary"
 url = "https://github.com/OldUnreal/UnrealTournamentPatches"
 min_os = "13.0"
 
-# 469f-rc7, as unreal-tournament-bin. SHA-256 from lan-ipxe's macOS manifest.
+# 469f-rc8, as unreal-tournament-bin. SHA-256 matches GitHub's v469f-rc8 release asset digest.
 [[source]]
-name = "OldUnreal-UTPatch469f-macOS.dmg"
-url = "https://github.com/OldUnreal/UnrealTournamentPatches/releases/download/v469f-rc7/OldUnreal-UTPatch469f-macOS.dmg"
-sha256 = "4c436702bddc82f973c1a7f8b37d52ba4eb773eee594441ce6aa2e94e4bc5d7c"
+name = "OldUnreal-UTPatch469f-rc8-macOS.dmg"
+url = "https://github.com/OldUnreal/UnrealTournamentPatches/releases/download/v469f-rc8/OldUnreal-UTPatch469f-macOS.dmg"
+sha256 = "e1b99252a6df6032c539728e753c7a875ac7ca28966c31481b37a339dc474b23"
 
 [app]
 name = "Unreal Tournament.app"
