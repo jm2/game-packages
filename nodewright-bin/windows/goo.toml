@@ -1,6 +1,6 @@
 # GooGet (Windows) package; built by tools/goo-build.
 name = "nodewright"
-version = "0.1.2"
+version = "0.1.3"
 release = 1
 arch = "x86_64"
 description = """
@@ -10,7 +10,7 @@ defend and break territory (upstream's Windows x86_64 build, including the
 headless LAN server nodewright-server.exe)."""
 license = "GPL-3.0-or-later"
 url = "https://github.com/jm2/nodewright"
-release_notes = ["Initial GooGet package (upstream 0.1.2 Windows x86_64 and ARM64 builds)"]
+release_notes = ["Update to Nodewright 0.1.3 (upstream Windows x86_64 and ARM64 builds)"]
 
 [files]
 "nodewright" = "<ProgramFiles>/Games/nodewright"
@@ -30,13 +30,13 @@ name = "Nodewright server"
 program = "nodewright/nodewright-server.exe"
 
 [[source]]
-name = "nodewright-0.1.2-windows-x86_64.zip"
-url = "https://github.com/jm2/nodewright/releases/download/v0.1.2/nodewright-windows-x86_64.zip"
-sha256 = "201fc258b0d99998a2fc1e0564f55ae842fb37e8f4d68babafd9c5a7942e4d2f"
+name = "nodewright-0.1.3-windows-x86_64.zip"
+url = "https://github.com/jm2/nodewright/releases/download/v0.1.3/nodewright-windows-x86_64.zip"
+sha256 = "e4e5a64888905d11d028a97fccf0b80d474e27492ff535d99feea132b441c38f"
 
 [stage]
 # $SRC: downloaded sources; $STAGE: the tree [files] maps from.
 script = '''
-unzip -q -o "$SRC/nodewright-0.1.2-windows-x86_64.zip" -d "$STAGE"
+unzip -q -o "$SRC/nodewright-0.1.3-windows-x86_64.zip" -d "$STAGE"
 mv "$STAGE/nodewright-windows-x86_64" "$STAGE/nodewright"
 '''

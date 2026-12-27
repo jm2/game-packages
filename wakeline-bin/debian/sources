@@ -1,4 +1,4 @@
 # Upstream files fetched by debian/fetch-sources: <sha256> <filename> <url>
 # Both architectures' release .debs are listed; debian/rules unpacks the host's.
-920eb2a0c28578f2062ced2090b1c0c14f3ebc79eb231969f6c09ffd0b43d28e wakeline-0.1.2-amd64.deb https://github.com/jm2/wakeline/releases/download/v0.1.2/wakeline-amd64.deb
-7a4146b44980b8643656c3396bbbba232c4d7d6d5abe46db426a9fec80c80858 wakeline-0.1.2-arm64.deb https://github.com/jm2/wakeline/releases/download/v0.1.2/wakeline-arm64.deb
+26ac8595eef2790abf66142e5ce2fcc14bddca8b4c129e500fae7f9794382b29 wakeline-0.1.3-amd64.deb https://github.com/jm2/wakeline/releases/download/v0.1.3/wakeline-amd64.deb
+81d464bf4234c34914dba13b55947e0bbc39d973cd66740cd34a0d8f3e7c46a7 wakeline-0.1.3-arm64.deb https://github.com/jm2/wakeline/releases/download/v0.1.3/wakeline-arm64.deb

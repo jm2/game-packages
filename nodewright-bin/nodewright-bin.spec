@@ -4,7 +4,7 @@
 %global _build_id_links none
 
 Name:           nodewright-bin
-Version:        0.1.2
+Version:        0.1.3
 Release:        1%{?dist}
 Summary:        Real-time territory game on a lattice (prebuilt binary)
 License:        GPL-3.0-or-later
@@ -84,5 +84,8 @@ appstream-util validate-relax --nonet %{buildroot}%{_metainfodir}/io.github.jm2.
 
 
 %changelog
+* Sun Dec 27 2026 John-Michael Mulesa <jmulesa@gmail.com> - 0.1.3-1
+- Update to Nodewright 0.1.3
+
 * Sun Dec 27 2026 John-Michael Mulesa <jmulesa@gmail.com> - 0.1.2-1
 - Initial package of Nodewright 0.1.2 (repackages upstream's release RPMs)

@@ -1,7 +1,7 @@
 # Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
 name = "wakeline"
 display_name = "Wakeline"
-version = "0.1.2"
+version = "0.1.3"
 release = 1
 description = "Open-source arena racing on a grid of light: every rider leaves a wall of light behind it, speeds up by riding close to walls, and is out when it hits one."
 developer = "jm2"
@@ -10,11 +10,11 @@ url = "https://github.com/jm2/wakeline"
 
 # SHA-256 from GitHub's recorded asset digest.
 [[source]]
-name = "wakeline-0.1.2-macos-universal.dmg"
-url = "https://github.com/jm2/wakeline/releases/download/v0.1.2/wakeline-macos-universal.dmg"
-sha256 = "c93aebe412e04eb6cf32f7e8242ab89c701a00b69947aa69e61abde099b96349"
+name = "wakeline-0.1.3-macos-universal.dmg"
+url = "https://github.com/jm2/wakeline/releases/download/v0.1.3/wakeline-macos-universal.dmg"
+sha256 = "4d0f4062bb00679e5f0ce8790534777e63ef4e345d13ea8ec3ffde4936ae2867"
 
 # Upstream's own disk image, published unchanged.
 [repack]
-source = "wakeline-0.1.2-macos-universal.dmg"
+source = "wakeline-0.1.3-macos-universal.dmg"
 app = "Wakeline.app"
