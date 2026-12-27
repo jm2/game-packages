@@ -5,13 +5,13 @@ _pkgname=openetqw
 pkgver=0.1.2
 _commit=f834aa4648a8c8a45c2e2508863aa01368f6f6a1
 _etqwver=1.5
-pkgrel=1
+pkgrel=2
 pkgdesc="Open-source Enemy Territory: QUAKE Wars engine (binary release). You need the retail ET:QW data to play."
 arch=('x86_64' 'aarch64')
 url="https://github.com/jm2/openETQW"
 license=('GPL-3.0-or-later' 'LicenseRef-ETQW-SDK-EULA' 'LicenseRef-ETQW-EULA' 'LicenseRef-ETQW-Retail'
          'Zlib' 'MIT' 'BSD-3-Clause' 'BSD-2-Clause' 'Apache-2.0')
-depends=('gcc-libs' 'glibc' 'hicolor-icon-theme' 'libgl' 'zlib')
+depends=('glibc' 'hicolor-icon-theme' 'libgcc' 'libgl' 'libstdc++' 'zlib')
 replaces=('etqw')
 optdepends=('etqw-data: retail ET:QW data in /opt/etqw (otherwise a Steam/retail/Wine install is detected)'
             'vulkan-icd-loader: Vulkan renderer (the default; OpenGL is the fallback)'
