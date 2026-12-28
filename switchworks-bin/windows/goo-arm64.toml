@@ -7,12 +7,12 @@ swk-tray tray app). swk is added to the system PATH. Each user registers their
 own node with swk service install."""
 
 [[source]]
-name = "swk-v0.1.8-windows-arm64.zip"
-url = "https://github.com/jm2/switchworks/releases/download/v0.1.8/swk-v0.1.8-windows-arm64.zip"
-sha256 = "ab682dc187ded7633fa84cfe0837b69eb629a7b582bc82e9ef14db2355d90f23"
+name = "swk-v0.1.9-windows-arm64.zip"
+url = "https://github.com/jm2/switchworks/releases/download/v0.1.9/swk-v0.1.9-windows-arm64.zip"
+sha256 = "64bc55ba6ce5aa6cdee5729d78b816c3e5b14e99eedcedb715242a4125c6d120"
 
 [stage]
 script = '''
-unzip -q -o "$SRC/swk-v0.1.8-windows-arm64.zip" -d "$STAGE"
-mv "$STAGE/swk-v0.1.8-windows-arm64" "$STAGE/switchworks"
+unzip -q -o "$SRC/swk-v0.1.9-windows-arm64.zip" -d "$STAGE"
+mv "$STAGE/swk-v0.1.9-windows-arm64" "$STAGE/switchworks"
 '''

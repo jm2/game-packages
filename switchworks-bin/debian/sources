@@ -1,4 +1,4 @@
 # Upstream files fetched by debian/fetch-sources: <sha256> <filename> <url>
 # Both architectures' release .debs are listed; debian/rules unpacks the host's.
-d02634a665fd9aa093b67bbcb1e1cb66c5a2d533786a5fae7ff191afc4887a60 switchworks-0.1.8-release-amd64.deb https://github.com/jm2/switchworks/releases/download/v0.1.8/switchworks-amd64.deb
-bba92d68060d27c82a9121fb2b8f1e5980bdb3a651e1913d1316583051b4a128 switchworks-0.1.8-release-arm64.deb https://github.com/jm2/switchworks/releases/download/v0.1.8/switchworks-arm64.deb
+588f202140e02ba24524479fa9a5dbe85758ce63f76881bc12e503735325497d switchworks-0.1.9-release-amd64.deb https://github.com/jm2/switchworks/releases/download/v0.1.9/switchworks-amd64.deb
+435505644f606f719f3b527d25bcf4cf18675a9e992cfd58594b9425c8e26ccc switchworks-0.1.9-release-arm64.deb https://github.com/jm2/switchworks/releases/download/v0.1.9/switchworks-arm64.deb

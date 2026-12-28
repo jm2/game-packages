@@ -1,7 +1,7 @@
 # Munki (macOS) item; built by tools/mac-build, see docs/MACOS.md.
 name = "nodewright"
 display_name = "Nodewright"
-version = "0.1.3"
+version = "0.1.5"
 release = 1
 description = "Open-source real-time territory game on a lattice: grow a network of nodes, close loops to claim cells, and field drones."
 developer = "jm2"
@@ -10,11 +10,11 @@ url = "https://github.com/jm2/nodewright"
 
 # SHA-256 from GitHub's recorded asset digest.
 [[source]]
-name = "nodewright-0.1.3-macos-aarch64.dmg"
-url = "https://github.com/jm2/nodewright/releases/download/v0.1.3/nodewright-macos-aarch64.dmg"
-sha256 = "74051eef98bbc35db02e1673ca1d1e3a519064cba8193944cf4685135d544a63"
+name = "nodewright-0.1.5-macos-aarch64.dmg"
+url = "https://github.com/jm2/nodewright/releases/download/v0.1.5/nodewright-macos-aarch64.dmg"
+sha256 = "88b26f4109e4d5f7aabd66681d563f3d7f53ded2cdd364cf55515cb13e38cdee"
 
 # Upstream's own disk image, published unchanged.
 [repack]
-source = "nodewright-0.1.3-macos-aarch64.dmg"
+source = "nodewright-0.1.5-macos-aarch64.dmg"
 app = "Nodewright.app"

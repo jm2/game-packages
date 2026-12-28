@@ -1,7 +1,7 @@
 #!/usr/bin/make -f
 # Mirrors the PKGBUILD and nodewright-bin.spec: keep the three in step.
 DEB_HOST_ARCH ?= $(shell dpkg-architecture -qDEB_HOST_ARCH)
-VER := 0.1.3
+VER := 0.1.5
 D := $(CURDIR)/debian/nodewright-bin
 
 %:

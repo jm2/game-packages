@@ -1,4 +1,4 @@
 # Upstream files fetched by debian/fetch-sources: <sha256> <filename> <url>
 # Both architectures' release .debs are listed; debian/rules unpacks the host's.
-a330a76b18f01c45ec5b788cddab833bb47b4c0e828b0b2d5102fa9afd110bed nodewright-0.1.3-amd64.deb https://github.com/jm2/nodewright/releases/download/v0.1.3/nodewright-amd64.deb
-83227db6e5686886736a127a0ded9cd753b86a1225a686a5980dddb8345fdd0d nodewright-0.1.3-arm64.deb https://github.com/jm2/nodewright/releases/download/v0.1.3/nodewright-arm64.deb
+1c3251c6698a95fd274c5f0d64a4b86b5bf358d6471c25706bbc092ad253518a nodewright-0.1.5-amd64.deb https://github.com/jm2/nodewright/releases/download/v0.1.5/nodewright-amd64.deb
+0130cf271203344d9929f424e777d4cdf5633e63f4acb0ae1d3a41e4f12dd2e0 nodewright-0.1.5-arm64.deb https://github.com/jm2/nodewright/releases/download/v0.1.5/nodewright-arm64.deb

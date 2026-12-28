@@ -7,12 +7,12 @@ and is out when it hits one (upstream's Windows ARM64 build, including the
 headless LAN server wakeline-server.exe)."""
 
 [[source]]
-name = "wakeline-0.1.3-windows-aarch64.zip"
-url = "https://github.com/jm2/wakeline/releases/download/v0.1.3/wakeline-windows-aarch64.zip"
-sha256 = "0d50174c9eef10d468cddab74723f11abc057cfde9803013291526f9ff9ce416"
+name = "wakeline-0.1.5-windows-aarch64.zip"
+url = "https://github.com/jm2/wakeline/releases/download/v0.1.5/wakeline-windows-aarch64.zip"
+sha256 = "4d884753d887ba37acbe3eb9cc31f514dfc18eb5315fcb0787b57f566081fa38"
 
 [stage]
 script = '''
-unzip -q -o "$SRC/wakeline-0.1.3-windows-aarch64.zip" -d "$STAGE"
+unzip -q -o "$SRC/wakeline-0.1.5-windows-aarch64.zip" -d "$STAGE"
 mv "$STAGE/wakeline-windows-aarch64" "$STAGE/wakeline"
 '''

@@ -1,6 +1,6 @@
 # GooGet (Windows) package; built by tools/goo-build.
 name = "switchworks"
-version = "0.1.8"
+version = "0.1.9"
 release = 1
 arch = "x86_64"
 description = """
@@ -10,7 +10,7 @@ swk-tray tray app). swk is added to the system PATH. Each user registers their
 own node with swk service install."""
 license = "GPL-3.0-or-later"
 url = "https://github.com/jm2/switchworks"
-release_notes = ["Upstream 0.1.8 (adds Windows ARM64 build alongside x86_64)", "Initial GooGet package (upstream 0.1.7 Windows x86_64 build)"]
+release_notes = ["Upstream 0.1.9 (Windows x86_64 and ARM64 builds)", "Upstream 0.1.8 (adds Windows ARM64 build alongside x86_64)", "Initial GooGet package (upstream 0.1.7 Windows x86_64 build)"]
 path = ["switchworks"]
 menu = ""
 
@@ -24,12 +24,12 @@ args = ""
 description = "Switchworks tray: status, web UI and node control"
 
 [[source]]
-name = "swk-v0.1.8-windows-amd64.zip"
-url = "https://github.com/jm2/switchworks/releases/download/v0.1.8/swk-v0.1.8-windows-amd64.zip"
-sha256 = "592cf061f993eaf8f230d2d39309643624ce7537f00ae75a7854faf0ee8e25e7"
+name = "swk-v0.1.9-windows-amd64.zip"
+url = "https://github.com/jm2/switchworks/releases/download/v0.1.9/swk-v0.1.9-windows-amd64.zip"
+sha256 = "1ccfa6c080ee3e32976775c47426d2f39790adf2e00591e458ad8d5a2eff7281"
 
 [stage]
 script = '''
-unzip -q -o "$SRC/swk-v0.1.8-windows-amd64.zip" -d "$STAGE"
-mv "$STAGE/swk-v0.1.8-windows-amd64" "$STAGE/switchworks"
+unzip -q -o "$SRC/swk-v0.1.9-windows-amd64.zip" -d "$STAGE"
+mv "$STAGE/swk-v0.1.9-windows-amd64" "$STAGE/switchworks"
 '''

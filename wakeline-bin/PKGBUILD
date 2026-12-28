@@ -2,7 +2,7 @@
 
 pkgname=wakeline-bin
 _pkgname=wakeline
-pkgver=0.1.3
+pkgver=0.1.5
 pkgrel=1
 pkgdesc="Arena racing on a grid of light, over the LAN (prebuilt binary)"
 arch=('x86_64' 'aarch64')
@@ -29,8 +29,8 @@ source_aarch64=("${_pkgname}-${pkgver}-arm64.deb::${url}/releases/download/v${pk
 noextract=("${_pkgname}-${pkgver}-x86_64.pkg.tar.zst" "${_pkgname}-${pkgver}-arm64.deb")
 sha256sums=('dbd9b68b358523fff03ad0467bd8bba8cddd49c9a6876fc6d9031c7a9fe26ccb'
             '8f569b734779e072929e2ff57e8f0daba2d03696a5966828345abf61ff47af8e')
-sha256sums_x86_64=('fc07a7f292cf14fdd04508482f248aa334e040280299738b4841c5a13cdd1805')
-sha256sums_aarch64=('81d464bf4234c34914dba13b55947e0bbc39d973cd66740cd34a0d8f3e7c46a7'
+sha256sums_x86_64=('965dc3a1327e81a4d11285fe52a53378ea6c629ca3ad7fad8c46055c9b0e2520')
+sha256sums_aarch64=('246c3d14e064e980b405ee7e30c79a49070fde7b43d3c8c5b520d2394ad5ad7d'
                     '8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903')
 
 prepare() {
